@@ -16,7 +16,7 @@
 ```text
 ba-vrp/
 ├── doc/
-│   ├── references/                 # SSOT bibliography (46 pure VRP/Biosecurity/Fuzzy/ε-C entries, 29 <citekey>.pdf files)
+│   ├── references/                 # SSOT bibliography (40 Q1/Q2 VRP/Biosecurity/Fuzzy/ε-C entries, 20 <citekey>.pdf files)
 │   └── thesis/                     # Master's Thesis source (Markdown -> IEM Word .docx & XeLaTeX .pdf)
 ├── experiments/
 │   └── ba_vrp_benchmark/           # C++17 A2-Profile & ESPPRC engines, Exp 2/4, 30-inst scaling, 3-layer exact verification
@@ -36,7 +36,7 @@ lean -DwarningAsError=true lean/BaVrpProofs.lean
 # 2. Build C++17 engines (-Wall -Wextra -Werror) & run fault-injection + Pareto + brute-force oracle tests
 make -C experiments/ba_vrp_benchmark test
 
-# 3. Audit 46-entry SSOT bibliography & PDF sync
+# 3. Audit 40-entry SSOT bibliography & PDF sync
 python3 scripts/audit_references/build_ref_views.py doc/references --check
 python3 scripts/audit_references/audit_local_pdfs_and_sync.py doc/references --strict
 

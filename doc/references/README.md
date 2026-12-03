@@ -8,11 +8,11 @@ This directory follows an academic **Single Source of Truth (SSOT)** architectur
 
 | File / Folder | Role | Editing Policy |
 |---|---|---|
-| [`references.bib`](references.bib) | **SSOT #1 — Master BibTeX Database** (46 verified citations for LaTeX / Zotero / Pandoc) | **Edit directly** |
+| [`references.bib`](references.bib) | **SSOT #1 — Master BibTeX Database** (40 verified citations for LaTeX / Zotero / Pandoc) | **Edit directly** |
 | [`literature_matrix.csv`](literature_matrix.csv) | **SSOT #2 — Structured Literature Metadata** (tier, stream, thesis chapters, model component, role, access status, linked reading notes) | **Edit directly** |
-| [`references.md`](references.md) | **Auto-Generated APA 7th Bibliography** (`[1]`–`[46]`, zero manual drift) | Auto-generated (`build_ref_views.py`) |
-| [`literature_matrix.md`](literature_matrix.md) | **Auto-Generated Master Literature Matrix** (Key Papers table, Model Component mapping, complete 46-paper index with PDF/Note/DOI links) | Auto-generated (`build_ref_views.py`) |
-| [`pdfs/`](pdfs/) | **Single Deduplicated Local PDF Store** — 29 unique PDFs strictly named `<citekey>.pdf` (zero duplicates enforced by SHA-256 in CI) | Add as `<citekey>.pdf` |
+| [`references.md`](references.md) | **Auto-Generated APA 7th Bibliography** (`[1]`–`[40]`, zero manual drift) | Auto-generated (`build_ref_views.py`) |
+| [`literature_matrix.md`](literature_matrix.md) | **Auto-Generated Master Literature Matrix** (Key Papers table, Model Component mapping, complete 40-paper index with PDF/Note/DOI links) | Auto-generated (`build_ref_views.py`) |
+| [`pdfs/`](pdfs/) | **Single Deduplicated Local PDF Store** — 20 unique PDFs strictly named `<citekey>.pdf` (zero duplicates enforced by SHA-256 in CI) | Add as `<citekey>.pdf` |
 | [`notes/`](notes/) | **Reading Notes & Audit Logs** — [`wang2023routing_vi.md`](notes/wang2023routing_vi.md), [`(LRP notes moved to ba-lrp)`](notes/(LRP notes moved to ba-lrp)), [`citation_audit_report.md`](notes/citation_audit_report.md) | Edit / add `<citekey>.md` |
 | [`archive/`](archive/) | **Frozen Legacy Office Drafts** — [`BiosecurityVRP_key_literature_review_VKAS.xlsx`](archive/BiosecurityVRP_key_literature_review_VKAS.xlsx), [`Tong_quan_Fuzzy_Neutrosophic_VRP_LRP_2022_2026.docx`](archive/Tong_quan_Fuzzy_Neutrosophic_VRP_LRP_2022_2026.docx) | Frozen historical snapshots |
 

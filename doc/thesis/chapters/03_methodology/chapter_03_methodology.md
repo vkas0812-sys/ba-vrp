@@ -26,7 +26,7 @@ Four modelling families were evaluated for one-day animal-feed routing under bio
 
 ### 3.1.1 Comparison of $\varepsilon$-Constraint Scalarisation Methods (`A0` vs. Wang et al. `A1`/`A2` vs. `A2-Profile`)
 
-Because the fixed-facility bi-objective cost versus peak-risk structure builds directly upon Wang et al. (2023, *ESWA*), Table 3.1 contrasts the classical standard $\varepsilon$-constraint (`Algorithm A0`), Wang et al.'s (2023) weighted $\varepsilon$-constraint (`Algorithms A1–A2`), and the exact **`A2-Profile`** engine developed in this thesis across 10 mathematical, computational, and empirical criteria verified on `Exp 2`.
+Because the bi-objective cost versus peak-risk structure builds upon multicriteria $\varepsilon$-constraint theory (Ehrgott, 2005; Mavrotas, 2009) and directly upon Wang et al. (2023, *ESWA*), Table 3.1 contrasts the classical standard $\varepsilon$-constraint (`Algorithm A0`), Wang et al.'s (2023) weighted $\varepsilon$-constraint (`Algorithms A1–A2`), and the exact **`A2-Profile`** engine developed in this thesis across 10 mathematical, computational, and empirical criteria verified on `Exp 2`.
 
 Table 3.1. Methodological and empirical comparison of standard $\varepsilon$-constraint (`A0`), Wang et al. (2023, *ESWA*) weighted $\varepsilon$-constraint (`A1`/`A2`), and the exact `A2-Profile` engine in this thesis (BA-VRP).
 
