@@ -5,7 +5,7 @@
 
 | Companion Repositories | Scope |
 | :--- | :--- |
-| **`vkas0812-sys/ba-vrp` (This repo — Paper 1 & Thesis)** | Fixed-Station Biosecure VRP ($y_w = \bar{y}$), continuous contamination memory $\rho \in [0,1]$, SVNS $\to$ TFN $\to$ right $\alpha$-cut, exact zero-MILP **`A2-Profile`** solver (`125.3×` over Wang et al., 2023 `A1`; $M=55$ scaling + 3-layer exact verification), **22 Lean 4 theorems**, positioned against **Raba et al. (2022)**, **Wang et al. (2023)**, and **Ghosh & Roy (2023)**. |
+| **`vkas0812-sys/ba-vrp` (This repo — Paper 1 & Thesis)** | Fixed-Station Biosecure VRP ($y_w = \bar{y}$), continuous contamination memory $\rho \in [0,1]$, SVNS $\to$ TFN $\to$ right $\alpha$-cut + ex-post TFN spread audit, exact zero-MILP **`A2-Profile`** (`125.3×` over Wang et al., 2023 `A1`; $M=55$ scaling + 3-layer exact verification) & 64-bit **`A2-Beam-VRP`** (Solomon $n=35,55$, $p=7.35\times 10^{-7}$), **22 Lean 4 theorems**, positioned against **Raba et al. (2022)**, **Wang et al. (2023)**, and **Ghosh & Roy (2023)**. |
 | **`vkas0812-sys/ba-lrp` (Paper 2 Extension)** | Endogenous 10-Station C&D Location-Routing Problem ($y_w \in \{0,1\}$), persistent-pool Column Generation with zero-state 3-farm Subset-Row cuts **`A2-CG-SR`** (`16.50% → 0.00%` root gap, $M=55$ scaling & Solomon $n=55$ `A2-CG-Beam`), positioned against **Oppen et al. (2010)**, **Mohammadi et al. (2020)**, and **Zhao et al. (2025)**. |
 | **`vkas0812-sys/ba-vrp-thesis` (Original Archive)** | Original combined monorepo preserving full git history of both phases. |
 
@@ -18,9 +18,9 @@ ba-vrp/
 ├── doc/
 │   ├── paper1/                     # Paper 1 scope & standalone 3-Key-Paper VRP comparison (Raba 2022, Wang 2023, Ghosh & Roy 2023)
 │   ├── references/                 # SSOT bibliography (57 audited entries, 33 <citekey>.pdf files)
-│   └── thesis/                     # Master's Thesis source (Markdown -> IEM Word .docx & XeLaTeX .pdf)
+│   └── thesis/                     # Complete 6-Chapter Master's Thesis (Markdown -> IEM Word .docx & XeLaTeX .pdf)
 ├── experiments/
-│   └── ba_vrp_benchmark/           # C++17 A2-Profile & ESPPRC engines, Exp 2, Exp 4, M=55 Scaling, 3-Layer Exact Verification
+│   └── ba_vrp_benchmark/           # C++17 A2-Profile & A2-Beam-VRP engines, M=55 Scaling, Solomon n=55, 3-Layer Exact & Sensitivity
 ├── lean/
 │   └── BaVrpProofs.lean            # 22 machine-checked Lean 4 (v4.36.0) VRP theorems (0 sorry)
 ├── scripts/

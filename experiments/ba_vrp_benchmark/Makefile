@@ -2,9 +2,9 @@ CXX ?= g++
 CXXFLAGS ?= -O3 -std=c++17 -Wall -Wextra -Werror
 PYTHON ?= python3
 
-BINS := bavrp_profile_bin join_only_bin libch4srprice.so bavrp_profile_gen_bin join_only_gen_bin
+BINS := bavrp_profile_bin join_only_bin libch4srprice.so bavrp_profile_gen_bin join_only_gen_bin libbavrpbeam.so
 
-.PHONY: all build test exp2 exp4 scaling-gen scaling exact-verify clean
+.PHONY: all build test exp2 exp4 scaling-gen scaling exact-verify large-n55 sensitivity clean
 
 all: build
 
@@ -25,6 +25,9 @@ bavrp_profile_gen_bin: bavrp_profile_gen.cpp
 join_only_gen_bin: join_only_gen.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@
 
+libbavrpbeam.so: bavrp_vrp_beam_price.cpp
+	$(CXX) $(CXXFLAGS) -shared -fPIC $< -o $@
+
 test: build
 	$(PYTHON) test_validator_fault_injection.py
 
@@ -43,6 +46,13 @@ scaling: build scaling-gen
 
 exact-verify: build scaling-gen
 	$(PYTHON) run_vrp_exact_verification.py
+
+large-n55: build scaling-gen
+	$(PYTHON) generate_vrp_large_n55_instances.py
+	$(PYTHON) run_vrp_large_n55_benchmark.py
+
+sensitivity: build scaling-gen
+	$(PYTHON) run_vrp_sensitivity_suite.py
 
 clean:
 	rm -f $(BINS)
