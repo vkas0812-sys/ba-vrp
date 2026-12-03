@@ -37,7 +37,7 @@ Municipal closed-loop waste-management operator &
 Multi-depot; heterogeneous multi-compartment fleet; farm access rules &
 Multiple fixed disposal centres; homogeneous fleet; single trip &
 Multi-depot closed-loop pickup/delivery; homogeneous fleet &
-\textbf{Multi-depot ($|D|\ge 1$); heterogeneous multi-compartment / multi-trip fleet; hard farm access rules ($n \in \{12,16,20\}$)} \\
+\textbf{Multi-depot ($|D|\ge 1$); heterogeneous multi-compartment / multi-trip fleet; hard access rules ($n \in \{12,16,20,35,55\}$)} \\
 \addlinespace[1.2pt]
 \textbf{Stage 1: Uncertainty \& Risk Input} &
 IoT bin sensors + stochastic demand forecast (no disease score) &
@@ -55,7 +55,7 @@ Fixed depots / processing centres (no C\&D LRP) &
 Rich arc-based MCVRP with visiting-order constraints &
 Two-commodity arc-flow VRP with load-dependent risk &
 Compact arc-based multi-objective VRP MILP &
-\textbf{Set-Partitioning route master ($x_r$) + exact C++17 ESPPRC contamination-memory pricing (vs.\ 52\%--87\% arc-MIP gaps)} \\
+\textbf{Set-Partitioning route master ($x_r$) + C++17 ESPPRC contamination-memory pricing ($n \le 62$)} \\
 \addlinespace[1.2pt]
 \textbf{Biosecurity \& C\&D Mechanism} &
 Static farm visiting-order rule (high-concern last); no C\&D wash &
@@ -75,23 +75,23 @@ None (biosecurity enforced only via visit order) &
 \textbf{Min-Sum} aggregate transport risk (+ carbon emissions) &
 \textbf{Min-Max peak arc biosecurity risk $\Omega = \max_r \omega_r x_r$ where $R_{ij}(r) = 100\,\rho_{\text{in}}\,g_j\,\mathrm{Sus}_j$ (catastrophe avoidance)} \\
 \addlinespace[1.2pt]
-\textbf{Multi-Objective \& Exact Solver} &
+\textbf{Multi-Objective \& Multi-Scale Solver} &
 Biased-randomised 2-phase simheuristic (no exact bound) &
 Weighted $\varepsilon$-constraint (\texttt{A1}, exact small) + $O(mn^4)$ split (\texttt{A2}/\texttt{A3}) &
 Neutrosophic Goal Programming (\texttt{NGP} compromise MILP; misses non-convex knees) &
-\textbf{\texttt{A2-Profile}: 1-pass route skyline + exact bitmask join (\texttt{0} MILPs; 14/14 Static in 0.176\,s [$223.1\times$], 147/147 Memory [$2.30\times$], $M{=}55$ scaling [$125.3\times$])} \\
+\textbf{Exact \texttt{A2-Profile} (\texttt{0} MILPs; 14/14 Static in 0.176\,s [$223.1\times$], 147/147 Memory [$2.30\times$]) + 64-bit \texttt{A2-Beam-VRP} on Solomon $n \in \{35,55\}$ ($p{=}7.35\times 10^{-7}$)} \\
 \addlinespace[1.2pt]
 \textbf{Formal \& Exact Verification} &
 Industrial pilot validation (Spain \& UK) &
 Numerical benchmark \& case instances &
 Numerical case study across fuzzy/NGP variants &
-\textbf{22 Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + 3-layer exact suite (arc-flow MILP, SP-MILP, brute-force oracle) + 40-ref Q1/Q2 SSOT} \\
+\textbf{22 Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + 3-layer exact suite (brute-force, arc-MILP, SP-MILP $28.5\times$ join) + 40-ref Q1/Q2 SSOT} \\
 \addlinespace[1.2pt]
 \textbf{Evaluation \& Sensitivity} &
 Real-world feed-replenishment KPIs &
 Cost--risk frontier; load \& disposal-site sensitivity &
 Truth, indeterminacy \& falsity aspiration-weight sensitivity &
-\textbf{\texttt{Exp\,2} (Static \& exact \texttt{mode=1} Memory), $M{=}55$ scaling ($n \in \{12,16,20\}$), \texttt{Exp\,4} tight/heterogeneous fleet \& $\alpha$-cut sweeps} \\
+\textbf{\texttt{Exp\,2} (Static \& \texttt{mode=1} Memory), Track 1A/1B scaling ($n \in \{12,16,20\}$), Solomon $n \in \{35,55\}$, \texttt{Exp\,4}, policy \texttt{M0/M2} \& $\alpha \in [0,1]$ TFN spread} \\
 \bottomrule
 \end{tabularx}
 \par\smallskip

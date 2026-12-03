@@ -3,9 +3,9 @@ CXXFLAGS ?= -O3 -std=c++17 -Wall -Wextra -Werror
 PYTHON ?= python3
 WORKERS_FLAG := $(if $(WORKERS),--workers $(WORKERS),)
 
-BINS := bavrp_profile_bin join_only_bin libch4srprice.so bavrp_profile_gen_bin join_only_gen_bin libbavrpsrprice_gen.so
+BINS := bavrp_profile_bin join_only_bin libch4srprice.so bavrp_profile_gen_bin join_only_gen_bin libbavrpsrprice_gen.so libbavrpbeam.so
 
-.PHONY: all build test exp2 exp4 scaling-gen scaling exact-verify clean
+.PHONY: all build test exp2 exp4 scaling-gen scaling exact-verify large-n55 sensitivity clean
 
 all: build
 
@@ -29,6 +29,9 @@ join_only_gen_bin: join_only_gen.cpp
 libbavrpsrprice_gen.so: bavrp_sr_price_gen.cpp
 	$(CXX) $(CXXFLAGS) -shared -fPIC $< -o $@
 
+libbavrpbeam.so: bavrp_vrp_beam_price.cpp
+	$(CXX) $(CXXFLAGS) -shared -fPIC $< -o $@
+
 test: build
 	$(PYTHON) test_validator_fault_injection.py
 
@@ -47,6 +50,13 @@ scaling: build scaling-gen
 
 exact-verify: build scaling-gen
 	$(PYTHON) run_exact_verification.py --layers oracle arc sp $(WORKERS_FLAG)
+
+large-n55: build scaling-gen
+	$(PYTHON) generate_vrp_large_n55_instances.py
+	$(PYTHON) run_vrp_large_n55_benchmark.py $(WORKERS_FLAG)
+
+sensitivity: build scaling-gen
+	$(PYTHON) run_vrp_sensitivity_suite.py $(WORKERS_FLAG)
 
 clean:
 	rm -f $(BINS)

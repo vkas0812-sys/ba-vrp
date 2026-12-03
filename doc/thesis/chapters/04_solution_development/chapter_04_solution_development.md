@@ -1,409 +1,215 @@
-# CHAPTER 4. BI-OBJECTIVE BIOSECURITY LOCATION-ROUTING OPTIMIZATION MODEL (BO-BVRP-LRP)
+# Chapter 4 Mathematical Formulation and Multi-Scale Solution Development for Fixed-Station BA-VRP
+
+This chapter develops the complete mathematical formulation and multi-scale solution architecture for the **Fixed-Station Biosecurity-Aware Vehicle Routing Problem (`BA-VRP`)** ($y_w = \bar{y}$). Section 4.1 defines the sequential three-phase Input–Process–Output (I–P–O) pipeline. Section 4.2 establishes sets, parameters, and decision variables. Section 4.3 formalises Stage 1 (SVNS-to-TFN epistemic risk scoring, conservative right $\alpha$-cut justification across Low/Medium/High tiers, and an explicit audit of pre-MIP defuzzification information compression). Section 4.4 presents the canonical fixed-station operational arc-flow specification across nine constraint groups—including controlled red-farm service and mandatory intermediate C&D washing. Section 4.5 derives the path-based Set-Partitioning reformulation with continuous contamination memory $\rho \in [0,1]$, the exact zero-MILP **`A2-Profile`** engine for small-to-medium instances, and the **`A2-Beam-VRP`** column-guided matheuristic for large-scale networks ($n \in \{35, 55\}$). Section 4.6 documents the canonical benchmark dataset tables.
 
 ---
 
-## 4.1 INTRODUCTION AND INTEGRATED 3-STAGE PIPELINE OVERVIEW
+## 4.1 Operational Problem Context and Sequential 3-Phase I–P–O Architecture
 
-### 4.1.1 Problem Context and Strategic-Operational Decision Layers
-In industrial swine supply chain management, biosecurity hazards arise from vehicular movement across multiple production sites. Feed-delivery and livestock-transport vehicles form a dynamic contact network among farms. A vehicle visiting a high-risk farm and subsequently arriving at a sensitive or clean farm without undergoing thorough cleaning and disinfection (C&D) at a dedicated wash station acts as a vector for pathogen transmission (e.g., African Swine Fever - ASF, PRRS).
+### 4.1.1 Fixed-Station Dispatch Boundary and the Bi-Objective Trade-Off
 
-The **Bi-Objective Biosecurity Location-Routing Problem (BO-BVRP-LRP)** addresses decisions across two distinct managerial levels:
-1. **Strategic Level (Facility Location - $y_w^*$):** Determining which candidate wash stations ($w \in W$) to open and operate, minimizing fixed facility investment and operational overhead.
-2. **Operational Level (Vehicle Routing - $x_{ij}^{m*}$):** Scheduling multi-trip, multi-compartment vehicle routes ($m \in M_{veh}$) to fulfill livestock and feed demands while guaranteeing time-window compliance and biosecurity safety.
+On one planning day, an animal-feed producer dispatches vehicles from central depots ($V_{\text{depot}}$) to risk-stratified livestock farms ($V_{\text{farm}} = V_{\text{low}} \cup V_{\text{med}} \cup V_{\text{high}}$) over a **pre-activated operational set of C&D wash stations** $\bar{W} = \{w \in W : \bar{y}_w = 1\}$, where $\bar{y}_w \in \{0,1\}$ is an **exogenous operational parameter** (zero daily station-opening decision variables; endogenous station activation $y_w \in \{0,1\}$ is treated as a separate Location-Routing Problem in companion Paper 2 `BA-LRP`).
 
-### 4.1.2 The Bi-Objective Trade-Off
-The two primary objectives inherently conflict:
-- **Objective I (Logistics Financial Cost - $f_1(x)$):** Minimizes total financial expenditure, comprising facility activation costs, physical transport distance costs, wash service fees, and outsourced vehicle fixed fees.
-- **Objective II (Maximum Biosecurity Risk - $f_2(x) = \Omega$):** Minimizes the maximum bottleneck biosecurity risk index across all selected travel arcs.
+Two conflicting operational objectives govern daily dispatch:
 
-$$\text{Biosecurity Risk } f_2(x) \downarrow \implies \text{Mandatory Detours via Wash Stations} \implies \text{Logistics Cost } f_1(x) \uparrow$$
+- **Objective I — Total Daily Logistics Cost ($Z_{\text{cost}}$):** Minimises total transport distance cost, on-route C&D wash service fees ($c_{\text{wash}}$), and outsourced vehicle dispatch charges ($F_{\text{out}}$).
+- **Objective II — Catastrophe-Avoiding Peak Arc Biosecurity Risk ($\Omega$):** Minimises the maximum biosecurity transmission risk across every traversed route leg:
 
----
+$$\text{Tighter Peak Risk Ceiling } \varepsilon \downarrow \;\implies\; \text{Mandatory Intermediate C\&D Wash Detours} \;\implies\; \text{Logistics Cost } Z_{\text{cost}} \uparrow$$
 
-### 4.1.3 Integrated 3-Stage Pipeline Architecture
+### 4.1.2 Sequential 3-Phase Input–Process–Output (I–P–O) Pipeline
 
-To guarantee exact mathematical solvability and high computational efficiency, the BO-BVRP-LRP framework is structured into a sequential **3-Stage Integrated Pipeline**:
+Each phase consumes the exact mathematical output of its predecessor:
 
-```mermaid
-flowchart TD
-    subgraph Stage1 ["STAGE 1: CRISP BIOSECURITY RISK MATRIX SUB-MODEL (R_ij)"]
-        A["1. Fuzzy TFN Input Parameters<br/>s_i, g_i, Sus_j, delta_Hk"] --> B["2. Defuzzification (Right alpha-cut, alpha=0.80)<br/>Compute crisp parameters"]
-        B --> C["3. Pathogen Memory Accumulation M_ij<br/>(t-norm: Algebraic Product)"]
-        C --> D["4. High-Density GIS Zone Penalty M_ij^GIS<br/>(t-conorm: Algebraic Sum)"]
-        D --> E["5. Natural Distance Decay &<br/>Depot Protection Barrier (P_ij >= 0.85)"]
-        E --> F["6. Integer Risk Matrix Normalization<br/>R_ij = round(P_ij * 100) in [0, 100]"]
-    end
-
-    subgraph Stage2 ["STAGE 2: STRATEGIC FACILITY LOCATION SUB-MODEL (y_w*)"]
-        F --> G["7. Initialize Candidate Wash Station Set W (|W|=10)"]
-        G --> H["8. Optimize Station Activation (y_w* in {0, 1})<br/>Minimize fixed cost sum f_w * y_w"]
-    end
-
-    subgraph Stage3 ["STAGE 3: OPERATIONAL VEHICLE ROUTING & PARETO SOLVER (x_ij^m*)"]
-        H --> I["9. Load R_ij, c_ij & Activated Stations y_w* into OR-Tools Solver"]
-        I --> J["10. Enforce 9 Operational & Biosecurity Constraint Groups"]
-        J --> K["11. Solve Pareto Front via epsilon-Constraint Sweep (Routes x_ij^m*)"]
-        K --> L["12. State the open stations and the chosen arcs"]
-    end
-```
+1. **Phase 1 — Epistemic SVNS-to-TFN Risk Parameterisation (Input $\to$ Crisp Risk Vectors):**
+   - *Input:* Multi-source expert/NLI SVNS assessments $(T, I, F)$ and TFN triples $\tilde{z} = (L, M, R)$ across Low (`F1`), Medium (`F2`), and High (`F3`) farm tiers and C&D stations.
+   - *Process:* Disagreement-sensitive SVNS aggregation (Lean 4 Theorem 12) followed by conservative right $\alpha$-cut reduction $U_\alpha(\tilde{z}) = R - \alpha(R - M)$ at $\alpha = 0.80$ (Theorems 9–11).
+   - *Output:* Crisp node contamination vectors $(s_i, g_i, \text{Sus}_j, \delta_h, s_{\text{clean}})$ (plus pairwise static ablation matrix $R_{ij}^{\text{stat}}$).
+2. **Phase 2 — Biosecure Route Pricing under Continuous Contamination Memory (Vectors $\to$ Skyline Route Pool):**
+   - *Input:* Phase-1 vectors, exogenous active station set $\bar{W}$ ($\bar{y}_w = 1$), fleet capacities, demands, road-access rules, and time windows.
+   - *Process:* Exact label-setting ESPPRC propagation tracking continuous truck contamination $\rho \in [0,1]$, dirty-depot flag $z \in \{0,1\}$, load, time, visited-farm bitmask $M_r$, and per-station wash counts $W_r$.
+   - *Output:* Non-dominated route skyline pool $\mathcal{R}_{\text{sky}}$ carrying exact tuple $(M_r, W_r, c_r, \omega_r)$ for every elementary biosecure route $r$.
+3. **Phase 3 — Multi-Scale Bi-Objective Frontier Computation (Route Pool $\to$ Verified Pareto Front):**
+   - *Small-to-Medium Scale ($n \le 18$):* **`A2-Profile`** executes a symmetry-broken bitmask Pareto-profile cover join over $\mathcal{R}_{\text{sky}}$ (`0` MILPs) to enumerate **100% of the exact non-dominated frontier**.
+   - *Large Scale ($n \in \{35, 55\}$):* **`A2-Beam-VRP`** couples multi-start biosecure split harvesting, 64-bit beam ESPPRC pricing with zero-state 3-farm Subset-Row cuts, and a pure 0–1 Fixed-Station Set-Partitioning Cover IP.
+   - *Output:* Complete Pareto frontier $\{(Z_{\text{cost}}^*, \Omega^*)\}$ independently certified by `independent_validator.py`.
 
 ---
 
-## 4.2 COMPREHENSIVE MATHEMATICAL NOTATION
+## 4.2 Mathematical Notation
 
 ### 4.2.1 Sets and Indices
-- $V = V_{depot} \cup V_{farm} \cup W$: Set of all physical nodes on the GIS map ($|V| = 24$).
-  - $V_{depot} = \{0, 16\}$: Set of central depots / dispatch centers ($|V_{depot}| = 2$).
-  - $V_{farm} = V_{low} \cup V_{med} \cup V_{high} = \{1, 2, \dots, 12\}$: Set of 12 farms ($|V_{farm}| = 12$).
-    - $V_{high} = \{3, 6, 9, 12\}$: High-risk / infected farm subset.
-    - $V_{small} = \{1, 3, 7, 11\}$: Small rural road farm subset (accessible only by small trucks).
-  - $W = \{13, 14, 15, 17, 18, 19, 20, 21, 22, 23\}$: Set of 10 candidate wash station sites ($|W| = 10$).
-- $N_{virt}$: Set of 31 virtual demand nodes representing livestock pickup/delivery orders ($|N_{virt}| = 31$).
-- $K = \{0, 1, \dots, 9\}$: Set of 10 physical vehicles ($|K| = 10$).
-- $T = \{1, 2, 3, 4, 5\}$: Set of daily trips per vehicle ($|T| = 5$).
-- $M_{veh} = K \times T$: Set of 50 virtual vehicle routing trips ($|M_{veh}| = 50$).
 
----
+- $V = V_{\text{depot}} \cup V_{\text{farm}} \cup W$: Physical network nodes ($|V| = 24$ in the full GIS layout; $|V| = 23$ single-depot equivalent in `ch4_cg_instance`).
+  - $V_{\text{depot}}$: Feed mill / dispatch depots ($|V_{\text{depot}}| \ge 1$).
+  - $V_{\text{farm}} = V_{\text{low}} \cup V_{\text{med}} \cup V_{\text{high}} = \{1, \dots, n\}$: Customer livestock farms stratified into Low (`F1`), Medium (`F2`), and High (`F3`, "red") biosecurity risk tiers.
+  - $V_{\text{small}} \subseteq V_{\text{farm}}$: Rural-road farms accessible only by small-class trucks.
+  - $W$: Pre-screened C&D wash-station sites, with **fixed active subset** $\bar{W} = \{w \in W : \bar{y}_w = 1\}$ operational on the planning day.
+- $N_{\text{virt}}$: Virtual node expansion duplicating each active station $w \in \bar{W}$ up to $\text{ws\_cap}$ visit slots so a vehicle or fleet can revisit an active wash station without MTZ subtour-elimination conflict (Lean 4 Theorem 7).
+- $K = \{1, \dots, |K|\}$: Available physical trucks, partitioned into owned internal types and optional outsourced trucks; $T = \{1, \dots, |T|\}$: daily trip slots per truck; $M_{\text{veh}} = K \times T$: virtual vehicle trips.
+- $\mathcal{R}$: Set of all elementary biosecure vehicle routes satisfying operational and contamination-memory rules over $\bar{W}$.
 
-### 4.2.2 Parameters
-- $f_w$: Fixed activation cost for candidate wash station $w \in W$ ($f_w = 500$).
-- $c_{ij}$: Physical GIS distance / transport cost between nodes $i$ and $j$.
-- $c_{wash}$: Service fee per disinfection wash at a station ($c_{wash} = 30$).
-- $F_{out}$: Fixed charge for activating an outsourced fleet truck ($F_{out} = 2000$).
-- $Q_m^{piglet}, Q_m^{adult}, Q_m^{total}$: Piglet compartment, adult pig compartment, and total weight capacity of trip $m$.
-- $q_i^{piglet}, q_i^{adult}, q_i^{backhaul}$: Piglet, adult pig, and backhaul pickup demand at node $i$.
-- $[a_i, b_i]$: Time window interval for serving node $i$.
-- $t_{wash}, t_{service}$: Vehicle stop duration for washing ($20\text{ min}$) and loading/unloading ($10\text{ min}$).
-- $t_{reload}$: Minimum maintenance and reload buffer duration between consecutive trips of a physical truck ($t_{reload} = 30\text{ min}$).
-- $R_{ij} \in [0, 100]$: Crisp biosecurity risk index on arc $(i, j)$.
-- $\varepsilon$: Maximum allowable biosecurity risk ceiling in the $\varepsilon$-constraint method ($\varepsilon \in \{120, 95, 90, 80, 50, 20, 10\}$).
-- $MAX\_CROSSINGS$: Maximum allowed GIS zone boundary crossings per vehicle trip ($MAX\_CROSSINGS = 2$).
+### 4.2.2 Exogenous Parameters
 
----
+- $\bar{y}_w \in \{0, 1\}$: **Fixed operational indicator** equal to $1$ if C&D station $w \in W$ is active on the planning day ($w \in \bar{W}$), and $0$ otherwise (**no facility activation cost $f_w$ enters `BA-VRP`**).
+- $\text{ws\_cap} \in \mathbb{Z}_+$: Maximum daily wash-visit slot capacity at each active station $w \in \bar{W}$, and $w_{\max} = 2$: maximum C&D washes per route.
+- $d_{ij}, c_{ij}, t_{ij}$: Physical Euclidean/GIS distance, travel cost, and travel time on arc $(i, j)$.
+- $c_{\text{wash}}$: On-route disinfection service fee per wash visit ($c_{\text{wash}} = 30$); $t_{\text{wash}} = 20\text{ min}$: mandatory C&D wash duration.
+- $F_{\text{out}}$: Fixed dispatch surcharge per outsourced vehicle trip ($F_{\text{out}} = 2000$).
+- $Q_m^{\text{piglet}}, Q_m^{\text{adult}}, Q_m^{\text{total}}$: Compartment and total payload capacities of vehicle trip $m \in M_{\text{veh}}$.
+- $q_i^{\text{piglet}}, q_i^{\text{adult}}, q_i^{\text{backhaul}}$: Compartment feed/livestock demand at farm $i \in V_{\text{farm}}$.
+- $[a_i, b_i], t_{\text{service}}, t_{\text{reload}}, H$: Farm service time window, unloading duration ($10\text{ min}$), inter-trip depot reload buffer ($30\text{ min}$), and shift horizon ($H \in [800, 900]\text{ min}$).
+- $s_i, g_i, \text{Sus}_j \in [0, 1]$: Crisp right-$\alpha$-cut viral load upon leaving farm $i$, environmental shedding factor, and receiving-farm susceptibility; $\delta_h \in (0, 1)$: post-wash residual contamination fraction at station $h \in \bar{W}$; $s_{\text{clean}} = 0.150$: baseline sanitary load departing a depot; $\lambda = 0.005\text{ km}^{-1}$: natural exponential decay rate.
+- $\varepsilon \ge 0$: Peak arc biosecurity risk ceiling in $\varepsilon$-constraint / profile evaluation.
 
 ### 4.2.3 Decision Variables
-- $y_w \in \{0, 1\}$ (Strategic Layer): Binary decision variable equal to $1$ if wash station $w \in W$ is activated; $0$ otherwise.
-- $x_{ij}^m \in \{0, 1\}$ (Operational Layer): Binary decision variable equal to $1$ if vehicle trip $m \in M_{veh}$ travels directly from node $i$ to node $j$; $0$ otherwise.
-- $u_{i,m}^{piglet}, u_{i,m}^{adult}, u_{i,m}^{backhaul} \ge 0$: Continuous load variables tracking remaining piglets, adult pigs, and backhaul cargo on trip $m$ after departing node $i$.
-- $t_i^m \ge 0$: Arrival / service start timestamp of vehicle trip $m$ at node $i$.
-- $c_m^{cross} \ge 0$: Total count of high-risk GIS zone boundary crossings by vehicle trip $m$.
-- $\Omega \ge 0$: Epigraph variable representing the maximum biosecurity risk across all selected route arcs.
+
+- **Operational Arc-Flow Specification (Section 4.4):**
+  - $x_{ij}^m \in \{0, 1\}$: $1$ if trip $m \in M_{\text{veh}}$ traverses directed arc $(i, j)$, and $0$ otherwise.
+  - $u_{i,m}^c \ge 0$: Cumulative load in compartment $c$ upon departing node $i$ on trip $m$.
+  - $t_i^m \ge 0$: Service start time at node $i$ on trip $m$.
+  - $\rho_i^m \in [0, 1], z_i^m \in \{0, 1\}$: Vehicle contamination state and binary high-risk dirty flag upon departing node $i$ on trip $m$.
+  - $\Omega \ge 0$: Bottleneck peak biosecurity risk across all traversed arcs.
+- **Set-Partitioning & `A2-Profile` / `A2-Beam-VRP` Reformulation (Section 4.5):**
+  - $x_r \in \{0, 1\}$: $1$ if elementary biosecure route $r \in \mathcal{R}$ (with exact cost $c_r$, farm bitmask $M_r$, active-station usage vector $W_r$, and peak arc risk $\omega_r$) is selected in the daily dispatch plan, and $0$ otherwise.
 
 ---
 
-## 4.3 STAGE 1: CRISP BIOSECURITY RISK MATRIX SUB-MODEL ($R_{ij}$)
+## 4.3 Stage 1: Fuzzy–Neutrosophic Risk Scoring, Right $\alpha$-Cut Justification, and Pre-Defuzzification Audit
 
-### 4.3.1 Triangular Fuzzy Numbers (TFN) & Right $\alpha$-Cut Defuzzification
-Biological parameters inherent to farms and wash stations are specified as Triangular Fuzzy Numbers $\tilde{z} = (L, M, R)$ to capture environmental uncertainty. Before feeding data into the solver, all TFNs are defuzzified into crisp values using the **Right $\alpha$-Cut** method at confidence level $\alpha = 0.80$:
+### 4.3.1 Epistemic Uncertainty Representation (`SVNS` $\to$ `TFN`) and Three-Tier Farm Stratification
 
-$$U_{\alpha}(\tilde{z}) = R - \alpha \cdot (R - M) \qquad (\text{with } \alpha = 0.80) \tag{4.1}$$
+During active ASF waves, farm infection status is rarely binary certainty: suspect farms awaiting PCR confirmation or neighbouring outbreak buffers carry substantial epistemic indeterminacy. Stage 1 represents multi-source assessments (veterinary field audits and NLP/NLI epidemiological evidence across five scenarios: `notebook_baseline`, `deberta_ft`, `bart_mnli`, `laya`, and `ensemble`) as Single-Valued Neutrosophic Sets $(T, I, F) \in [0,1]^3$, aggregates conflicting sources via the disagreement-sensitive max-indeterminacy operator (Lean 4 Theorem 12), and maps them to Triangular Fuzzy Numbers $\tilde{z} = (z^L, z^M, z^R)$ with $0 \le z^L \le z^M \le z^R \le 1$.
 
-#### Defuzzified Crisp Parameter Values:
-1. **$s_i$** (Pathogen viral load upon departing node $i$):
-   - High-Risk Farms ($F3$: Nodes 3, 6, 9, 12): $s_i \approx 0.740$
-   - Medium-Risk Farms ($F2$: Nodes 2, 4, 10): $s_i \approx 0.330$
-   - Low-Risk Farms ($F1$: Nodes 1, 5, 7, 8, 11): $s_i \approx 0.280$
-2. **$g_i$** (Environmental pathogen shedding factor of node $i$):
-   - $F3$: $g_i \approx 0.870$; $\quad F2$: $g_i \approx 0.520$; $\quad F1$: $g_i \approx 0.320$
-3. **$Sus_j$** (Infection susceptibility of receiving farm $j$):
-   - $F3$: $Sus_j \approx 0.916$; $\quad F2$: $Sus_j \approx 0.670$; $\quad F1$: $Sus_j \approx 0.470$
-4. **$\delta_{Hk}$** (Residual pathogen fraction after washing at Station $k$):
-   - $\delta_{Hk} \in [0.220, 0.280]$ (mean $\delta_{Hk} \approx 0.270$)
-5. **$s_{clean}$** (Baseline sanitary load of clean vehicles departing Depot):
-   - $s_{clean} = 0.150$
+To preserve veterinary interpretability, farms remain grouped into three operational tiers:
+- **Low Risk (`F1` — Clean / Unconfirmed Baseline):** No clinical signs, but non-zero epistemic uncertainty remains ($s_{\text{low}} = (0.15, 0.25, 0.40)$).
+- **Medium Risk (`F2` — Buffer / Suspect Zone):** Elevated exposure or unverified neighbouring cases ($s_{\text{med}} = (0.20, 0.30, 0.45)$).
+- **High Risk (`F3` — Confirmed / Active "Red" Zone):** High viral shedding ($s_{\text{high}} = (0.60, 0.70, 0.90)$), requiring controlled biosecure delivery rather than uncontrolled exclusion.
 
----
+### 4.3.2 Theoretical Justification of the Conservative Right $\alpha$-Cut and Choice of $\alpha = 0.80$
 
-### 4.3.2 5-Step Crisp Risk Matrix Generation Protocol
+Each risk-increasing TFN $\tilde{z} = (z^L, z^M, z^R)$ is reduced to a crisp parameter via the **right (upper) $\alpha$-cut**:
 
-#### Step 1: Pairwise Node Classification
-Identify physical node categories for origin $i$ and destination $j$ across sets $V_{depot}, V_{farm}, W$.
+$$U_{\alpha}(\tilde{z}) = z^R - \alpha \cdot (z^R - z^M) = \alpha z^M + (1 - \alpha) z^R, \qquad \alpha \in [0, 1] \tag{4.1}$$
 
-#### Step 2: Pathogen Memory Accumulation $M_{ij}$ ($t$-norm: Algebraic Product)
-Using the algebraic product $t$-norm $u \otimes v = u \cdot v$, compute the pathogen memory load $M_{ij}$ for all arc categories:
+Three domain and mathematical arguments justify Eq. `(4.1)` and the benchmark setting $\alpha = 0.80$:
 
-$$\text{Direct Violation Arc } (V_{high} \to V_{depot}): \quad M_{ij} = 0.95 \tag{4.2a}$$
+1. **Asymmetric Catastrophe Loss Justifies the Right Branch ($U_\alpha$ vs. Centroid / Left Branch):** In cost-only fuzzy routing, centroid averaging $\frac{1}{3}(z^L + z^M + z^R)$ balances over- and under-estimation symmetrically. Under ASF biosecurity, errors are **severely asymmetric**: over-estimating contamination adds a modest wash detour ($+30$ cost units), whereas under-estimating right-tail viral load ($z^R$) permits cross-farm transmission and **100% herd culling**. Selecting the **right $\alpha$-cut** guarantees $U_\alpha(\tilde{z}) \ge z^M$ for all $\alpha \in [0, 1]$ and strictly penalises wider right-side epistemic spread $(z^R - z^M)$ (Lean 4 Theorems 9–10). Moreover, applying $U_\alpha$ directly to the *residual fraction* $\delta_h$ (rather than wash efficacy $1 - \delta_h$ without dual inversion) prevents the anti-conservatism sanitation sign-inversion trap (Theorem 11).
+2. **Operational Meaning of $\alpha = 0.80$ Within Each Risk Tier (`Low / Medium / High`):** At $\alpha = 1.00$, $U_{1.00}(\tilde{z}) = z^M$ ignores epistemic spread altogether; at $\alpha = 0.00$, $U_{0.00}(\tilde{z}) = z^R$ assumes every farm simultaneously realises its worst theoretical bound, causing excessive infeasibility. Setting $\alpha = 0.80$ selects a **controlled upper-envelope representative** ($80\%$ modal anchor $+ 20\%$ worst-case right tail) *within each tier*—for example, even within the Low-risk tier `F1`, $U_{0.80}(s_{\text{low}}) = 0.280 > 0.250 = z^M$ guards against subclinical unconfirmed shedding while preserving strict tier separation ($0.280 < 0.330 < 0.740$).
+3. **Explicit Audit of Pre-MIP Defuzzification Information Compression:** Reducing $\tilde{z} = (z^L, z^M, z^R)$ to a scalar $U_\alpha(\tilde{z})$ *before* solving the routing model is a deliberate tractability-versus-distributional-detail trade-off. **What is lost:** compressing $\tilde{z}$ prior to routing discards the intra-solver propagation of the lower branch $z^L$ and full fuzzy support width $[z^L, z^R]$, so two arcs with identical $U_\alpha$ but different left skewness become indistinguishable inside the ESPPRC label dominance test. **Why structural optimality is preserved and how compression is audited:** Lean 4 **Theorem 19** proves that under monotone upper $\alpha$-cuts, multi-point fuzzy $\varepsilon$-ceiling constraints collapse isomorphically to a single scalar bottleneck bound without altering feasibility rank. To ensure full transparency, Chapter 5 (Section 5.5) sweeps $\alpha \in \{0.00, 0.25, 0.50, 0.65, 0.80, 0.95, 1.00\}$ and evaluates the **ex-post 3-point TFN risk interval $[\Omega_L, \Omega_M, \Omega_R]$** on every resulting route plan, quantifying the exact compressed right spread $(\Omega_R - \Omega_M)$.
 
-$$\text{Farm } i \to \text{Farm } j: \quad M_{ij} = s_i \cdot g_i \cdot Sus_j \tag{4.2b}$$
+### 4.3.3 Continuous Path-Dependent Contamination Dynamics vs. Static Pairwise Baseline
 
-$$\text{Farm } i \to \text{Wash Station } k: \quad M_{ij} = s_i \cdot g_i \cdot \delta_{Hk} \tag{4.2c}$$
+Along any route $r = (v_0, v_1, \dots, v_L)$ with $v_0, v_L \in V_{\text{depot}}$, **BA-VRP** models vehicle contamination as a **continuous path-dependent state** $\rho \in [0, 1]$ paired with a binary high-risk dirty flag $z \in \{0, 1\}$:
 
-$$\text{Wash Station } k \to \text{Farm } j: \quad M_{ij} = s_{clean} \cdot \delta_{Hk} \cdot Sus_j \tag{4.2d}$$
+1. **Depot Departure:** $\rho_0 = s_{\text{clean}} = 0.150$, $z_0 = 0$.
+2. **Natural Exponential Decay Along Travel Arc $(u, v)$:**
+   $$\rho_{\text{arr}}(u \to v) = \rho_u \cdot e^{-\lambda d_{uv}}, \qquad \lambda = 0.005 \tag{4.2}$$
+3. **Arc Biosecurity Exposure Entering Farm $j \in V_{\text{farm}}$ and Depot Return Risk:**
+   $$R_{uj}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to j) \cdot g_j \cdot \text{Sus}_j, \qquad R_{u,d}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to d) \tag{4.3}$$
+4. **Bounded Algebraic-Sum Contamination Accumulation at Visited Farm $j \in V_{\text{farm}}$ (Lean 4 Theorem 13):**
+   $$\rho_j = \rho_{\text{arr}}(u \to j) \oplus s_j = s_j + \bigl(1 - s_j\bigr)\rho_{\text{arr}}(u \to j) \in [0, 1], \qquad z_j = \max\!\bigl(z_u, \mathbb{I}[j \in V_{\text{high}}]\bigr) \tag{4.4}$$
+5. **Imperfect C&D Wash Attenuation at Active Station $w \in \bar{W}$ (Lean 4 Theorem 14):**
+   $$\rho_w = \delta_w \cdot \rho_{\text{arr}}(u \to w) < \rho_{\text{arr}}(u \to w), \qquad z_w = 0, \qquad R_{uw}(\rho_u) = 0 \tag{4.5}$$
 
-$$\text{Wash Station } k \to \text{Depot}: \quad M_{ij} = s_{clean} \cdot \delta_{Hk} \tag{4.2e}$$
+For controlled ablation (`Exp 2A`), a memoryless **static pairwise matrix** $R_{ij}^{\text{stat}} = \text{round}(100 \cdot P_{ij}^{\text{stat}})$ is also defined by evaluating single-step transitions ($P_{ij}^{\text{stat}} = s_i g_i \text{Sus}_j e^{-\lambda d_{ij}}$ on farm–farm arcs and $\max(0.95 e^{-\lambda d_{id}}, 0.85)$ on direct unwashed high-risk-to-depot arcs):
 
-$$\text{Depot} \to \text{Farm } j: \quad M_{ij} = s_{clean} \cdot Sus_j \tag{4.2f}$$
-
----
-
-#### Step 3: High-Density GIS Zone Penalty ($t$-conorm: Algebraic Sum)
-If arc $(i, j)$ traverses a designated High-Density Swine GIS Zone, an environmental shedding penalty is accumulated via the algebraic sum $t$-conorm $u \oplus v = u + v - u \cdot v$:
-
-$$M_{ij}^{GIS} = M_{ij} \oplus (g_i \cdot 0.35) = M_{ij} + 0.35 g_i - 0.35 M_{ij} g_i \tag{4.3}$$
-
----
-
-#### Step 4: Natural Distance Decay & Mandatory Depot Protection Barrier
-Pathogen concentration decays exponentially over physical travel distance $d_{ij}$ with decay constant $\lambda = 0.005$:
-
-$$P_{ij} = M_{ij} \cdot e^{-\lambda \cdot d_{ij}} = M_{ij} \cdot e^{-0.005 \cdot d_{ij}} \tag{4.4}$$
-
-To enforce absolute biosecurity compliance and prevent dirty trucks from returning directly to depots without washing, direct arcs from high-risk farms to depots are bounded by a mandatory penalty threshold:
-
-$$P_{i, d} = \max\left(M_{ij} \cdot e^{-0.005 \cdot d_{ij}},\, 0.85\right) \qquad \forall i \in V_{high}, d \in V_{depot} \tag{4.5}$$
-
----
-
-#### Step 5: Integer Risk Matrix Normalization $R_{ij} \in [0, 100]$
-The risk probability is scaled and rounded into an integer index:
-
-$$R_{ij} = \text{round}(P_{ij} \times 100) \in [0, 100] \tag{4.6}$$
-
----
-
-### 4.3.3 Worked Numerical Examples
-
-#### Example 1: Arc Farm 6 (High-Risk) $\to$ Farm 2 (Medium-Risk)
-- Crisp parameters: $s_6 = 0.740$, $g_6 = 0.870$, $Sus_2 = 0.670$, physical distance $d_{6,2} = 45\text{ km}$.
-- Pathogen memory:
-  $$M_{6,2} = 0.740 \times 0.870 \times 0.670 = 0.431$$
-- Distance decay factor:
-  $$e^{-0.005 \times 45} = e^{-0.225} \approx 0.798$$
-- Probability risk & Crisp Index:
-  $$P_{6,2} = 0.431 \times 0.798 = 0.344 \implies R_{6,2} = \text{round}(0.344 \times 100) = \mathbf{34} \le \varepsilon = 50 \quad (\text{Valid})$$
-
----
-
-#### Example 2: Arc Farm 6 (High-Risk) $\to$ Depot 1 (Direct Return - Unwashed)
-- Violation penalty memory: $M_{6,0} = 0.95$, physical distance $d_{6,0} = 25\text{ km}$.
-- Bounded risk probability & Crisp Index:
-  $$P_{6,0} = \max(0.95 \times e^{-0.005 \times 25},\ 0.85) = 0.85 \implies R_{6,0} = \mathbf{85} > \varepsilon = 50 \quad (\text{infeasible under the risk ceiling})$$
-
----
-
-#### Example 3: Valid Sanitized Leg Farm 6 $\to$ Wash Station 1 (Node 13) $\to$ Depot 1
-- **Leg 1 (Farm 6 $\to$ Wash 1):**
-  - $M_{6,13} = s_6 \cdot g_6 \cdot \delta_{H1} = 0.740 \times 0.870 \times 0.270 = 0.174$.
-  - $d_{6,13} = 20\text{ km} \implies e^{-0.005 \times 20} = 0.905$.
-  - $P_{6,13} = 0.174 \times 0.905 = 0.157 \implies \mathbf{R_{6,13} = 16 \le 50}$ **(Valid)**.
-- **Leg 2 (Wash 1 $\to$ Depot 1):**
-  - $M_{13,0} = s_{clean} \cdot \delta_{H1} = 0.150 \times 0.270 = 0.0405$.
-  - $d_{13,0} = 15\text{ km} \implies e^{-0.005 \times 15} = 0.928$.
-  - $P_{13,0} = 0.0405 \times 0.928 = 0.0376 \implies \mathbf{R_{13,0} = 4 \le 50}$ **(Valid)**.
+- **Worked Arc Comparison ($\alpha = 0.80$):** Direct transition Farm 6 (`F3`) $\to$ Farm 2 (`F2`, $45\text{ km}$) yields $R_{6,2}^{\text{stat}} = 34 \le 50$; direct unwashed return Farm 6 $\to$ Depot 0 ($25\text{ km}$) triggers the depot barrier $R_{6,0}^{\text{stat}} = 85 > 50$ (**infeasible**); inserting active Wash Station $W_1$ (Node 13) yields Farm 6 $\to W_1$ ($R = 16$) followed by $W_1 \to$ Depot 0 ($R = 4$), restoring biosecure feasibility.
 
 ![Worked arcs and crisp risk indices in the numerical examples.](fig_4_1_worked_arcs.png)
 
-**Figure 4.1.** Worked arcs and crisp risk indices in the numerical examples.
-
-Only the arcs stated in the worked examples are drawn. The diagram is not a route and not a Pareto front. The direct return from the high-risk farm to the depot is infeasible under the risk ceiling.
+**Figure 4.1.** Worked arcs and crisp risk indices illustrating mandatory intermediate C&D washing before depot return.
 
 ---
 
-## 4.4 STAGE 2: STRATEGIC FACILITY LOCATION SUB-MODEL ($y_w^*$)
+## 4.4 Canonical Fixed-Station Operational Specification (`9` Constraint Groups)
 
-Stage 2 resolves the **Strategic Level** decision: selecting which candidate wash stations $w \in W = \{13, 14, 15, 17, 18, 19, 20, 21, 22, 23\}$ should be built and opened.
+To verify that every logistics and veterinary rule is stated unambiguously, the operational **Fixed-Station BA-VRP** is specified across two objectives and nine constraint groups over exogenous active stations $\bar{y}_w \in \{0, 1\}$:
 
-### 4.4.1 Objective Function of Facility Location
-Fixed investment and daily maintenance cost for opening wash stations:
+$$\min \quad Z_{\text{cost}}(x) = \sum_{m \in M_{\text{veh}}} \sum_{(i,j) \in E} c_{ij} x_{ij}^m + \sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} \sum_{w \in \bar{W}} c_{\text{wash}} x_{iw}^m + \sum_{m \in M_{\text{veh}}:\,\text{out}(m)=1} F_{\text{out}} \sum_{j \in N_{\text{virt}}} x_{\text{start}(m), j}^m \tag{4.6}$$
 
-$$f_{location}(y) = \sum_{w \in W} f_w \cdot y_w \qquad (\text{with } f_w = 500) \tag{4.7}$$
+$$\min \quad \Omega(x) = \max_{m \in M_{\text{veh}},\, (i,j) \in E:\, x_{ij}^m = 1} R_{ij}(\rho_i^m) \tag{4.7}$$
 
-### 4.4.2 Wash Station Linkage Constraint
-A candidate station $w \in W$ can receive vehicle wash visits only if it is open ($y_w = 1$):
+subject to:
 
-$$\sum_{m \in M_{veh}} \sum_{i \in N_{virt}} x_{iw}^m \le |M_{veh}| \cdot y_w \qquad \forall w \in W \tag{4.8}$$
-
-- $y_w = 0 \implies \sum_{m} \sum_{i} x_{iw}^m = 0$ (No vehicle can visit closed station $w$).
-- $y_w = 1 \implies$ Station $w$ is operational to accept up to $|M_{veh}| = 50$ trips.
-
-### 4.4.3 Optimal Facility Location Results ($y_w^*$)
-Depending on the biosecurity target $\varepsilon$ in Stage 3, the model selects the minimal optimal facility footprint:
-- **Target Safety Scenario ($\varepsilon = 50$):** Automatically opens **1 strategic wash station $W_1$ (Node 13)** located at the bottleneck junction connecting high-risk farms to depots.
-- **Fixed Cost Optimization:** Reduces fixed capital expenditure from $10 \times 500 = 5000$ down to $1 \times 500 = 500$ cost units.
-
----
-
-## 4.5 STAGE 3: OPERATIONAL VEHICLE ROUTING MILP FORMULATION & PARETO SOLUTION ($x_{ij}^{m*}$)
-
-Stage 3 resolves the **Operational Level** decision: routing every vehicle trip $m \in M_{veh}$ through farm demands and activated wash stations ($y_w^* = 1$).
+1. **Group 1 — Fixed Active C&D Station Access & Slot Capacity ($\bar{y}_w$ Exogenous):** Vehicles may only visit pre-activated wash stations ($\bar{y}_w = 1$), and total daily visits at each active station $w \in \bar{W}$ cannot exceed $\text{ws\_cap}$:
+   $$\sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} x_{iw}^m \le \text{ws\_cap} \cdot \bar{y}_w \qquad \forall w \in W \tag{4.8}$$
+2. **Group 2 — Peak Arc Biosecurity Risk Ceiling ($\Omega \le \varepsilon$) & Controlled Red-Farm Service:** High-risk ("red") farms $V_{\text{high}}$ are not instantaneously depopulated across an entire province and still require feed delivery, but every inbound and outbound leg must obey the risk cap $\varepsilon$:
+   $$R_{ij}(\rho_i^m) \cdot x_{ij}^m \le \varepsilon \le \Omega_{\max}, \qquad \Omega \ge R_{ij}(\rho_i^m) \cdot x_{ij}^m \qquad \forall (i,j) \in E,\, m \in M_{\text{veh}} \tag{4.9}$$
+3. **Group 3 — Mandatory Intermediate C&D Wash & Dirty-Depot Protection:** Visiting any red farm $i \in V_{\text{high}}$ sets $z_i^m = 1$; direct unwashed return to any depot $d \in V_{\text{depot}}$ while $z_u^m = 1$ is strictly forbidden ($x_{ud}^m = 0$ if $z_u^m = 1$, and in particular $x_{id}^m = 0\ \forall i \in V_{\text{high}}, d \in V_{\text{depot}}$), forcing the truck through an active wash station $w \in \bar{W}$ ($z_w^m \leftarrow 0$, $\rho_w^m = \delta_w \rho_{\text{arr}}$) before returning to a mill or entering a sensitive farm whose susceptibility would breach $\varepsilon$.
+4. **Group 4 — Multi-Compartment & Total Vehicle Payload Capacities:**
+   $$u_{i,m}^c \le Q_m^c \quad (c \in \{\text{piglet}, \text{adult}\}), \qquad \sum_{c} u_{i,m}^c \le Q_m^{\text{total}}, \qquad u_{j,m}^c \ge u_{i,m}^c + q_j^c - M_{\text{big}}(1 - x_{ij}^m) \tag{4.10}$$
+5. **Group 5 — Service Time Windows, Wash Duration, and Shift Horizon:**
+   $$t_j^m \ge t_i^m + \tau_i + t_{ij} - M_{\text{big}}(1 - x_{ij}^m), \qquad a_i \le t_i^m \le b_i, \qquad t_{\text{end}(m)}^m \le H \tag{4.11}$$
+   where stop duration $\tau_i = t_{\text{service}}$ at farms and $\tau_w = t_{\text{wash}} = 20\text{ min}$ at active C&D stations.
+6. **Group 6 — Biosecurity Zone-Crossing Limit:** $\sum_{(i,j):\,\text{zone}(i) \ne \text{zone}(j)} x_{ij}^m \le C_{\max}^{\text{cross}}$ ($\forall m \in M_{\text{veh}}$).
+7. **Group 7 — Farm Road-Access & Truck-Class Compatibility:** $x_{ij}^m = 0$ for all $j \in V_{\text{small}}$ whenever $\text{type}(m) \notin \text{AllowedTypes}(j)$.
+8. **Group 8 — Fleet Size Limit ($|K|$) & Inter-Trip Reload Buffer:** Active routes cannot exceed available fleet trips, and consecutive trips of physical truck $k \in K$ satisfy $t_{\text{start}}^{k,t+1} \ge t_{\text{end}}^{k,t} + t_{\text{reload}}$ ($t_{\text{reload}} = 30\text{ min}$).
+9. **Group 9 — Exact Farm Demand Coverage & Flow Conservation:**
+   $$\sum_{m \in M_{\text{veh}}} \sum_{j \in N_{\text{virt}}} x_{ij}^m = 1 \quad \forall i \in V_{\text{farm}}, \qquad \sum_{i \in N_{\text{virt}}} x_{ij}^m = \sum_{l \in N_{\text{virt}}} x_{jl}^m \quad \forall j \in N_{\text{virt}},\, m \in M_{\text{veh}} \tag{4.12}$$
 
 ---
 
-### 4.5.1 Bi-Objective Mathematical Formulation
+## 4.5 Path-Based Set-Partitioning Reformulation, Exact `A2-Profile`, and Large-Scale `A2-Beam-VRP`
 
-#### Objective I: Minimizing Total Financial Logistics Cost ($f_1(x)$)
-$$f_1(x) = \sum_{w \in W} f_w \cdot y_w + \sum_{m \in M_{veh}} \sum_{i \in N_{virt}} \sum_{j \in N_{virt}} c_{ij} \cdot x_{ij}^m + \sum_{m \in M_{veh}} \sum_{i \in N_{virt}} \sum_{w \in W} c_{wash} \cdot x_{iw}^m + \sum_{m \in M_{veh}: \text{type}(m)=2} F_{out} \cdot \left(\sum_{j} x_{\text{start}(m), j}^m\right) \tag{4.9}$$
+### 4.5.1 Set-Partitioning Master Formulation Over Fixed Active C&D Stations
 
-- Term 1: Fixed facility activation cost $\sum f_w y_w$.
-- Term 2: Physical GIS transport distance cost $\sum c_{ij} x_{ij}^m$.
-- Term 3: Wash service fees $\sum c_{wash} x_{iw}^m$.
-- Term 4: Outsourced fleet activation fixed fee $F_{out}$.
+Because continuous contamination $\rho_j = s_j + (1 - s_j)\rho_i e^{-\lambda d_{ij}}$ is nonlinear and path-dependent, Big-$M$ arc-flow linearisations suffer `52%–87%` LP relaxation gaps on 12-farm instances. By embedding Eqs. `(4.2)`–`(4.5)` and Constraint Groups `(G2)`–`(G8)` directly inside elementary route generation, **BA-VRP** reformulates cleanly as a **Fixed-Station Set-Partitioning Problem**:
 
-#### Objective II: Minimizing Maximum Biosecurity Risk ($f_2(x) = \Omega$)
-$$f_2(x) = \max_{m \in M_{veh},\ i, j \in V} \left( R_{ij} \cdot x_{ij}^m \right) \tag{4.10}$$
+$$\min_{x_r \in \{0,1\}} \quad Z_{\text{cost}}(x) = \sum_{r \in \mathcal{R}} c_r x_r \qquad \text{and} \qquad \min_{x_r \in \{0,1\}} \quad \Omega(x) = \max_{r \in \mathcal{R}:\, x_r = 1} \omega_r \tag{4.13}$$
 
----
+$$\text{subject to:} \quad \sum_{r \in \mathcal{R}} a_{ir} x_r = 1 \;\;\forall i \in V_{\text{farm}}, \qquad \sum_{r \in \mathcal{R}} w_{hr} x_r \le \text{ws\_cap} \;\;\forall h \in \bar{W}, \qquad \sum_{r \in \mathcal{R}} x_r \le |M_{\text{veh}}| \tag{4.14}$$
 
-### 4.5.2 $\varepsilon$-Constraint Pareto Solution Method
-Convert the bi-objective optimization problem into a single-objective problem with a risk ceiling $\varepsilon$:
+where $a_{ir} \in \{0,1\}$ indicates whether route $r$ serves farm $i$, $w_{hr} \in \{0,1,2\}$ counts wash visits of route $r$ at active station $h \in \bar{W}$, $c_r$ is the exact route cost, and $\omega_r = \max_{(u,v) \in r} R_{uv}(\rho_u)$ is its exact peak arc biosecurity risk.
 
-$$\min \quad f_1(x) \tag{4.11a}$$
-$$\text{subject to } \quad f_2(x) = \Omega \le \varepsilon \qquad (\text{where } \varepsilon \in \mathcal{E}_{grid} = \{120, 95, 90, 80, 50, 20, 10\}) \tag{4.11b}$$
+### 4.5.2 Exact Zero-MILP Solver for Small-to-Medium Instances (`A2-Profile`)
 
----
+For $n \le 18$ farms (`bavrp_profile_engine.cpp`, `bavrp_profile_gen.cpp`), **`A2-Profile`** computes **100% of the exact non-dominated Pareto frontier** in one pass with **`0` MILP calls**:
 
-### 4.5.3 Complete System of 9 Operational & Biosecurity Constraint Groups
+1. **One-Pass Contamination-Memory ESPPRC & Route Skyline Pruning (Lean 4 Theorem 18):** Labels $L = (\text{node}, M, W, \text{load}, t_{\text{eff}}, \rho, \omega, z, c)$ are extended with exact load-based completion-slack time clamping ($t_{\text{eff}} = 0$ whenever remaining horizon guarantees completion). Completed depot-returning routes ($z = 0$) sharing identical $(M_r, W_r)$ retain only their strict $(c_r, \omega_r)$ Pareto skyline $\mathcal{R}_{\text{sky}}$, which is provably sufficient for *every* risk ceiling $\varepsilon \ge 0$.
+2. **Symmetry-Broken Bitmask Pareto-Profile Cover Join (Theorems 18, 26):** Layering subsets $S \subseteq \{1, \dots, n\}$ by cardinality $|S|$ and anchoring transitions on the lowest-index uncovered farm $\text{lsb}(\bar{S})$ eliminates all $k!$ route-permutation duplicates. At $S_{\text{full}} = 2^n - 1$, strict dominance filtering returns every exact Pareto-optimal dispatch plan $(Z_{\text{cost}}^*, \Omega^*)$ simultaneously without $\theta$-perturbation weights or iterative MILP restarts.
 
-#### Group 1: Wash Station Facility Linkage Constraint
-$$\sum_{m \in M_{veh}} \sum_{i \in N_{virt}} x_{iw}^m \le |M_{veh}| \cdot y_w \qquad \forall w \in W \tag{4.12}$$
+### 4.5.3 Scalable Column-Guided Matheuristic for Large Instances (`A2-Beam-VRP`, $n \in \{35, 55\}$)
 
-#### Group 2: Biosecurity Epsilon Threshold Constraint
-$$R_{ij} \cdot x_{ij}^m \le \varepsilon \qquad \forall (i, j) \in E, \forall m \in M_{veh} \tag{4.13}$$
+When $n \ge 20$ exceeds the $O(2^n)$ bitmask cover-join memory/time envelope, **`A2-Beam-VRP`** (`bavrp_vrp_beam_price.cpp` / `run_vrp_large_n55_benchmark.py`) scales the same Set-Partitioning formulation `(4.13)`–`(4.14)` to $n = 55$ farms:
 
-#### Group 3: Depot Protection Constraint
-$$x_{i, d}^m = 0 \qquad \forall i \in V_{high}, \forall d \in V_{depot}, \forall m \in M_{veh} \tag{4.14}$$
-
-#### Group 4: Multi-Compartment Capacity Constraints
-$$u_{i,m}^{piglet} \le Q_m^{piglet}, \quad u_{i,m}^{adult} \le Q_m^{adult}, \quad u_{i,m}^{piglet} + u_{i,m}^{adult} \le Q_m^{total} \qquad \forall i \in N_{virt}, \forall m \in M_{veh} \tag{4.15}$$
-$$u_{j,m}^{piglet} \ge u_{i,m}^{piglet} + q_j^{piglet} - M_{big}(1 - x_{ij}^m) \qquad \forall (i, j) \in E, \forall m \in M_{veh} \tag{4.16}$$
-
-#### Group 5: Time Window Constraints
-$$t_i^m + s_i + \text{travel\_time}(i, j) - M_{big}(1 - x_{ij}^m) \le t_j^m \qquad \forall (i, j) \in E, \forall m \in M_{veh} \tag{4.17}$$
-$$a_i \le t_i^m \le b_i \qquad \forall i \in N_{virt}, \forall m \in M_{veh} \tag{4.18}$$
-
-#### Group 6: Community Crossings Constraint
-$$c_m^{cross} = \sum_{(i, j) \in E: \text{comm}(i) \neq \text{comm}(j)} x_{ij}^m \le MAX\_CROSSINGS \qquad \forall m \in M_{veh} \tag{4.19}$$
-
-#### Group 7: Small-Truck Only Compatibility Constraint
-$$x_{ij}^m = 0 \qquad \forall j \in V_{small}, \forall m \in M_{veh} : \text{type}(m) \neq 0 \tag{4.20}$$
-
-#### Group 8: Inter-Trip Reload Delay Constraint
-$$t_{\text{start}}^{k, t+1} \ge t_{\text{end}}^{k, t} + 30 \qquad \forall k \in K, \forall t \in \{1, 2, 3, 4\} \tag{4.21}$$
-
-#### Group 9: Demand Coverage & Flow Conservation Constraints
-$$\sum_{m \in M_{veh}} \sum_{j \in N_{virt}} x_{ij}^m = 1 \qquad \forall i \in N_{demand} \tag{4.22}$$
-$$\sum_{j \in N_{virt}} x_{\text{start}(m), j}^m = 1, \quad \sum_{i \in N_{virt}} x_{i, \text{end}(m)}^m = 1 \qquad \forall m \in M_{veh} \tag{4.23}$$
-$$\sum_{i \in N_{virt}} x_{ij}^m = \sum_{l \in N_{virt}} x_{jl}^m \qquad \forall j \in N_{virt}, \forall m \in M_{veh} \tag{4.24}$$
+1. **Stage 1 — Multi-Start Biosecure Split Column Harvesting:** Generates diverse Nearest-Neighbour + 2-Opt + biosecurity-sorted giant tours and splits them over active stations $\bar{W}$ to seed a feasible monotone column pool across $\varepsilon$.
+2. **Stage 2 — 64-Bit Beam ESPPRC Pricing & Zero-State 3-Farm Subset-Row Cuts:** Solves the LP relaxation of `(4.14)`, extracts duals $(\pi_i, \mu_h, \sigma)$, separates violated 3-farm Subset-Row inequalities $\sum_{r: |M_r \cap T| \ge 2} x_r \le 1$ on fractional columns, and prices negative-reduced-cost routes via a 64-bit `uint64_t` bitmask beam ESPPRC pricer (`n <= 62`) with zero state-space expansion.
+3. **Stage 3 — Reduced-Cost Filtered Pure 0–1 Set-Partitioning Cover IP:** Solves `(4.13)`–`(4.14)` with lexicographic tie-breaker $c_r + 10^{-5}\omega_r$ over the top reduced-cost columns (retaining Stage-1 primal incumbent columns for guaranteed monotonicity), jumping adaptively $\varepsilon \leftarrow \min(\varepsilon_{\text{next}}, \Omega^* - \delta)$ across the frontier.
 
 ---
 
-## 4.6 COMPUTATIONAL COMPLEXITY AND SOLVER PERFORMANCE
+## 4.6 Canonical Benchmark Dataset Tables
 
-- **Total Binary Decision Variables:** $50 \text{ trips} \times 31 \times 31 = 48,050$ binary route variables $x_{ij}^m$ + $10$ binary location variables $y_w$.
-- **Total Algebraic Constraints:** **10,678 linear constraints**.
-- **Algorithm Execution Time (Google OR-Tools Routing API):** **< 0.05 seconds (50 milliseconds)**.
+Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json` and physical GIS layout) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55` suites in Chapter 5.
 
----
+Table 4.1. Physical network node layout, biosecurity risk tiers, and rural road-access rules.
 
-## 4.7 APPENDIX: ABSTRACT GENERAL MILP MODEL & PARAMETER INSTANTIATION TABLE
-
-This appendix presents the general mixed-integer formulation in symbols, so that the case-study values can be substituted.
-
-### 4.7.1 General Abstract MILP Model
-
-$$\min \quad f_1(x) = \sum_{w \in W} f_w \cdot y_w + \sum_{m \in M_{veh}} \sum_{i \in V} \sum_{j \in V} c_{ij} \cdot x_{ij}^m + \sum_{m \in M_{veh}} \sum_{i \in V} \sum_{w \in W} c_{wash} \cdot x_{iw}^m + \sum_{m \in M_{veh}} F_{m}^{fixed} \cdot \left(\sum_{j \in V} x_{\text{start}(m), j}^m\right) \tag{4.25}$$
-
-$$\min \quad f_2(x) = \max_{m \in M_{veh},\ i, j \in V} \left( R_{ij} \cdot x_{ij}^m \right) \tag{4.26}$$
-
-$$\text{subject to:}$$
-$$\sum_{m \in M_{veh}} \sum_{i \in V} x_{iw}^m \le |M_{veh}| \cdot y_w \qquad \forall w \in W \tag{4.27}$$
-$$R_{ij} \cdot x_{ij}^m \le \varepsilon \qquad \forall (i, j) \in E, \forall m \in M_{veh} \tag{4.28}$$
-$$x_{i, d}^m = 0 \qquad \forall i \in V_{high}, \forall d \in V_{depot}, \forall m \in M_{veh} \tag{4.29}$$
-$$\sum_{c \in C} u_{i,m,c} \le Q_{m}^{total}, \quad u_{i,m,c} \le Q_{m,c} \qquad \forall i \in V, \forall m \in M_{veh}, \forall c \in C \tag{4.30}$$
-$$t_i^m + s_i + t_{ij}^{travel} - M_{big}(1 - x_{ij}^m) \le t_j^m \qquad \forall (i, j) \in E, \forall m \in M_{veh} \tag{4.31}$$
-$$a_i \le t_i^m \le b_i \qquad \forall i \in V, \forall m \in M_{veh} \tag{4.32}$$
-$$\sum_{(i, j) \in E: \text{zone}(i) \neq \text{zone}(j)} x_{ij}^m \le C_{max}^{cross} \qquad \forall m \in M_{veh} \tag{4.33}$$
-$$x_{ij}^m = 0 \qquad \forall j \in V_{restricted}, \forall m \in M_{veh} : \text{type}(m) \notin \text{AllowedTypes}(j) \tag{4.34}$$
-$$t_{\text{start}}^{k, t+1} \ge t_{\text{end}}^{k, t} + t_{reload} \qquad \forall k \in K_{phys}, \forall t \in \{1 \dots |T|-1\} \tag{4.35}$$
-$$\sum_{m \in M_{veh}} \sum_{j \in V} x_{ij}^m = 1 \quad \forall i \in V_{demand}; \qquad \sum_{j \in V} x_{\text{start}(m), j}^m = 1, \quad \sum_{i \in V} x_{i, \text{end}(m)}^m = 1 \quad \forall m \in M_{veh} \tag{4.36}$$
-$$y_w \in \{0, 1\} \quad \forall w \in W; \qquad x_{ij}^m \in \{0, 1\} \quad \forall (i, j) \in E, m \in M_{veh} \tag{4.37}$$
-
----
-
-### 4.7.2 Parameter Instantiation Mapping Table
-
-| Abstract Symbol | Operational / Planning Definition | Case Study Value |
-| :--- | :--- | :---: |
-| $|W|$ | Candidate wash station count | **10** sites |
-| $|V_{farm}|$ | Network farm count | **12** farms |
-| $|V_{high}|$ | High-risk (infected) farm count | **4** farms |
-| $|V_{small}|$ / $V_{restricted}$ | Small rural road farm count | **4** farms |
-| $|K_{phys}|$ | Owned physical truck fleet size | **10** trucks |
-| $|T|$ | Max daily trips per truck | **5** trips |
-| $|M_{veh}|$ | Total virtual routing vehicle trips | **50** trips |
-| $|N_{virt}|$ | Total virtual nodes in solver | **31** nodes |
-| $f_w$ | Fixed station activation cost | **500** |
-| $c_{wash}$ | Per-wash service fee | **30** |
-| $F_{out}$ | Outsourced truck fixed fee | **2000** |
-| $t_{wash}$ | Wash stop duration | **20** min |
-| $t_{service}$ | Loading / unloading duration | **10** min |
-| $t_{reload}$ | Reload buffer duration between trips | **30** min |
-| $\alpha$ | Alpha-cut defuzzification level | **0.80** |
-| $\lambda$ | Natural pathogen decay rate | **0.005** |
-| $\varepsilon$ | Biosecurity risk ceiling | **50** |
-| $C_{max}^{cross}$ | Max zone crossings per trip | **2** crossings |
-
----
-
-## 4.8 LRP DECISION CONCLUSIONS AND MANAGERIAL INSIGHTS
-
-### 4.8.1 Strategic Facility Location Insights ($y_w^*$)
-- Rather than opening all 10 candidate wash stations, the BO-BVRP-LRP model in Stage 2 selects **exactly 1 strategic wash station $W_1$ (Node 13)** situated at the critical junction connecting high-risk farms to central depots.
-- This strategic decision minimizes fixed capital expenditure ($f_w \cdot y_w$) while guaranteeing that every vehicle departing an infected site has access to a nearby wash station without a long extra travel distance.
-
-### 4.8.2 Operational Vehicle Routing Insights ($x_{ij}^{m*}$)
-- All 50 vehicle trips strictly comply with biosecurity protocols: **Vehicles serving high-risk farms $V_{high}$ must visit an active wash station ($w \in W, y_w=1$) before returning to depots or visiting sensitive clean farms**.
-- Direct return to depot is strictly blocked ($x_{i, d}^m = 0 \quad \forall i \in V_{high}$) by the crisp risk matrix barrier ($R_{i, d} \ge 85 > \varepsilon = 50$).
-- Multi-compartment capacity constraints (piglets vs. adult pigs), time windows, reload buffers ($t_{reload} = 30\text{ min}$), and small-truck accessibility ($V_{small}$) are fully satisfied within < 50 milliseconds.
-
-### 4.8.3 Pareto Trade-Off Analysis ($\varepsilon$-Sweep)
-- **Loose Risk Budget ($\varepsilon = 120$):** Fleet selects shortest paths, minimizing financial cost $f_1(x)$ but allowing maximum risk $f_2(x)$ to reach hazardous levels.
-- **Target Safety Budget ($\varepsilon = 50$):** Solver forces mandatory wash detours via Station $W_1$ (Node 13). Logistics cost increases modestly by 8–12% due to washing fees and detour distance, but the maximum biosecurity risk falls from 85 to 34.
-- **Extreme Risk Budget ($\varepsilon \le 10$):** System becomes **Infeasible** because baseline sanitary load of clean trucks already satisfies $s_{clean} \cdot Sus_j \ge 12$.
-
-### 4.8.4 Decision-support procedure
-The three-stage pipeline is a decision-support procedure for industrial swine production:
-- Enables agribusinesses to safeguard livestock herds against catastrophic epidemics (ASF, PRRS) while optimizing logistics transport costs and wash infrastructure investments.
-- The abstract formulation and mapping table can be applied to other territories and fleets.
-
----
-
-## 4.9 APPENDIX B: BENCHMARK DATASET DATA TABLES
-
-To ensure complete transparency and scientific reproducibility, this appendix provides the comprehensive empirical dataset tables for the benchmark instance used across all mathematical formulations and computational experiments.
-
-### 4.9.1 Table 4.1: Physical Network Node Layout & GIS Coordinates ($|V| = 24$)
-| Node ID ($p$) | Node Name / Entity | Spatial GIS Coordinates $(X, Y)$ | Node Category | Risk Group | Regional Zone | Accessibility Restriction |
+| Node ID ($p$) | Node Name / Entity | Spatial GIS Coordinates $(X, Y)$ | Node Category | Risk Tier | Regional Zone | Accessibility Restriction |
 |:---:|:---|:---:|:---:|:---:|:---:|:---:|
 | **0** | Central Depot South | $(0.0, -0.8)$ | Depot | Neutral | Neutral | All Vehicles |
 | **16** | Central Depot North | $(-1.5, 3.2)$ | Depot | Neutral | Neutral | All Vehicles |
-| **1** | Farm F1 | $(-3.8, 2.0)$ | Customer Farm | Low Risk ($F1$) | West | Small Truck Only ($V_{small}$) |
-| **2** | Farm F2 | $(4.0, 2.5)$ | Customer Farm | Medium Risk ($F2$) | East | All Vehicles |
-| **3** | Farm F3 | $(-2.5, -2.5)$ | Customer Farm | High Risk ($F3$) | West | Small Truck Only ($V_{small}$) |
-| **4** | Farm F4 | $(2.5, -2.5)$ | Customer Farm | Medium Risk ($F2$) | East | All Vehicles |
-| **5** | Farm F5 | $(1.5, 3.2)$ | Customer Farm | Low Risk ($F1$) | East | All Vehicles |
-| **6** | Farm F6 | $(-5.0, -1.5)$ | Customer Farm | High Risk ($F3$) | West | All Vehicles |
-| **7** | Farm F7 | $(-1.0, 1.5)$ | Customer Farm | Low Risk ($F1$) | West | Small Truck Only ($V_{small}$) |
-| **8** | Farm F8 | $(1.0, 1.5)$ | Customer Farm | Low Risk ($F1$) | East | All Vehicles |
-| **9** | Farm F9 | $(-4.0, 0.0)$ | Customer Farm | High Risk ($F3$) | West | All Vehicles |
-| **10** | Farm F10 | $(4.0, 0.0)$ | Customer Farm | Medium Risk ($F2$) | East | All Vehicles |
-| **11** | Farm F11 | $(-1.5, -1.5)$ | Customer Farm | Low Risk ($F1$) | West | Small Truck Only ($V_{small}$) |
-| **12** | Farm F12 | $(1.5, -1.5)$ | Customer Farm | High Risk ($F3$) | East | All Vehicles |
-| **13** | Wash Station W1 | $(2.0, 0.5)$ | Candidate Wash Site | $W$ | Neutral | All Vehicles |
-| **14** | Wash Station W2 | $(2.0, 0.5)$ | Candidate Wash Site | $W$ | Neutral | All Vehicles |
-| **15** | Wash Station W3 | $(2.0, 0.5)$ | Candidate Wash Site | $W$ | Neutral | All Vehicles |
-| **17..23** | Wash Stations W4..W10 | various GIS locations | Candidate Wash Sites | $W$ | Neutral | All Vehicles |
+| **1** | Farm F1 | $(-3.8, 2.0)$ | Customer Farm | Low Risk (`F1`) | West | Small Truck Only ($V_{\text{small}}$) |
+| **2** | Farm F2 | $(4.0, 2.5)$ | Customer Farm | Medium Risk (`F2`) | East | All Vehicles |
+| **3** | Farm F3 | $(-2.5, -2.5)$ | Customer Farm | High Risk (`F3`) | West | Small Truck Only ($V_{\text{small}}$) |
+| **4** | Farm F4 | $(2.5, -2.5)$ | Customer Farm | Medium Risk (`F2`) | East | All Vehicles |
+| **5** | Farm F5 | $(1.5, 3.2)$ | Customer Farm | Low Risk (`F1`) | East | All Vehicles |
+| **6** | Farm F6 | $(-5.0, -1.5)$ | Customer Farm | High Risk (`F3`) | West | All Vehicles |
+| **7** | Farm F7 | $(-1.0, 1.5)$ | Customer Farm | Low Risk (`F1`) | West | Small Truck Only ($V_{\text{small}}$) |
+| **8** | Farm F8 | $(1.0, 1.5)$ | Customer Farm | Low Risk (`F1`) | East | All Vehicles |
+| **9** | Farm F9 | $(-4.0, 0.0)$ | Customer Farm | High Risk (`F3`) | West | All Vehicles |
+| **10** | Farm F10 | $(4.0, 0.0)$ | Customer Farm | Medium Risk (`F2`) | East | All Vehicles |
+| **11** | Farm F11 | $(-1.5, -1.5)$ | Customer Farm | Low Risk (`F1`) | West | Small Truck Only ($V_{\text{small}}$) |
+| **12** | Farm F12 | $(1.5, -1.5)$ | Customer Farm | High Risk (`F3`) | East | All Vehicles |
+| **13..15, 17..23** | C&D Wash Stations $W_1..W_{10}$ | Corridor GIS sites | C&D Wash Site | Active subset $\bar{W}$ ($\bar{y}_w = 1$) | Neutral | All Vehicles |
 
 ![Depots, farms, and wash stations that have numeric coordinates.](fig_4_2_network_nodes.png)
 
-**Figure 4.2.** Depots, farms, and wash stations that have numeric coordinates.
+**Figure 4.2.** Spatial layout of depots, risk-stratified farms, and C&D wash stations on the canonical provincial benchmark.
 
-Wash candidates listed without numeric coordinates are omitted. Stations that occupy the same point are not drawn apart.
+Table 4.2. Customer farm compartment demands, service time windows, and stop durations.
 
----
-
-### 4.9.2 Table 4.2: Customer Farm Operational Demands, Time Windows & Stop Durations
-| Farm ID ($i$) | Piglet Pickup Demand ($q_i^{piglet}$) | Adult Pig Delivery Demand ($q_i^{adult}$) | Backhaul Cargo Demand ($q_i^{backhaul}$) | Service Time Window $[a_i, b_i]$ (min) | Service Duration ($t_{service}$, min) |
+| Farm ID ($i$) | Piglet Demand ($q_i^{\text{piglet}}$) | Adult Demand ($q_i^{\text{adult}}$) | Backhaul Demand ($q_i^{\text{backhaul}}$) | Service Time Window $[a_i, b_i]$ (min) | Service Duration ($t_{\text{service}}$, min) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | **1** | 3 | 0 | 0 | $[0, 300]$ | 10 |
 | **2** | 0 | 1 | 1 | $[10, 150]$ | 10 |
@@ -418,61 +224,43 @@ Wash candidates listed without numeric coordinates are omitted. Stations that oc
 | **11** | 1 | 0 | 0 | $[0, 300]$ | 10 |
 | **12** | 0 | 1 | 1 | $[0, 300]$ | 10 |
 
----
+Table 4.3. Heterogeneous physical truck fleet specifications and multi-trip configuration ($|K| = 10$).
 
-### 4.9.3 Table 4.3: Physical Truck Fleet Specifications & Multi-Trip Configuration ($|K|=10$)
+| Physical Truck ID ($k$) | Fleet Category | Vehicle Class | Home Depot | Total Capacity ($Q_k^{\text{total}}$) | Compartment Cap. ($Q_k^c$) | Outsourced Fee ($F_k^{\text{fixed}}$) | Max Daily Trips ($|T|$) | Reload Buffer ($t_{\text{reload}}$) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Trucks 0, 3, 8** | Internal Owned | Type 0 (Small) | Depot 0 | 2 tonnes | 2 tonnes | 0 | 5 trips | 30 min |
+| **Trucks 1, 4, 6, 7** | Internal Owned | Type 1 (Large) | Depot 16 | 4 tonnes | 4 tonnes | 0 | 5 trips | 30 min |
+| **Trucks 2, 9** | Outsourced Fleet | Type 2 (Outsourced) | Depot 16 | 6 tonnes | 6 tonnes | 2000 | 5 trips | 30 min |
+| **Truck 5** | Outsourced Fleet | Type 2 (Outsourced) | Depot 0 | 6 tonnes | 6 tonnes | 2000 | 5 trips | 30 min |
 
-| Physical Truck ID ($k$) | Fleet Category | Vehicle Type ($\mathrm{type}(m)$) | Home Depot Origin | Total Weight Capacity ($Q_k^{\mathrm{total}}$) | Piglet Compartment Capacity ($Q_k^{\mathrm{piglet}}$) | Adult Compartment Capacity ($Q_k^{\mathrm{adult}}$) | Fixed Activation Fee ($F_k^{\mathrm{fixed}}$) | Trips per Day ($\lvert T \rvert$) | Inter-Trip Reload Delay ($t_{\mathrm{reload}}$) |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Truck 0** | Internal Owned | Type 0 (Small) | Depot 0 (South) | 2 tonnes | 2 tonnes | 2 tonnes | 0 | 5 trips | 30 min |
-| **Truck 1** | Internal Owned | Type 1 (Large) | Depot 16 (North) | 4 tonnes | 4 tonnes | 4 tonnes | 0 | 5 trips | 30 min |
-| **Truck 2** | Outsourced Fleet | Type 2 (Outsourced) | Depot 16 (North) | 6 tonnes | 6 tonnes | 6 tonnes | 2000 | 5 trips | 30 min |
-| **Truck 3** | Internal Owned | Type 0 (Small) | Depot 0 (South) | 2 tonnes | 2 tonnes | 2 tonnes | 0 | 5 trips | 30 min |
-| **Truck 4** | Internal Owned | Type 1 (Large) | Depot 16 (North) | 4 tonnes | 4 tonnes | 4 tonnes | 0 | 5 trips | 30 min |
-| **Truck 5** | Outsourced Fleet | Type 2 (Outsourced) | Depot 0 (South) | 6 tonnes | 6 tonnes | 6 tonnes | 2000 | 5 trips | 30 min |
-| **Truck 6** | Internal Owned | Type 1 (Large) | Depot 16 (North) | 4 tonnes | 4 tonnes | 4 tonnes | 0 | 5 trips | 30 min |
-| **Truck 7** | Internal Owned | Type 1 (Large) | Depot 16 (North) | 4 tonnes | 4 tonnes | 4 tonnes | 0 | 5 trips | 30 min |
-| **Truck 8** | Internal Owned | Type 0 (Small) | Depot 0 (South) | 2 tonnes | 2 tonnes | 2 tonnes | 0 | 5 trips | 30 min |
-| **Truck 9** | Outsourced Fleet | Type 2 (Outsourced) | Depot 16 (North) | 6 tonnes | 6 tonnes | 6 tonnes | 2000 | 5 trips | 30 min |
-> Compartment capacities satisfy $Q_k^{\text{piglet}} = Q_k^{\text{adult}} = Q_k^{\text{total}} = Q_k$. Inter-trip reload buffer duration is $t_{\text{reload}} = 30\text{ minutes}$. Total virtual routing trips $M_{\text{veh}} = |K| \times |T| = 50\text{ trips}$.
+Table 4.4. Stage-1 Triangular Fuzzy Number (TFN) inputs and conservative right $\alpha$-cut parameters ($\alpha = 0.80$).
 
-
----
-
-### 4.9.4 Table 4.4: Triangular Fuzzy Number (TFN) Inputs & Defuzzified Crisp Parameters ($\alpha = 0.80$)
-| Parameter Name | Symbol | Biological Meaning | Input TFN $\tilde{z} = (L, M, R)$ | Defuzzification Formula | Defuzzified Crisp Value ($U_{0.80}$) |
+| Parameter Name | Symbol | Biological Meaning | Input TFN $\tilde{z} = (z^L, z^M, z^R)$ | Right $\alpha$-Cut Formula ($\alpha = 0.80$) | Crisp Value ($U_{0.80}$) |
 |:---|:---:|:---|:---:|:---:|:---:|
-| High-Risk Viral Load | $s_{high}$ | Contamination level on leaving high-risk farm ($F3$) | $(0.60, 0.70, 0.90)$ | $0.90 - 0.80 \times (0.90 - 0.70)$ | **0.740** |
-| Medium-Risk Viral Load | $s_{med}$ | Contamination level on leaving medium-risk farm ($F2$) | $(0.20, 0.30, 0.45)$ | $0.45 - 0.80 \times (0.45 - 0.30)$ | **0.330** |
-| Low-Risk Viral Load | $s_{low}$ | Contamination level on leaving low-risk farm ($F1$) | $(0.15, 0.25, 0.40)$ | $0.40 - 0.80 \times (0.40 - 0.25)$ | **0.280** |
-| High-Risk Shedding | $g_{high}$ | Pathogen environmental shedding rate ($F3$) | $(0.70, 0.85, 0.95)$ | $0.95 - 0.80 \times (0.95 - 0.85)$ | **0.870** |
-| Medium-Risk Shedding | $g_{med}$ | Pathogen environmental shedding rate ($F2$) | $(0.35, 0.48, 0.60)$ | $0.60 - 0.80 \times (0.60 - 0.48)$ | **0.520** |
-| Low-Risk Shedding | $g_{low}$ | Pathogen environmental shedding rate ($F1$) | $(0.18, 0.28, 0.40)$ | $0.40 - 0.80 \times (0.40 - 0.28)$ | **0.320** |
-| High-Risk Susceptibility | $Sus_{high}$ | Infection vulnerability of receiving farm ($F3$) | $(0.80, 0.90, 0.98)$ | $0.98 - 0.80 \times (0.98 - 0.90)$ | **0.916** |
-| Medium-Risk Susceptibility | $Sus_{med}$ | Infection vulnerability of receiving farm ($F2$) | $(0.50, 0.62, 0.75)$ | $0.75 - 0.80 \times (0.75 - 0.62)$ | **0.670** |
-| Low-Risk Susceptibility | $Sus_{low}$ | Infection vulnerability of receiving farm ($F1$) | $(0.30, 0.42, 0.55)$ | $0.55 - 0.80 \times (0.55 - 0.42)$ | **0.470** |
-| Wash Residual Fraction | $\delta_{Hk}$ | Pathogen survival fraction after wash station $k$ | $(0.15, 0.25, 0.35)$ | $0.35 - 0.80 \times (0.35 - 0.25)$ | **0.270** |
-| Clean Baseline Load | $s_{clean}$ | Baseline sanitary load of clean truck from depot | Single crisp constant | Exact baseline constant | **0.150** |
+| High-Risk Viral Load | $s_{\text{high}}$ | Departure contamination from `F3` farm | $(0.60, 0.70, 0.90)$ | $0.90 - 0.80 \times (0.90 - 0.70)$ | **0.740** |
+| Medium-Risk Viral Load | $s_{\text{med}}$ | Departure contamination from `F2` farm | $(0.20, 0.30, 0.45)$ | $0.45 - 0.80 \times (0.45 - 0.30)$ | **0.330** |
+| Low-Risk Viral Load | $s_{\text{low}}$ | Departure contamination from `F1` farm | $(0.15, 0.25, 0.40)$ | $0.40 - 0.80 \times (0.40 - 0.25)$ | **0.280** |
+| High-Risk Shedding | $g_{\text{high}}$ | Environmental shedding factor (`F3`) | $(0.70, 0.85, 0.95)$ | $0.95 - 0.80 \times (0.95 - 0.85)$ | **0.870** |
+| Medium-Risk Shedding | $g_{\text{med}}$ | Environmental shedding factor (`F2`) | $(0.35, 0.48, 0.60)$ | $0.60 - 0.80 \times (0.60 - 0.48)$ | **0.520** |
+| Low-Risk Shedding | $g_{\text{low}}$ | Environmental shedding factor (`F1`) | $(0.18, 0.28, 0.40)$ | $0.40 - 0.80 \times (0.40 - 0.28)$ | **0.320** |
+| High-Risk Susceptibility | $\text{Sus}_{\text{high}}$ | Vulnerability of receiving `F3` farm | $(0.80, 0.90, 0.98)$ | $0.98 - 0.80 \times (0.98 - 0.90)$ | **0.916** |
+| Medium-Risk Susceptibility | $\text{Sus}_{\text{med}}$ | Vulnerability of receiving `F2` farm | $(0.50, 0.62, 0.75)$ | $0.75 - 0.80 \times (0.75 - 0.62)$ | **0.670** |
+| Low-Risk Susceptibility | $\text{Sus}_{\text{low}}$ | Vulnerability of receiving `F1` farm | $(0.30, 0.42, 0.55)$ | $0.55 - 0.80 \times (0.55 - 0.42)$ | **0.470** |
+| Wash Residual Fraction | $\delta_h$ | Surviving pathogen fraction after C&D wash | $(0.15, 0.25, 0.35)$ | $0.35 - 0.80 \times (0.35 - 0.25)$ | **0.270** |
+| Clean Baseline Load | $s_{\text{clean}}$ | Sanitary load departing depot | Crisp baseline | Exact baseline constant | **0.150** |
 
 ![Right alpha-cut of each triangular fuzzy number in Table 4.4.](fig_4_3_tfn_alpha_cut.png)
 
-**Figure 4.3.** Right alpha-cut of each triangular fuzzy number in Table 4.4.
+**Figure 4.3.** Conservative right $\alpha$-cut ($\alpha = 0.80$) across all ten triangular fuzzy biosecurity parameters in Table 4.4.
 
-Each panel is one triangular fuzzy number from Table 4.4. The marked value is the right alpha-cut at the confidence level used in formula (4.1).
+Table 4.5. Operational cost, time, and biosecurity system constants for Fixed-Station `BA-VRP`.
 
----
-
-### 4.9.5 Table 4.5: Global Case Study Cost Parameters & System Limits
-| Parameter Symbol | Operational Description | Case Study Numerical Value | Units / Notes |
+| Parameter Symbol | Operational Description | Benchmark Value | Units / Scope Note |
 |:---:|:---|:---:|:---|
-| $f_w$ | Fixed capital cost to open candidate wash station $w \in W$ | **500** | Monetary Units / station |
-| $c_{wash}$ | Service fee per vehicle wash cycle | **30** | Monetary Units / wash |
-| $F_{out}$ | Fixed surcharge for activating outsourced truck trip | **2000** | Monetary Units / trip |
-| $t_{wash}$ | Mandatory duration for vehicle wash & disinfection | **20** | Minutes |
-| $t_{service}$ | Farm loading / unloading stop duration | **10** | Minutes |
-| $t_{reload}$ | Depot vehicle maintenance and reload buffer | **30** | Minutes |
-| $\lambda$ | Environmental pathogen exponential decay rate | **0.005** | $\text{km}^{-1}$ |
-| $MAX\_CROSSINGS$ | Maximum regional zone boundary crossings per trip | **2** | Crossings |
-| $\mathcal{E}_{grid}$ | Epsilon risk budget search grid for Pareto Front | **[120, 95, 90, 80, 50, 20, 10]** | Discrete Risk Ceiling Points |
-| $\text{GIS\_ZONE}$ | High-density swine area center & radius | **Center $(-3.5, -2.0)$, Radius $2.0$** | GIS Coordinate Bounds |
-
+| $\bar{y}_w$ | Exogenous active C&D wash-station indicator | **Fixed ($\bar{W} \subset W$)** | No $f_w y_w$ opening cost in `BA-VRP` (`BA-LRP` reserved for Paper 2) |
+| $c_{\text{wash}}$ | On-route C&D wash service fee | **30** | Monetary units / wash visit |
+| $F_{\text{out}}$ | Outsourced truck trip dispatch fee | **2000** | Monetary units / trip |
+| $t_{\text{wash}}, t_{\text{service}}, t_{\text{reload}}$ | Wash stop, farm service, and depot reload buffer | **20, 10, 30** | Minutes |
+| $\text{ws\_cap}, w_{\max}$ | Per-station slot cap & max washes per route | **2–4, 2** | Visits / station & washes / route |
+| $\lambda$ | Natural exponential pathogen decay rate | **0.005** | $\text{km}^{-1}$ |
+| $\alpha$ | Default right $\alpha$-cut level (swept over $[0, 1]$ in Ch. 5) | **0.80** | Credibility / upper-cut parameter |

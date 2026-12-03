@@ -1,29 +1,41 @@
 # BA-VRP Benchmark Suite (`experiments/ba_vrp_benchmark/`)
 
-Fixed-station Biosecurity-Aware Vehicle Routing Problem (**BA-VRP**, Paper 1 & Master's Thesis) C++17 & Python benchmark, **`M = 55` multi-size scaling (`n = 12, 16, 20`)**, exact **`mode=1` Contamination-Memory `A2-Profile`**, and **3-Layer Independent Exact Verification** suite.
+Fixed-station Biosecurity-Aware Vehicle Routing Problem (**BA-VRP**, Paper 1 & Master's Thesis) C++17 & Python benchmark: exact **`A2-Profile`** (Static `mode=0` & Contamination-Memory `mode=1`), **`M = 55` multi-size scaling (`n = 12, 16, 20`)**, **Large-Scale Solomon `n = 35, 55` (`A2-Beam-VRP`)**, **Multi-Parameter Sensitivity & Pre-Defuzzification TFN Audit**, and **3-Layer Independent Exact Verification** suite.
 
 ## Core Solvers, Scaling & Verification Files
 
 | File | Role |
 | :--- | :--- |
-| `bavrp_profile_engine.cpp`, `bavrp_profile_gen.cpp` | Native C++17 **`A2-Profile`** engines (canonical Ch.4 & generalized $n \le 20$, supporting BOTH Static `mode=0` and exact Contamination-Memory `mode=1`): 1-pass dominance skyline + bitmask Pareto cover join (`0` MILPs) |
-| `join_only.cpp`, `join_only_gen.cpp` | Exact bitmask cover join for fixed-station contamination-memory route pools |
+| `bavrp_profile_engine.cpp`, `bavrp_profile_gen.cpp` | Native C++17 **`A2-Profile`** engines (canonical Ch.4 & generalized $n \le 24$, supporting BOTH Static `mode=0` and exact Contamination-Memory `mode=1`): 1-pass dominance skyline + bitmask Pareto cover join (`0` MILPs) |
+| `join_only.cpp`, `join_only_gen.cpp` | Standalone C++17 symmetry-broken bitmask Pareto cover join for fixed-station route pools |
 | `ch4_sr_price.cpp`, `bavrp_sr_price_gen.cpp` | Native C++17 ESPPRC pricing kernels (invoked with 0 SR cuts in fixed-station VRP mode) |
+| `bavrp_vrp_beam_price.cpp` | 64-bit C++17 ESPPRC contamination-memory beam pricer (`libbavrpbeam.so`, $n \le 62$) over fixed active stations ($y_w = \bar{y}$) |
 | `run_exp2_clean.py` | **Exp 2 — Canonical 12-Farm VRP Benchmark:** `A0` vs. `A1` (Wang et al., 2023) vs. `A2-Profile` (`14/14` Static in `0.176 s` [`223.1×` over `A1`]; `90/90` `notebook_baseline` & `147/147` `laya` Memory [`2.30×` over `A1`]) |
-| `exp4_asymmetric_fleet_demo.py` | **Exp 4 — Tight & Heterogeneous Fleet Sensitivity** |
-| `generate_scaling_instances.py`, `run_scaling_benchmark.py`, `run_vrp_scaling_benchmark.py`, `summarize_scaling_stats.py`, `summarize_vrp_scaling_stats.py` | **`M = 55` Multi-Size Scaling (`n = 12, 16, 20` incl. CVRPLIB `XSH`)** + exact `mode=1` Memory scaling (`results/scaling_fixed_runs.csv`, `results/scaling_memory_runs.csv`) + Wilcoxon / Friedman statistics |
-| `run_exact_verification.py`, `run_vrp_exact_verification.py` | **3-Layer VRP Exact Verification** (`--layers oracle arc sp`): Brute-Force Oracle (`10/10`), Independent 2-Index Arc-MILP (`0` bound contradictions), HiGHS SP-MILP (`100%` exact Pareto match) |
+| `exp4_asymmetric_fleet_demo.py` | **Exp 4 — Tight & Heterogeneous Fleet Sensitivity:** Asymmetric vs. equal compartment upgrades |
+| `generate_scaling_instances.py`, `run_scaling_benchmark.py`, `run_vrp_scaling_benchmark.py`, `summarize_scaling_stats.py`, `summarize_vrp_scaling_stats.py` | **Multi-Size Scaling (`n = 12, 16, 20` incl. CVRPLIB `XSH`)** across Track 1A Static (`30` instances), Track 1B exact `mode=1` Memory (`20` instances), and `M = 55` suite + Wilcoxon / Friedman statistics -> [`results/SCALING_BENCHMARK_REPORT.md`](results/SCALING_BENCHMARK_REPORT.md) |
+| `run_exact_verification.py`, `run_vrp_exact_verification.py` | **3-Layer VRP Exact Verification** (`--layers oracle arc sp`): Brute-Force Oracle (`10/10`), Independent 2-Index Arc-MILP (`0` bound contradictions), HiGHS SP-MILP (`229/229` exact Pareto match, `28.53×` `n12` & `17.50×` `n16` join speedup) -> [`results/EXACT_VERIFICATION_REPORT.md`](results/EXACT_VERIFICATION_REPORT.md) |
+| `generate_vrp_large_n55_instances.py`, `run_vrp_large_n55_benchmark.py` | **Large-Scale Solomon Benchmark (`n = 35, 55`):** Exact `n = 12` calibration (`17/20` `0.00%` hits, `0.28%` mean gap) + `Wang2023-A4`, `Wang2023-A3`, `NSGA2-VRP`, and **`A2-Beam-VRP`** -> [`results/VRP_LARGE_SCALE_N55_REPORT.md`](results/VRP_LARGE_SCALE_N55_REPORT.md) |
+| `run_vrp_sensitivity_suite.py` | **Multi-Parameter Sensitivity & Pre-Defuzzification Audit:** Policy `M0/M2` across 5 SVNS scenarios, $\alpha \in [0,1]$ TFN spread audit, and fleet/capacity sweeps -> [`results/VRP_SENSITIVITY_REPORT.md`](results/VRP_SENSITIVITY_REPORT.md) |
 | `independent_validator.py`, `test_validator_fault_injection.py` | Zero-solver-dependency general validator + `6/6` fault-injection + `14/14` differential engine + `n = 6` brute-force VRP oracle CI test suite |
 
 ## Quick Start
 
 ```bash
 pip install -r requirements.txt
-make build
-make test          # 6/6 fault-injection + 14/14 differential engine + n=6 brute-force VRP oracle
-make exp2          # Canonical Ch.4 A0 / A1 / A2-Profile benchmark (Static + exact mode=1 Memory)
-make scaling       # Multi-size scaling (static + memory) + Wilcoxon stats
-make exact-verify  # 3-layer independent VRP verification (oracle, arc, sp)
+make build          # Compile all 7 native C++17 fixed-station engines (-O3 -Wall -Wextra -Werror)
+make test           # 6/6 fault-injection + 14/14 differential engine + n=6 brute-force VRP oracle
+make exp2           # Canonical Ch.4 A0 / A1 / A2-Profile benchmark (Static + exact mode=1 Memory)
+make exp4           # Tight-fleet asymmetric capacity allocation demo
+make scaling        # Multi-size scaling (Track 1A Static + Track 1B mode=1 Memory) + Wilcoxon stats
+make exact-verify   # 3-layer independent VRP verification (oracle, arc, sp)
+make large-n55      # Run Solomon n = 35, 55 fixed-station benchmark (A2-Beam-VRP vs Wang2023-A3/A4 & NSGA2-VRP)
+make sensitivity    # Run policy M0/M2, right alpha-cut TFN spread audit, and fleet/capacity sensitivity
 ```
 
-> **Companion Paper 2:** Endogenous C&D location-routing (`BA-LRP`, `A2-CG-SR`, and Exact Branch-and-Price) lives in [`vkas0812-sys/ba-lrp`](https://github.com/vkas0812-sys/ba-lrp).
+## Key Verified Results
+
+- **Canonical `Exp 2` & Multi-Size Scaling ([`results/SCALING_BENCHMARK_REPORT.md`](results/SCALING_BENCHMARK_REPORT.md)):** `A2-Profile` recovers `14/14` exact Static Pareto points in `0.176 s` (`223.1×` over `A1`) and `147/147` exact `laya` Memory points in `79.2 s` (`2.30×` over `A1`); solves `20/20` Track 1A `n = 12, 16` (`183.60×` on `n = 12`) and `19/20` Track 1B `mode=1` Memory (`13.46×` on `n = 12`).
+- **Large-Scale Solomon `n = 35, 55` ([`results/VRP_LARGE_SCALE_N55_REPORT.md`](results/VRP_LARGE_SCALE_N55_REPORT.md)):** Calibrated on `20` exact `A2-Profile` optima (`17/20` `0.00%` hits, `0.28%` mean gap), **`A2-Beam-VRP`** achieves top Hypervolume (`0.8320`, Friedman $p = 7.35 \times 10^{-7}$), `0.00%` best-cost gap across all `12/12` instances, and lowest peak risk $\Omega = 10.89$ (`12/0/0` wins, $p = 0.0005$).
+- **Three-Layer Exact Cross-Check ([`results/EXACT_VERIFICATION_REPORT.md`](results/EXACT_VERIFICATION_REPORT.md)):** `10/10` exact matches vs. pure-Python brute-force oracle (`n = 6, 7`); `0/20` dual-bound contradictions vs. independent 2-index Arc-MILP; **`229/229` exact Pareto matches (`20/20` instances)** vs. HiGHS Set-Partitioning MILP (`28.53×` `n12` & `17.50×` `n16` bitmask join speedup).
+
+> **Companion Paper 2:** Endogenous C&D location-routing ($y_w \in \{0,1\}$, `BA-LRP`, `A2-CG-SR`, Exact B&P, and endogenous `A2-CG-Beam`) lives in [`vkas0812-sys/ba-lrp`](https://github.com/vkas0812-sys/ba-lrp).
