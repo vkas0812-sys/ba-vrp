@@ -1,54 +1,51 @@
-% Standalone publication-grade LaTeX Table 2.1: Literature Comparison Matrix (17 studies + BA-VRP)
+% Standalone publication-grade LaTeX Table 2.1: Pure VRP / Biosecurity / Fuzzy-Neutrosophic Literature Comparison (14 studies + BA-VRP)
 % Required packages in preamble: booktabs, multirow, amsmath, amssymb, graphicx
 % Usage: \input{chapters/02_related_works/table_2_1_literature_comparison.tex}
 
 \begin{table*}[htbp]
 \centering
-\caption{Structural and methodological comparison of 17 representative studies across four research streams against the proposed fixed-station BA-VRP model.}
+\caption{Structural and methodological comparison of 14 representative VRP, biosecurity, and fuzzy--neutrosophic routing studies against the proposed fixed-station BA-VRP model.}
 \label{tab:literature_comparison}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llccccccllll@{}}
+\begin{tabular}{@{}llcccclllll@{}}
 \toprule
-\multirow{2}{*}{\textbf{Study}} & \multirow{2}{*}{\textbf{Domain}} & \multicolumn{5}{c}{\textbf{Network \& Fleet Features}} & \multicolumn{2}{c}{\textbf{Objectives \& Risk}} & \multirow{2}{*}{\textbf{Biosecurity / C\&D}} & \multirow{2}{*}{\textbf{Uncertainty}} & \multirow{2}{*}{\textbf{Solution Method}} \\
-\cmidrule(lr){3-7} \cmidrule(lr){8-9}
- &  & \textbf{LRP ($y_w$)} & \textbf{MD} & \textbf{HF} & \textbf{MT} & \textbf{MC/Acc.} & \textbf{Obj.} & \textbf{Risk Metric} &  &  &  \\
+\multirow{2}{*}{\textbf{Study}} & \multirow{2}{*}{\textbf{Domain}} & \multicolumn{4}{c}{\textbf{Network \& Fleet Features}} & \multicolumn{2}{c}{\textbf{Objectives \& Risk}} & \multirow{2}{*}{\textbf{Biosecurity / C\&D}} & \multirow{2}{*}{\textbf{Uncertainty}} & \multirow{2}{*}{\textbf{Solution Method}} \\
+\cmidrule(lr){3-6} \cmidrule(lr){7-8}
+ &  & \textbf{MD} & \textbf{HF} & \textbf{MT} & \textbf{MC/Acc.} & \textbf{Obj.} & \textbf{Risk Metric} &  &  &  \\
 \midrule
-\multicolumn{12}{@{}l}{\textit{Stream 1: Animal-Feed and Livestock Logistics VRP}} \\
+\multicolumn{11}{@{}l}{\textit{Stream 1: Animal-Feed and Livestock Logistics VRP}} \\
 \addlinespace[2pt]
-Oppen et al.\ (2010) & Livestock coll. & -- & -- & \checkmark & -- & \checkmark & Cost & -- & Herd separation & Det. & Exact (Column Gen.) \\
-Guiti\'{a}n de Frutos \& Casas-M\'{e}ndez (2019) & Coop.\ feed & -- & -- & \checkmark & -- & \checkmark & Vol., Dist. & -- & -- & Det. & MILP + Heur. \\
-Raba et al.\ (2022) & Animal feed & -- & \checkmark & \checkmark & -- & \checkmark & Cost & -- & Visit-order rule & Stoch.\ / IoT & Simheuristic (BR) \\
-G\'{a}mez-Alb\'{a}n et al.\ (2024) & Agri-food & -- & -- & \checkmark & -- & -- & Cost & -- & -- & Det. & Exact (MILP) \\
-Sessomboon et al.\ (2025) & Animal feed & -- & \checkmark & \checkmark & -- & \checkmark & Cost & -- & -- & Det. & MILP + Metaheur. \\
+Oppen et al.\ (2010) & Livestock coll. & -- & \checkmark & -- & \checkmark & Cost & -- & Herd separation & Det. & Exact (Column Gen.) \\
+Guiti\'{a}n de Frutos \& Casas-M\'{e}ndez (2019) & Coop.\ feed & -- & \checkmark & -- & \checkmark & Vol., Dist. & -- & -- & Det. & MILP + Heur. \\
+Raba et al.\ (2022) & Animal feed & \checkmark & \checkmark & -- & \checkmark & Cost & -- & Visit-order rule & Stoch.\ / IoT & Simheuristic (BR) \\
+G\'{a}mez-Alb\'{a}n et al.\ (2024) & Agri-food & -- & \checkmark & -- & -- & Cost & -- & -- & Det. & Exact (MILP) \\
+Sessomboon et al.\ (2025) & Animal feed & \checkmark & \checkmark & -- & \checkmark & Cost & -- & -- & Det. & MILP + Metaheur. \\
 \midrule
-\multicolumn{12}{@{}l}{\textit{Stream 2: Vehicle-Mediated Livestock Biosecurity and C\&D}} \\
+\multicolumn{11}{@{}l}{\textit{Stream 2: Vehicle-Mediated Livestock Biosecurity and C\&D}} \\
 \addlinespace[2pt]
-Galvis, Corzo, \& Machado (2025) & Swine C\&D & -- & -- & -- & -- & -- & Dist., PRRSV & Contact cnt. & Imperf.\ C\&D (sim.) & Stoch.\ Sim. & ABM + Heur.\ reroute \\
-Martinez et al.\ (2025) & Swine C\&D & -- & -- & -- & -- & -- & PRRSV spread & Outbreak risk & Wash freq.\ (emp.) & Stoch.\ Sim. & Simulation \\
-Foroutan et al.\ (2025) & Livestock GIS & -- & -- & -- & -- & -- & Dist., Exp. & Spatial TBR & Outbreak buffer & Det. & GIS shortest-path \\
+Galvis, Corzo, \& Machado (2025) & Swine C\&D & -- & -- & -- & -- & Dist., PRRSV & Contact cnt. & Imperf.\ C\&D (sim.) & Stoch.\ Sim. & ABM + Heur.\ reroute \\
+Martinez et al.\ (2025) & Swine C\&D & -- & -- & -- & -- & PRRSV spread & Outbreak risk & Wash freq.\ (emp.) & Stoch.\ Sim. & Simulation \\
+Foroutan et al.\ (2025) & Livestock GIS & -- & -- & -- & -- & Dist., Exp. & Spatial TBR & Outbreak buffer & Det. & GIS shortest-path \\
 \midrule
-\multicolumn{12}{@{}l}{\textit{Stream 3: Infectious-Risk and Healthcare-Waste VRP / LRP}} \\
+\multicolumn{11}{@{}l}{\textit{Stream 3: Infectious-Risk, Hazmat VRP, and $\varepsilon$-Constraint Methods}} \\
 \addlinespace[2pt]
-Wang et al.\ (2023) & Med.\ waste & -- & \checkmark & -- & -- & -- & Cost, Risk & \textbf{Max (S--I)} & -- & Det. & Exact ($\varepsilon$-C \texttt{A1}) + Heur. \\
-Lin et al.\ (2024) & Med.\ waste & \checkmark & \checkmark & -- & -- & -- & Cost, Risk, En. & Sum (pop.) & -- & Det. & Metaheur.\ (E-ALNS/D) \\
-Govindan et al.\ (2024) & Health waste & \checkmark & \checkmark & -- & -- & -- & Cost, Risk & Sum (inf.) & -- & Scen.\ / Unc. & Exact (Lex.\ + TH) \\
-Tang et al.\ (2025) & Med.\ waste & \checkmark & \checkmark & \checkmark & -- & -- & Cost, Risk & Sum (tr.\ + inf.) & -- & Det. & Bi-level (Exact + IALNS) \\
+Wang et al.\ (2023) & Med.\ waste VRP & \checkmark & -- & -- & -- & Cost, Risk & \textbf{Max (S--I)} & -- & Det. & Exact ($\varepsilon$-C \texttt{A1}) + Heur. \\
+Zhang et al.\ (2024) & Epidemic VRPTW & -- & -- & \checkmark & -- & Cost, Unmet & Sum (epid.) & -- & Det.\ / Multi-per. & Metaheur. \\
+Wang et al.\ (2026) & Hazmat VRP & -- & -- & -- & -- & Cost, Risk & Dyn.\ arc risk & -- & Dyn.\ / Real-time & Dynamic routing opt. \\
 \midrule
-\multicolumn{12}{@{}l}{\textit{Stream 4: Fuzzy and Neutrosophic VRP / LRP}} \\
+\multicolumn{11}{@{}l}{\textit{Stream 4: Fuzzy and Neutrosophic VRP / Routing}} \\
 \addlinespace[2pt]
-Mohammadi et al.\ (2020) & Disaster LRP & \checkmark & \checkmark & -- & -- & -- & Cost, Unmet, Fair. & Reliability & -- & Neutros.\ Fuzzy & Robust + Metaheur. \\
-Tirkolaee et al.\ (2021) & Med.\ waste & \checkmark & \checkmark & -- & \checkmark & -- & Cost, Risk, Em. & Sum (pop.) & -- & Fuzzy (CC) & Exact (CPLEX / WGP) \\
-Ghosh \& Roy (2023) & Waste VRP & -- & \checkmark & -- & -- & -- & Cost, Risk, Em. & Sum & -- & Neutros.\ Hesit. & Neutrosophic GP \\
-Zhao et al.\ (2025) & Med.\ waste & \checkmark & \checkmark & \checkmark & -- & -- & Cost, Risk & Sum (pop.) & -- & Fuzzy (Cred.\ CC) & Exact (Aug.\ $\varepsilon$-C) + NSGA-II \\
-Zhao et al.\ (2026) & Med.\ waste & \checkmark & \checkmark & -- & -- & -- & Cost, Risk & Sum (TD arc) & -- & Fuzzy (TFN) & Bi-obj.\ LRP solver \\
+Barma et al.\ (2021) & Fuzzy CVRP & -- & -- & -- & -- & Profit / Cost & -- & -- & Fuzzy (Cred.) & Hybrid GA--BFOA \\
+Ghosh \& Roy (2023) & Waste VRP & \checkmark & -- & -- & -- & Cost, Risk, Em. & Sum & -- & Neutros.\ Hesit. & Neutrosophic GP \\
+Simi\'{c} et al.\ (2023) & Hazmat routing & -- & -- & -- & -- & Multi-crit.\ risk & Agg.\ score & -- & Type-2 Neutros. & Neutros.\ MCDM \\
 \midrule
-\textbf{This study (BA-VRP)} & \textbf{Animal feed} & \textbf{Fixed ($\bar{y}$)$^*$} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{Cost, Risk} & \textbf{Max ($\Omega = \max \omega_r$)} & \textbf{Memory $\rho$ ($\oplus$, $\delta_h$, $z$)} & \textbf{SVNS $\to$ TFN ($U_\alpha$)} & \textbf{Exact (\texttt{A2-Profile}, 0 MILPs)} \\
+\textbf{This study (BA-VRP)} & \textbf{Animal feed VRP} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{Cost, Risk} & \textbf{Max ($\Omega = \max \omega_r$)} & \textbf{Memory $\rho$ ($\oplus$, $\delta_h$, $z$)} & \textbf{SVNS $\to$ TFN ($U_\alpha$)} & \textbf{Exact (\texttt{A2-Profile}, 0 MILPs)} \\
 \bottomrule
 \end{tabular}%
 }
 \par\smallskip
 \begin{minipage}{\textwidth}
 \footnotesize\raggedright
-\textit{Notes:} $^*$Endogenous C\&D station opening ($y_w \in \{0,1\}$, BA-LRP) is maintained in the companion Paper~2 study. LRP ($y_w$): discrete facility/station opening; MD: multi-depot or multi-site; HF: heterogeneous fleet; MT: multi-trip; MC/Acc.: multi-compartment or road-access restrictions; Det.: deterministic; Stoch.\ Sim.: stochastic simulation; BR: biased randomisation; CC: chance-constrained; Cred.: credibility; SVNS: single-valued neutrosophic set; TFN: triangular fuzzy number; TD: time-dependent; TBR: time-based risk; $\varepsilon$-C: $\varepsilon$-constraint; Lex.\ + TH: lexicographic + Torabi--Hassini; WGP: weighted goal programming; \texttt{A2-Profile}: one-pass bitmask Pareto-profile cover join.
+\textit{Notes:} MD: multi-depot or multi-site; HF: heterogeneous fleet; MT: multi-trip; MC/Acc.: multi-compartment or road-access restrictions; Det.: deterministic; Stoch.\ Sim.: stochastic simulation; BR: biased randomisation; Cred.: credibility; SVNS: single-valued neutrosophic set; TFN: triangular fuzzy number; TBR: time-based risk; $\varepsilon$-C: $\varepsilon$-constraint; GP: goal programming; MCDM: multi-criteria decision making; \texttt{A2-Profile}: one-pass bitmask Pareto-profile cover join.
 \end{minipage}
 \end{table*}
