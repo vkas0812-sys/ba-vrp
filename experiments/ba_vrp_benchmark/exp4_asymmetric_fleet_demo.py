@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import ch4_nb_core as C
 from build_utils import ensure_native_binaries
-from independent_validator import validate_bavrp_solution
+from independent_validator import RAW_COORDS, validate_general_bavrp_solution
 
 ensure_native_binaries()
 INST_JSON = json.loads((HERE / "data" / "ch4_cg_instance.json").read_text())
@@ -27,6 +27,12 @@ def main():
     _, R_nb = C.risk_matrices(C.NB_FARM_PARAMS, C.NB_S_CLEAN, C.NB_DELTA_H)
     QF = INST_JSON["QF"]
     ODD_MASK = 0b010101010101
+    ch4_general = {
+        "n_farms": 12, "n_ws": 10, "hor": 800, "cap": 45, "nveh": 3, "ws_cap": 2,
+        "lambda_decay": 0.005, "wash_cost": 30, "wash_time": 20, "service_time": 10,
+        "coords": {str(k): list(v) for k, v in RAW_COORDS.items()},
+        "demands": QF, "high_farms": [3, 6, 9, 12], "static_R": R_nb.tolist(),
+    }
 
     designs = [
         ("Tight Baseline (30, 30, 30) [Sum=90, Delta=0]",   (30, 30, 30)),
@@ -89,13 +95,14 @@ def main():
                             res[dname] = (tot, omx, cnt + 1, [p1, p2, p3]) if (tot, omx) < (oc, oom) else (oc, oom, cnt + 1, op)
 
         print(f"\nBiosecurity Ceiling eps = {int(eps)} (Fixed Open Stations: W3, W10, Fleet Size k = 3)")
-        for dname, _ in designs:
+        for dname, dtup in designs:
             best_c, best_om, n_part, rpaths = res[dname]
             if rpaths:
-                rep = validate_bavrp_solution(rpaths, {15, 22}, eps, mode="static", static_R=R_nb)
-                # Note: validate_bavrp_solution checks load <= 40; here 1 vehicle is upgraded to 45!
-                assert sum(len([x for x in r if 1 <= x <= 12]) for r in rpaths) == 12
-                print(f"  {dname:<48} -> Min Cost = {best_c:4d} (Omega={int(best_om):2d}) | Partitions = {n_part:7d} | Active Trucks = {len(rpaths)}")
+                rep = validate_general_bavrp_solution(
+                    ch4_general, rpaths, {15, 22}, eps, mode="static", vehicle_capacities=list(dtup)
+                )
+                assert rep.feasible and rep.routing_cost == best_c and abs(rep.omega - best_om) < 1e-6, rep
+                print(f"  {dname:<48} -> Min Cost = {best_c:4d} (Omega={int(best_om):2d}) | Partitions = {n_part:7d} | Active Trucks = {len(rpaths)} [VERIFIED]")
             else:
                 print(f"  {dname:<48} -> INFEASIBLE")
 

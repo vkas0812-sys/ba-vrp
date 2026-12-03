@@ -1,0 +1,13 @@
+track,cohort,algorithm,n_instances,complete_instances,verified_instances,median_time_s,iqr_low_s,iqr_high_s,sgm_time_s,mean_pareto_pts,mean_recall,total_timeouts,mean_base_gap_pct,mean_final_gap_pct,mean_zero_gap_rate
+fixed_static,n12,A0,10,0,10,16.0206,16.0154,16.024,16.0217,3.1,0.0,113,,,
+fixed_static,n12,A1,10,0,10,15.3024,14.0856,16.0208,12.6347,4.6,0.0111,90,,,
+fixed_static,n12,A2-Profile,10,10,10,0.1684,0.1427,0.1832,0.1699,9.9,1.0,0,,,
+fixed_static,n16,A0,10,0,10,16.0172,15.4657,16.0259,15.7869,2.7,0.0286,98,,,
+fixed_static,n16,A1,10,0,10,14.62,10.2919,16.0248,10.7555,3.9,0.0714,82,,,
+fixed_static,n16,A2-Profile,10,9,10,11.7858,8.9041,14.8503,11.5296,11.9,0.9,1,,,
+fixed_static,n20,A0,10,0,10,15.2586,13.7734,16.0142,14.3945,1.7,0.5452,59,,,
+fixed_static,n20,A1,10,1,10,6.1007,3.4411,11.0695,6.0092,2.1,0.4548,40,,,
+fixed_static,n20,A2-Profile,10,0,10,16.0702,16.0614,16.0777,16.076,0.0,0.0,10,,,
+fixed_static,ALL,A0,30,0,30,16.0154,15.3695,16.0251,15.385,2.5,0.1913,270,,,
+fixed_static,ALL,A1,30,1,30,13.7656,5.3414,16.0163,9.3956,3.53,0.1791,212,,,
+fixed_static,ALL,A2-Profile,30,19,30,11.7858,0.1897,16.0609,5.3022,7.27,0.6333,11,,,
