@@ -170,10 +170,57 @@ int main() {
         return (tm <= safe_threshold) ? 0 : tm;
     };
 
+    const std::uint64_t n_w_states = static_cast<std::uint64_t>(pbase[n_active_ws]);
+    const std::uint64_t n_mw_states = (1ULL << n_farms) * n_w_states;
+    const std::uint64_t n_dense_keys = static_cast<std::uint64_t>(NN) * n_mw_states;
+    const bool use_dense = (n_dense_keys <= 20000000ULL);
+
+    std::vector<int> dense_head;
+    std::vector<int> dense_completed;
     std::unordered_map<uint64_t, int> head;
     std::unordered_map<uint64_t, int> completed_head;
-    head.reserve(1 << 16);
-    completed_head.reserve(1 << 14);
+    if (use_dense) {
+        dense_head.assign(static_cast<std::size_t>(n_dense_keys), -1);
+        dense_completed.assign(static_cast<std::size_t>(n_mw_states), -1);
+    } else {
+        head.reserve(1 << 16);
+        completed_head.reserve(1 << 14);
+    }
+
+    auto get_head = [&](int node, uint32_t mask, int wc) -> int {
+        if (use_dense) {
+            std::size_t idx = (static_cast<std::size_t>(node) * n_mw_states)
+                            + (static_cast<std::size_t>(mask) * n_w_states + static_cast<std::size_t>(wc));
+            return dense_head[idx];
+        }
+        auto it = head.find(pack_label_key(node, mask, wc));
+        return (it == head.end()) ? -1 : it->second;
+    };
+    auto set_head = [&](int node, uint32_t mask, int wc, int val) -> void {
+        if (use_dense) {
+            std::size_t idx = (static_cast<std::size_t>(node) * n_mw_states)
+                            + (static_cast<std::size_t>(mask) * n_w_states + static_cast<std::size_t>(wc));
+            dense_head[idx] = val;
+        } else {
+            head[pack_label_key(node, mask, wc)] = val;
+        }
+    };
+    auto get_comp = [&](uint32_t mask, int wc) -> int {
+        if (use_dense) {
+            std::size_t idx = static_cast<std::size_t>(mask) * n_w_states + static_cast<std::size_t>(wc);
+            return dense_completed[idx];
+        }
+        auto it = completed_head.find(pack_mw_key(mask, wc));
+        return (it == completed_head.end()) ? -1 : it->second;
+    };
+    auto set_comp = [&](uint32_t mask, int wc, int val) -> void {
+        if (use_dense) {
+            std::size_t idx = static_cast<std::size_t>(mask) * n_w_states + static_cast<std::size_t>(wc);
+            dense_completed[idx] = val;
+        } else {
+            completed_head[pack_mw_key(mask, wc)] = val;
+        }
+    };
 
     std::vector<Label> pool;
     pool.reserve(1 << 18);
@@ -205,9 +252,7 @@ int main() {
                     if (r0 <= eps_max + 1e-9) {
                         double om2 = std::max(cur.omega, r0);
                         int c2 = cur.cost + CST[cur.node * NN + 0];
-                        uint64_t mw_key = pack_mw_key(cur.mask, cur.wcode);
-                        auto it = completed_head.find(mw_key);
-                        int bucket_head = (it == completed_head.end()) ? -1 : it->second;
+                        int bucket_head = get_comp(cur.mask, cur.wcode);
                         bool dom = false;
                         for (int o = bucket_head; o >= 0; o = pool[o].next_in_bucket) {
                             if (pool[o].cost <= c2 && pool[o].omega <= om2 + 1e-11) {
@@ -231,7 +276,7 @@ int main() {
                             int end_id = static_cast<int>(pool.size());
                             pool.push_back({c2, cur.load, t2, t2, 0.0, om2, 0, 0,
                                             cur.mask, cur.nw, cur.wcode, li, bucket_head, false});
-                            completed_head[mw_key] = end_id;
+                            set_comp(cur.mask, cur.wcode, end_id);
                         }
                         ++raw_routes;
                     }
@@ -263,12 +308,10 @@ int main() {
                 int c2 = cur.cost + CST[cur.node * NN + b];
                 uint32_t nmask = cur.mask | bit;
                 int eff2 = compute_eff_tm(t2, nmask, l2, cur.nw);
-                uint64_t key = pack_label_key(b, nmask, cur.wcode);
                 Label cand{c2, l2, t2, eff2, nrho, om2, ndirty, b, nmask,
                            cur.nw, cur.wcode, li, -1, false};
 
-                auto it = head.find(key);
-                int bucket_head = (it == head.end()) ? -1 : it->second;
+                int bucket_head = get_head(b, nmask, cur.wcode);
                 bool dom = false;
                 for (int o = bucket_head; o >= 0; o = pool[o].next_in_bucket) {
                     if (dominates(pool[o], cand)) { dom = true; break; }
@@ -290,7 +333,7 @@ int main() {
                 cand.next_in_bucket = bucket_head;
                 int new_id = static_cast<int>(pool.size());
                 pool.push_back(cand);
-                head[key] = new_id;
+                set_head(b, nmask, cur.wcode, new_id);
                 nxt.push_back(new_id);
                 ++total_labels;
                 if (max_labels > 0 && total_labels >= max_labels) {
@@ -320,12 +363,10 @@ int main() {
                     double om2 = std::max(cur.omega, r_arc);
                     int c2 = cur.cost + CST[cur.node * NN + h];
                     int eff2 = compute_eff_tm(t2, cur.mask, cur.load, cur.nw + 1);
-                    uint64_t key = pack_label_key(h, cur.mask, nwcode);
                     Label cand{c2, cur.load, t2, eff2, nrho, om2, 0, h, cur.mask,
                                cur.nw + 1, nwcode, li, -1, false};
 
-                    auto it = head.find(key);
-                    int bucket_head = (it == head.end()) ? -1 : it->second;
+                    int bucket_head = get_head(h, cur.mask, nwcode);
                     bool dom = false;
                     for (int o = bucket_head; o >= 0; o = pool[o].next_in_bucket) {
                         if (dominates(pool[o], cand)) { dom = true; break; }
@@ -347,7 +388,7 @@ int main() {
                     cand.next_in_bucket = bucket_head;
                     int new_id = static_cast<int>(pool.size());
                     pool.push_back(cand);
-                    head[key] = new_id;
+                    set_head(h, cur.mask, nwcode, new_id);
                     nxt.push_back(new_id);
                     ++total_labels;
                     if (max_labels > 0 && total_labels >= max_labels) {
@@ -361,19 +402,30 @@ int main() {
     }
 
     // Extract skyline routes in deterministic order (mask, wcode, cost, omega)
-    std::vector<std::pair<uint64_t, int>> completed_items(completed_head.begin(), completed_head.end());
-    std::sort(completed_items.begin(), completed_items.end(),
-              [](const auto& a, const auto& b) { return a.first < b.first; });
-
     std::vector<SkyRoute> sky_routes;
-    for (const auto& [mw_key, bhead] : completed_items) {
-        (void)mw_key;
-        for (int end_id = bhead; end_id >= 0; end_id = pool[end_id].next_in_bucket) {
-            const Label& L = pool[end_id];
-            std::vector<int> p;
-            for (int x = end_id; x >= 0; x = pool[x].parent) p.push_back(pool[x].node);
-            std::reverse(p.begin(), p.end());
-            sky_routes.push_back({L.mask, L.wcode, L.cost, L.omega, std::move(p)});
+    if (use_dense) {
+        for (std::size_t idx = 0; idx < dense_completed.size(); ++idx) {
+            for (int end_id = dense_completed[idx]; end_id >= 0; end_id = pool[end_id].next_in_bucket) {
+                const Label& L = pool[end_id];
+                std::vector<int> p;
+                for (int x = end_id; x >= 0; x = pool[x].parent) p.push_back(pool[x].node);
+                std::reverse(p.begin(), p.end());
+                sky_routes.push_back({L.mask, L.wcode, L.cost, L.omega, std::move(p)});
+            }
+        }
+    } else {
+        std::vector<std::pair<uint64_t, int>> completed_items(completed_head.begin(), completed_head.end());
+        std::sort(completed_items.begin(), completed_items.end(),
+                  [](const auto& a, const auto& b) { return a.first < b.first; });
+        for (const auto& [mw_key, bhead] : completed_items) {
+            (void)mw_key;
+            for (int end_id = bhead; end_id >= 0; end_id = pool[end_id].next_in_bucket) {
+                const Label& L = pool[end_id];
+                std::vector<int> p;
+                for (int x = end_id; x >= 0; x = pool[x].parent) p.push_back(pool[x].node);
+                std::reverse(p.begin(), p.end());
+                sky_routes.push_back({L.mask, L.wcode, L.cost, L.omega, std::move(p)});
+            }
         }
     }
     double pricing_ms = elapsed_ms(t_price_start);

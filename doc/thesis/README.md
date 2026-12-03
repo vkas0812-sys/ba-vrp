@@ -16,8 +16,8 @@ doc/thesis/
 ├── chapters/
 │   ├── 01_introduction/chapter_01_introduction.md
 │   ├── 02_related_works/
-│   │   ├── chapter_02_related_works.md           # Q1 Table 2.1 (17 studies), 4 Gaps & Table 2.2 (Raba 2022 & Wang 2023 vs. BA-VRP)
-│   │   ├── table_2_1_literature_comparison.tex   # Publication-grade LaTeX Table 2.1 (17 studies taxonomy)
+│   │   ├── chapter_02_related_works.md           # Q1 Table 2.1 (14 studies), 4 Gaps & Table 2.2 (Raba 2022 & Wang 2023 vs. BA-VRP)
+│   │   ├── table_2_1_literature_comparison.tex   # Publication-grade LaTeX Table 2.1 (14 studies taxonomy)
 │   │   └── table_2_2_key_paper_comparison.tex    # Publication-grade LaTeX Table 2.2 (2 Core VRP Key Papers vs. BA-VRP)
 │   ├── 03_methodology/
 │   │   ├── chapter_03_methodology.md                 # Includes Table 3.1 (A0 vs. Wang et al. 2023 A1/A2 vs. A2-Profile)
