@@ -1,4 +1,4 @@
-"""Auto-build helper for native C++17 fixed-station BA-VRP pricing & Pareto-profile cover engines."""
+"""Auto-build helper for native C++17 pricing & Pareto-profile cover engines."""
 from pathlib import Path
 import subprocess
 
@@ -12,6 +12,7 @@ def ensure_native_binaries() -> None:
         (HERE / "ch4_sr_price.cpp", HERE / "libch4srprice.so", ["-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC"]),
         (HERE / "bavrp_profile_gen.cpp", HERE / "bavrp_profile_gen_bin", ["-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror"]),
         (HERE / "join_only_gen.cpp", HERE / "join_only_gen_bin", ["-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror"]),
+        (HERE / "bavrp_sr_price_gen.cpp", HERE / "libbavrpsrprice_gen.so", ["-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC"]),
         (HERE / "bavrp_vrp_beam_price.cpp", HERE / "libbavrpbeam.so", ["-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC"]),
     ]
     for src, out, flags in targets:

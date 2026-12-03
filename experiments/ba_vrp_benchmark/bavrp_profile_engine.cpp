@@ -64,6 +64,7 @@ struct Label {
     int w2;
     int parent;
     int next_in_bucket;
+    bool dominated;
 };
 
 struct SkyRoute {
@@ -141,7 +142,7 @@ int main() {
     std::vector<Label> pool;
     pool.reserve(1 << 18);
 
-    pool.push_back({0, 0, 0, 0, mode == 1 ? sc : 0.0, 0.0, 0, 0, 0, 0, 0, -1, -1, -1, -1});
+    pool.push_back({0, 0, 0, 0, mode == 1 ? sc : 0.0, 0.0, 0, 0, 0, 0, 0, -1, -1, -1, -1, false});
     std::vector<int> front{0}, nxt;
     std::uint64_t total_labels = 1, raw_routes = 0;
 
@@ -155,6 +156,7 @@ int main() {
     while (!front.empty()) {
         nxt.clear();
         for (int li : front) {
+            if (pool[li].dominated) continue;
             const Label cur = pool[li];
             // Close route to depot 0
             if (cur.node != 0 && cur.mask != 0 && (mode == 0 || cur.dirty == 0)) {
@@ -174,13 +176,14 @@ int main() {
                             for (int o = completed_head[mw_key]; o >= 0;) {
                                 int nx = pool[o].next_in_bucket;
                                 if (c2 <= pool[o].cost && om2 <= pool[o].omega + 1e-11) {
+                                    pool[o].dominated = true;
                                     if (prev < 0) completed_head[mw_key] = nx;
                                     else pool[prev].next_in_bucket = nx;
                                 } else prev = o;
                                 o = nx;
                             }
                             int end_id = (int)pool.size();
-                            pool.push_back({c2, cur.load, t2, t2, 0.0, om2, 0, 0, cur.mask, cur.nw, cur.wcode, cur.w1, cur.w2, li, completed_head[mw_key]});
+                            pool.push_back({c2, cur.load, t2, t2, 0.0, om2, 0, 0, cur.mask, cur.nw, cur.wcode, cur.w1, cur.w2, li, completed_head[mw_key], false});
                             completed_head[mw_key] = end_id;
                         }
                         ++raw_routes;
@@ -211,7 +214,7 @@ int main() {
                 int nmask = cur.mask | (1 << (b - 1));
                 int eff2 = compute_eff_tm(t2, nmask, l2, cur.nw);
                 int key = (b * 4096 + nmask) * NW_STATES + cur.wcode;
-                Label cand{c2, l2, t2, eff2, nrho, om2, ndirty, b, nmask, cur.nw, cur.wcode, cur.w1, cur.w2, li, -1};
+                Label cand{c2, l2, t2, eff2, nrho, om2, ndirty, b, nmask, cur.nw, cur.wcode, cur.w1, cur.w2, li, -1, false};
                 bool dom = false;
                 for (int o = head[key]; o >= 0; o = pool[o].next_in_bucket) {
                     if (dominates(pool[o], cand)) { dom = true; break; }
@@ -221,6 +224,7 @@ int main() {
                 for (int o = head[key]; o >= 0;) {
                     int nx = pool[o].next_in_bucket;
                     if (dominates(cand, pool[o])) {
+                        pool[o].dominated = true;
                         if (prev < 0) head[key] = nx;
                         else pool[prev].next_in_bucket = nx;
                     } else prev = o;
@@ -261,7 +265,7 @@ int main() {
                     int c2 = cur.cost + CST[cur.node][h];
                     int eff2 = compute_eff_tm(t2, cur.mask, cur.load, cur.nw + 1);
                     int key = (h * 4096 + cur.mask) * NW_STATES + nwcode;
-                    Label cand{c2, cur.load, t2, eff2, nrho, om2, 0, h, cur.mask, cur.nw + 1, nwcode, w1_2, w2_2, li, -1};
+                    Label cand{c2, cur.load, t2, eff2, nrho, om2, 0, h, cur.mask, cur.nw + 1, nwcode, w1_2, w2_2, li, -1, false};
                     bool dom = false;
                     for (int o = head[key]; o >= 0; o = pool[o].next_in_bucket) {
                         if (dominates(pool[o], cand)) { dom = true; break; }
@@ -271,6 +275,7 @@ int main() {
                     for (int o = head[key]; o >= 0;) {
                         int nx = pool[o].next_in_bucket;
                         if (dominates(cand, pool[o])) {
+                            pool[o].dominated = true;
                             if (prev < 0) head[key] = nx;
                             else pool[prev].next_in_bucket = nx;
                         } else prev = o;

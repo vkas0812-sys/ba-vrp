@@ -79,19 +79,19 @@ None (biosecurity enforced only via visit order) &
 Biased-randomised 2-phase simheuristic (no exact bound) &
 Weighted $\varepsilon$-constraint (\texttt{A1}, exact small) + $O(mn^4)$ split (\texttt{A2}/\texttt{A3}) &
 Neutrosophic Goal Programming (\texttt{NGP} compromise MILP; misses non-convex knees) &
-\textbf{Exact \texttt{A2-Profile} (\texttt{0} MILPs, $125.3\times$ over \texttt{A1} on $n{=}12$) + 64-bit \texttt{A2-Beam-VRP} on Solomon $n \in \{35,55\}$ ($p{=}7.35\times 10^{-7}$)} \\
+\textbf{Exact \texttt{A2-Profile} (\texttt{0} MILPs; 14/14 Static in 0.176\,s [$223.1\times$], 147/147 Memory [$2.30\times$]) + 64-bit \texttt{A2-Beam-VRP} on Solomon $n \in \{35,55\}$ ($p{=}7.35\times 10^{-7}$)} \\
 \addlinespace[1.2pt]
 \textbf{Formal \& Exact Verification} &
 Industrial pilot validation (Spain \& UK) &
 Numerical benchmark \& case instances &
 Numerical case study across fuzzy/NGP variants &
-\textbf{22 Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + 3-layer exact suite (brute-force, arc-MILP, SP-MILP $28.2\times$--$61.6\times$ join)} \\
+\textbf{22 Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + 3-layer exact suite (brute-force, arc-MILP, SP-MILP $28.5\times$ join) + 40-ref Q1/Q2 SSOT} \\
 \addlinespace[1.2pt]
 \textbf{Evaluation \& Sensitivity} &
 Real-world feed-replenishment KPIs &
 Cost--risk frontier; load \& disposal-site sensitivity &
 Truth, indeterminacy \& falsity aspiration-weight sensitivity &
-\textbf{$M{=}55$ scaling ($n \in \{12,16,20\}$), Solomon $n \in \{35,55\}$, policy \texttt{M0/M2}, $\alpha \in [0,1]$ TFN spread \& fleet/capacity sweeps} \\
+\textbf{\texttt{Exp\,2} (Static \& \texttt{mode=1} Memory), Track 1A/1B scaling ($n \in \{12,16,20\}$), Solomon $n \in \{35,55\}$, \texttt{Exp\,4}, policy \texttt{M0/M2} \& $\alpha \in [0,1]$ TFN spread} \\
 \bottomrule
 \end{tabularx}
 \par\smallskip
@@ -100,4 +100,3 @@ Truth, indeterminacy \& falsity aspiration-weight sensitivity &
 \textit{Notes:} \textit{INFORMS JAA}: \textit{INFORMS Journal on Applied Analytics}; \textit{ESWA}: \textit{Expert Systems with Applications}; \textit{Appl.\ Soft Comput.}: \textit{Applied Soft Computing}; SVNS: single-valued neutrosophic set; TFN: triangular fuzzy number; NGP: neutrosophic goal programming; C\&D: cleaning and disinfection; ESPPRC: elementary shortest path problem with resource constraints.
 \end{minipage}
 \end{table*}
-

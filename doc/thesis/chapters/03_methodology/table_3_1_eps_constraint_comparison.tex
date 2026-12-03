@@ -51,14 +51,14 @@ Eliminates weak dominance via $+\theta f_1$, \textbf{but sensitive to $\theta$ s
 \textbf{Provably recovers \texttt{100\%} of the exact non-dominated Pareto front (\texttt{14/14} points)} with \textbf{zero $\theta$ distortion} (Thms.\ 18, 26) \\
 \addlinespace[1.5pt]
 \textbf{Fixed-Station Static Benchmark (Exp\,2A)} &
-59.2\,s (13 MILPs, \textbf{3/14} Pareto points on fixed grid) &
-62.2\,s (14 MILPs, \textbf{9/14} Pareto points, 11/14 timeouts) &
-\textbf{\texttt{A2-Profile}: 1.17\,s (\texttt{0} MILPs, \texttt{14/14} exact Pareto --- $50.6\times$ over \texttt{A0}, $53.2\times$--$56.4\times$ over \texttt{A1})} \\
+21.57\,s (13 MILPs, \textbf{3/14} Pareto points on fixed grid) &
+39.32\,s (15 MILPs, \textbf{14/14} Pareto points, 1 timeout at 5\,s) &
+\textbf{\texttt{A2-Profile}: 0.176\,s (\texttt{0} MILPs, \texttt{14/14} exact Pareto --- $122.4\times$ over \texttt{A0}, $223.1\times$ over \texttt{A1})} \\
 \addlinespace[1.5pt]
 \textbf{Fixed-Station Memory Benchmark (Exp\,2B)} &
-\texttt{laya} 7-grid: 16.17\,s (7 MILPs, \textbf{6/14} Pareto, 1 weakly dominated) &
-\texttt{laya}: 66.15\,s (15 MILPs, 14/14). Fine memory: 147.0\,s (79 MILPs) &
-\textbf{\texttt{A2-Profile} cover join: 0.71\,s total (87.4\,s end-to-end fine sweep vs.\ 147.0\,s for \texttt{A1}), 100\% exact non-dominated frontier} \\
+\texttt{baseline}: 9.66\,s (14 MILPs, 3/90); \texttt{laya}: 7.96\,s (14 MILPs, 3/147) &
+\texttt{baseline}: 65.2\,s (78 MILPs, 58/90); \texttt{laya}: 182.2\,s (116 MILPs, 92/147) &
+\textbf{\texttt{A2-Profile} (\texttt{mode=1}): 74.0\,s (90/90, \texttt{baseline}) \& 79.2\,s (147/147, \texttt{laya}; $2.30\times$ vs.\ \texttt{A1}), 100\% exact frontier} \\
 \addlinespace[1.5pt]
 \textbf{Biosecurity \& C\&D Memory} &
 Generic bi-objective wrapper; no biosecurity state &

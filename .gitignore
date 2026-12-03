@@ -26,4 +26,6 @@ doc/thesis/output/*
 
 # OS / Editor files
 .DS_Store
+._*
+**/._*
 *.swp
