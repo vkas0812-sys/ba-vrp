@@ -1,11 +1,8 @@
 {
-  "track": "BA-VRP (Fixed-Station Biosecure Routing)",
   "bruteforce_oracle_cases": 10,
   "bruteforce_all_matched": true,
   "arc_baseline_cases": 20,
-  "arc_certified_count": 9,
-  "arc_bound_contradictions": 0,
-  "sp_milp_instances": 19,
-  "sp_milp_pareto_points_verified": 218,
+  "arc_certified_count": 14,
+  "sp_milp_instances": 20,
   "sp_milp_all_matched": true
 }

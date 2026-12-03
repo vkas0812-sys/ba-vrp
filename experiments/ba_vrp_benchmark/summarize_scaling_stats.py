@@ -2,8 +2,8 @@
 """Statistical Aggregation & Nonparametric Hypothesis Testing for the Multi-Size BA-VRP Benchmark.
 
 Reads tidy per-instance CSV tables from run_scaling_benchmark.py:
-  - results/scaling_fixed_runs.csv   (Track 1: Fixed-Station Static-Risk, A0 vs A1 vs A2-Profile)
-  - results/scaling_lrp_runs.csv     (Track 2: Full 6-Station LRP Memory, A0 vs A1 vs A2-CG-SR)
+  - results/scaling_fixed_runs.csv   (Track 1A: Fixed-Station Static Arc-Risk, A0 vs A1 vs A2-Profile)
+  - results/scaling_memory_runs.csv  (Track 1B: Fixed-Station Contamination-Memory, A0 vs A1 vs A2-Profile)
 
 Produces:
   - results/scaling_summary.csv
@@ -191,24 +191,12 @@ def summarize_track(rows: list[dict], track_name: str, algos: list[str], control
                 "mean_recall": round(float(np.mean(recalls)), 4) if recalls else None,
                 "total_timeouts": timeouts,
             }
-            if track_name == "lrp_memory":
-                gaps_base = [float(r["mean_base_gap_pct"]) for r in a_rows if r.get("mean_base_gap_pct") not in ("", None)]
-                gaps_fin = [float(r["mean_final_gap_pct"]) for r in a_rows if r.get("mean_final_gap_pct") not in ("", None)]
-                zero_rt = [float(r["zero_gap_rate"]) for r in a_rows if r.get("zero_gap_rate") not in ("", None)]
-                row_entry["mean_base_gap_pct"] = round(float(np.mean(gaps_base)), 3) if gaps_base else None
-                row_entry["mean_final_gap_pct"] = round(float(np.mean(gaps_fin)), 3) if gaps_fin else None
-                row_entry["mean_zero_gap_rate"] = round(float(np.mean(zero_rt)), 4) if zero_rt else None
-            else:
-                row_entry["mean_base_gap_pct"] = None
-                row_entry["mean_final_gap_pct"] = None
-                row_entry["mean_zero_gap_rate"] = None
             summary_rows.append(row_entry)
 
-        # Paired tests on time (all instances budget-capped), time (complete only), recall, and root gap
+        # Paired tests on time (all instances budget-capped), time (complete only), and recall
         t_all_mat = {}
         t_comp_mat = {}
         rec_mat = {}
-        gap_mat = {}
         for algo in algos:
             t_all_mat[algo] = np.array([
                 float(by_inst[iid][algo]["median_time_s"]) if algo in by_inst[iid] else float("nan")
@@ -226,31 +214,21 @@ def summarize_track(rows: list[dict], track_name: str, algos: list[str], control
                 else float("nan")
                 for iid in inst_ids
             ], dtype=float)
-            gap_mat[algo] = np.array([
-                float(by_inst[iid][algo]["mean_final_gap_pct"])
-                if (algo in by_inst[iid] and by_inst[iid][algo].get("mean_final_gap_pct") not in ("", None))
-                else float("nan")
-                for iid in inst_ids
-            ], dtype=float)
 
         pairwise_time_all = {}
         pairwise_time = {}
         pairwise_recall = {}
-        pairwise_gap = {}
         for base in algos:
             if base == control:
                 continue
             pairwise_time_all[f"{control}_vs_{base}"] = paired_wilcoxon_report(t_all_mat[control], t_all_mat[base], control, base, lower_better=True)
             pairwise_time[f"{control}_vs_{base}"] = paired_wilcoxon_report(t_comp_mat[control], t_comp_mat[base], control, base, lower_better=True)
             pairwise_recall[f"{control}_vs_{base}"] = paired_wilcoxon_report(rec_mat[control], rec_mat[base], control, base, lower_better=False)
-            if track_name == "lrp_memory":
-                pairwise_gap[f"{control}_vs_{base}"] = paired_wilcoxon_report(gap_mat[control], gap_mat[base], control, base, lower_better=True)
 
         stats_out[grp_name] = {
             "time_all_pairwise": pairwise_time_all,
             "time_pairwise": pairwise_time,
             "recall_pairwise": pairwise_recall,
-            "gap_pairwise": pairwise_gap,
             "time_friedman": friedman_and_holm(t_all_mat, control=control, lower_better=True),
             "recall_friedman": friedman_and_holm(rec_mat, control=control, lower_better=False),
         }
@@ -274,39 +252,24 @@ def write_markdown_report(summary_rows: list[dict], full_stats: dict, out_path: 
         "",
     ]
     for track_key, title in [
-        ("fixed_static", "Track 1 — Fixed-Station Biosecure Routing (Static Arc-Risk: `A0` vs `A1` vs `A2-Profile`)"),
-        ("lrp_memory", "Track 2 — Full 6-Station Joint Location-Routing (Contamination-Memory, `laya`, $C_{\\text{fac}}=500$: `A0` vs `A1` vs `A2-CG-SR`)"),
+        ("fixed_static", "Track 1A — Fixed-Station Biosecure Routing (Static Arc-Risk: `A0` vs `A1` vs `A2-Profile`)"),
+        ("fixed_memory", "Track 1B — Fixed-Station Contamination-Memory (`laya`, Exact `mode=1`: `A0` vs `A1` vs `A2-Profile`)"),
     ]:
         t_rows = [r for r in summary_rows if r["track"] == track_key]
         if not t_rows:
             continue
         lines.append(f"## {title}")
         lines.append("")
-        if track_key == "fixed_static":
-            lines.append("| Cohort | Algorithm | Complete | Verified | Median Time (s) | IQR (s) | SGM Time (s) | Mean Pareto Pts | Mean Recall | Timeouts |")
-            lines.append("| :---: | :--- | :---: | :---: | ---: | :---: | ---: | ---: | ---: | ---: |")
-            for r in t_rows:
-                rec = f"{100*r['mean_recall']:.1f}%" if r["mean_recall"] is not None else "—"
-                lines.append(
-                    f"| `{r['cohort']}` | `{r['algorithm']}` | {r['complete_instances']}/{r['n_instances']} | "
-                    f"{r['verified_instances']}/{r['n_instances']} | {r['median_time_s']:.3f} | "
-                    f"[{r['iqr_low_s']:.3f}, {r['iqr_high_s']:.3f}] | {r['sgm_time_s']:.3f} | "
-                    f"{r['mean_pareto_pts']:.2f} | {rec} | {r['total_timeouts']} |"
-                )
-        else:
-            lines.append("| Cohort | Algorithm | Complete | Verified | Median Time (s) | IQR (s) | SGM Time (s) | Mean Pareto Pts | Mean Recall | Base Gap% -> Final Gap% | Root 0% Opt Rate |")
-            lines.append("| :---: | :--- | :---: | :---: | ---: | :---: | ---: | ---: | ---: | :---: | ---: |")
-            for r in t_rows:
-                rec = f"{100*r['mean_recall']:.1f}%" if r["mean_recall"] is not None else "—"
-                gb = f"{r['mean_base_gap_pct']:.2f}%" if r["mean_base_gap_pct"] is not None else "—"
-                gf = f"{r['mean_final_gap_pct']:.2f}%" if r["mean_final_gap_pct"] is not None else "—"
-                zr = f"{100*r['mean_zero_gap_rate']:.1f}%" if r["mean_zero_gap_rate"] is not None else "—"
-                lines.append(
-                    f"| `{r['cohort']}` | `{r['algorithm']}` | {r['complete_instances']}/{r['n_instances']} | "
-                    f"{r['verified_instances']}/{r['n_instances']} | {r['median_time_s']:.3f} | "
-                    f"[{r['iqr_low_s']:.3f}, {r['iqr_high_s']:.3f}] | {r['sgm_time_s']:.3f} | "
-                    f"{r['mean_pareto_pts']:.2f} | {rec} | {gb} -> {gf} | {zr} |"
-                )
+        lines.append("| Cohort | Algorithm | Complete | Verified | Median Time (s) | IQR (s) | SGM Time (s) | Mean Pareto Pts | Mean Recall | Timeouts |")
+        lines.append("| :---: | :--- | :---: | :---: | ---: | :---: | ---: | ---: | ---: | ---: |")
+        for r in t_rows:
+            rec = f"{100*r['mean_recall']:.1f}%" if r["mean_recall"] is not None else "—"
+            lines.append(
+                f"| `{r['cohort']}` | `{r['algorithm']}` | {r['complete_instances']}/{r['n_instances']} | "
+                f"{r['verified_instances']}/{r['n_instances']} | {r['median_time_s']:.3f} | "
+                f"[{r['iqr_low_s']:.3f}, {r['iqr_high_s']:.3f}] | {r['sgm_time_s']:.3f} | "
+                f"{r['mean_pareto_pts']:.2f} | {rec} | {r['total_timeouts']} |"
+            )
 
         lines.append("")
         lines.append("### Paired Nonparametric Statistical Tests (Wilcoxon Signed-Rank + Friedman/Holm)")
@@ -315,8 +278,6 @@ def write_markdown_report(summary_rows: list[dict], full_stats: dict, out_path: 
         lines.append("| :---: | :--- | :--- | :---: | :---: | ---: | ---: | ---: |")
         t_stats = full_stats.get(track_key, {})
         metric_specs = [("Runtime (Capped)", "time_all_pairwise"), ("Pareto Recall", "recall_pairwise")]
-        if track_key == "lrp_memory":
-            metric_specs.append(("Final Root Gap%", "gap_pairwise"))
         for cohort_name, c_obj in t_stats.items():
             for metric_lbl, m_key in metric_specs:
                 for comp_name, res in c_obj.get(m_key, {}).items():
@@ -335,7 +296,7 @@ def write_markdown_report(summary_rows: list[dict], full_stats: dict, out_path: 
 def main() -> None:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     fixed_rows = load_csv(RESULTS_DIR / "scaling_fixed_runs.csv")
-    lrp_rows = load_csv(RESULTS_DIR / "scaling_lrp_runs.csv")
+    memory_rows = load_csv(RESULTS_DIR / "scaling_memory_runs.csv")
 
     all_summary = []
     full_stats = {}
@@ -345,10 +306,10 @@ def main() -> None:
         all_summary.extend(s_fix)
         full_stats["fixed_static"] = st_fix
 
-    if lrp_rows:
-        s_lrp, st_lrp = summarize_track(lrp_rows, "lrp_memory", ["A0", "A1", "A2-CG-SR"], control="A2-CG-SR")
-        all_summary.extend(s_lrp)
-        full_stats["lrp_memory"] = st_lrp
+    if memory_rows:
+        s_mem, st_mem = summarize_track(memory_rows, "fixed_memory", ["A0", "A1", "A2-Profile"], control="A2-Profile")
+        all_summary.extend(s_mem)
+        full_stats["fixed_memory"] = st_mem
 
     if not all_summary:
         print("No scaling run CSVs found in results/. Run run_scaling_benchmark.py first.")

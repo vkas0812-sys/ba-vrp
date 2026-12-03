@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Multicore Multi-Size BA-VRP Benchmark Suite (n = 12, 16, 20; 30 Instances).
+"""Multicore Multi-Size BA-VRP Benchmark Suite (n = 12, 16, 20).
 
 Modeled on the parallel ProcessPoolExecutor architecture of vkas0812-sys/vrp-capacity-allocation-profiles PR #3:
   - Supports --workers N / BAVRP_WORKERS (default: auto CPU cores; set 1 for strict single-core timing).
@@ -8,18 +8,17 @@ Modeled on the parallel ProcessPoolExecutor architecture of vkas0812-sys/vrp-cap
   - Validates EVERY returned Pareto solution with independent_validator.validate_general_bavrp_solution.
 
 Tracks:
-  1. fixed_static : Fixed 2 Open Wash Stations, Static Arc-Risk (A0 7-Grid vs A1 Wang 2023 vs A2-Profile)
-  2. lrp_memory   : Full 6-Station Joint LRP, Contamination-Memory 'laya', C_fac=500
-                    (A0 5-Grid vs A1 Wang 2023 Adaptive CG+MILP vs A2-CG-SR Monotone Pool + 3-Farm SR + Disjunctive Cuts)
+  1. fixed_static : Fixed Active Wash Stations, Static Arc-Risk (n=12, 16, 20; 30 instances)
+                    (A0 7-Grid vs A1 Wang 2023 vs Exact One-Pass A2-Profile)
+  2. fixed_memory : Fixed Active Wash Stations, Continuous Contamination-Memory 'laya' (n=12, 16; 20 instances)
+                    (A0 7-Grid CG+MILP vs A1 Wang 2023 Adaptive CG+MILP vs Exact One-Pass A2-Profile)
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import ctypes
-from itertools import combinations
 import json
-import math
 import subprocess
 import sys
 import time
@@ -46,7 +45,6 @@ PROFILE_GEN_BIN = HERE / "bavrp_profile_gen_bin"
 SR_GEN_SO = HERE / "libbavrpsrprice_gen.so"
 
 CH4_GRID = [120, 95, 90, 80, 50, 20, 10]
-LRP_GRID = [120.0, 80.0, 50.0, 20.0, 10.0]
 
 # Lazy per-process C++ pricer handle
 _PRICER_FN = None
@@ -439,16 +437,18 @@ def worker_fixed_static(task: tuple[str, int, float, float]) -> dict:
 
 
 # ======================================================================================
-# TRACK 2: FULL 6-STATION JOINT LRP (CONTAMINATION-MEMORY, A0 vs A1 vs A2-CG-SR)
+# TRACK 1B: FIXED-STATION CONTAMINATION-MEMORY (A0 vs A1 [Wang 2023] vs Exact A2-Profile)
 # ======================================================================================
 
-def eval_lrp_route_gen(path: tuple[int, ...], inst: dict, sc_dict: dict) -> dict | None:
+def eval_mem_route_gen(path: tuple[int, ...], inst: dict, sc_dict: dict, ws_idx: dict[int, int]) -> dict | None:
     nf = int(inst["n_farms"])
+    n_act = len(ws_idx)
+    ws_cap = int(inst["ws_cap"])
     CST, TT, DEC, QF = inst["CST"], inst["TT"], inst["DEC"], inst["demands"]
     S, GS, HIGH = sc_dict["S"], sc_dict["GS"], sc_dict["HIGH"]
     hor, cap = int(inst["hor"]), int(inst["cap"])
     rho, tm, load, dirty, om, cost, mask, nw = float(sc_dict["sc"]), 0, 0, 0, 0.0, 0, 0, 0
-    wcounts: dict[int, int] = {}
+    wuse = [0] * n_act
     for a, b in zip(path[:-1], path[1:]):
         rho *= DEC[a][b]
         tm += TT[a][b]
@@ -460,12 +460,15 @@ def eval_lrp_route_gen(path: tuple[int, ...], inst: dict, sc_dict: dict) -> dict
             dirty |= HIGH[b]
             mask |= (1 << (b - 1))
         elif b > nf:
+            if b not in ws_idx:
+                return None
             r = 0.0
             rho *= float(sc_dict["dH"])
             dirty = 0
             nw += 1
-            h_idx = b - nf - 1
-            wcounts[h_idx] = wcounts.get(h_idx, 0) + 1
+            wuse[ws_idx[b]] += 1
+            if wuse[ws_idx[b]] > ws_cap:
+                return None
         else:
             if dirty:
                 return None
@@ -473,26 +476,18 @@ def eval_lrp_route_gen(path: tuple[int, ...], inst: dict, sc_dict: dict) -> dict
         if tm > hor or load > cap or nw > 2:
             return None
         om = max(om, r)
-    return {"path": path, "mask": mask, "wcounts": wcounts, "cost": cost, "omega": om}
+    return {"path": path, "mask": mask, "wuse": wuse, "cost": cost, "omega": om}
 
 
 def call_pricer_gen(
     inst: dict, sc_dict: dict, arrays: dict,
     pi_vec: np.ndarray, mu_vec: np.ndarray, sig: float, eps: float,
-    exact: bool = True, sr_masks: list[int] | None = None, sr_duals: np.ndarray | None = None,
-    ws_closed: np.ndarray | None = None, maxcols: int = 800, max_labels: int = 800_000,
+    ws_closed: np.ndarray, exact: bool = True, maxcols: int = 800, max_labels: int = 800_000,
 ) -> tuple[list[tuple[float, tuple[int, ...]]], bool]:
     fn = get_pricer_fn()
-    nf, nw, nn = int(inst["n_farms"]), int(inst["n_ws"]), int(inst["nn"])
-    wcl = np.zeros(nn, dtype=np.int64) if ws_closed is None else ws_closed
-    if not sr_masks:
-        n_sr = 0
-        srm = np.zeros(1, dtype=np.uint64)
-        srd = np.zeros(1, dtype=np.float64)
-    else:
-        n_sr = len(sr_masks)
-        srm = np.array(sr_masks, dtype=np.uint64)
-        srd = np.array(sr_duals, dtype=np.float64)
+    nf, nw = int(inst["n_farms"]), int(inst["n_ws"])
+    srm = np.zeros(1, dtype=np.uint64)
+    srd = np.zeros(1, dtype=np.float64)
 
     out_rc = np.zeros(maxcols, dtype=np.float64)
     out_paths = np.zeros(maxcols * 32, dtype=np.int64)
@@ -502,9 +497,9 @@ def call_pricer_gen(
     fn(
         nf, nw,
         arrays["DEC"], arrays["CST"], arrays["TT"], arrays["QF"],
-        arrays["S"], arrays["GS"], arrays["HIGH"], wcl,
+        arrays["S"], arrays["GS"], arrays["HIGH"], ws_closed,
         pi_vec, mu_vec, float(sig),
-        n_sr, srm, srd,
+        0, srm, srd,
         float(eps), float(sc_dict["sc"]), float(sc_dict["dH"]),
         1 if exact else 0, int(inst["hor"]), int(inst["cap"]), 400, 2, maxcols,
         max_labels if exact else 0,
@@ -516,98 +511,129 @@ def call_pricer_gen(
     return cols_out, bool(out_complete[0] == 1)
 
 
-def solve_master_lp_gen(
-    P: list[dict], nf: int, nw: int, nveh: int, ws_cap: int, c_fac: float,
-    sr_masks: list[int], min_stations: int = 1, y_bounds=None,
-):
-    nP = len(P)
-    nv = nP + nw + nf
+def cg_fixed_memory_gen(
+    inst: dict, sc_dict: dict, arrays: dict, active_ws: list[int], eps: float,
+    seed_pool: dict | None = None, max_labels: int = 600_000, deadline: float | None = None,
+) -> tuple[bool, float, dict]:
+    nf, nw, nn = int(inst["n_farms"]), int(inst["n_ws"]), int(inst["nn"])
+    nveh, ws_cap = int(inst["nveh"]), int(inst["ws_cap"])
+    n_act = len(active_ws)
+    ws_idx = {h: i for i, h in enumerate(active_ws)}
+    wcl = np.ones(nn, dtype=np.int64)
+    for h in active_ws:
+        wcl[h] = 0
+
+    cols: dict[tuple[int, ...], dict] = {}
+
+    def add_p(p) -> bool:
+        p = tuple(p)
+        if p in cols:
+            return False
+        info = eval_mem_route_gen(p, inst, sc_dict, ws_idx)
+        if info is not None and info["omega"] <= eps + 1e-9:
+            cols[p] = info
+            return True
+        return False
+
+    for f in range(1, nf + 1):
+        add_p((0, f, 0))
+        for h in active_ws:
+            add_p((0, f, h, 0))
+    if seed_pool:
+        for p, info in seed_pool.items():
+            if info["omega"] <= eps + 1e-9:
+                cols[p] = info
+
     BIG = 1e5
-    c = np.array([col["cost"] for col in P] + [c_fac] * nw + [BIG] * nf, dtype=np.float64)
+    lp_fun = BIG * nf
+    for _ in range(40):
+        if deadline is not None and time.perf_counter() > deadline:
+            break
+        P = list(cols.values())
+        nP = len(P)
+        nv = nP + nf
+        c = np.array([col["cost"] for col in P] + [BIG] * nf, dtype=np.float64)
 
-    eq_r, eq_c, eq_v = [], [], []
-    for k, col in enumerate(P):
-        m = col["mask"]
-        for f in range(nf):
-            if (m >> f) & 1:
-                eq_r.append(f); eq_c.append(k); eq_v.append(1.0)
-    for f in range(nf):
-        eq_r.append(f); eq_c.append(nP + nw + f); eq_v.append(1.0)
-    A_eq = coo_matrix((eq_v, (eq_r, eq_c)), shape=(nf, nv)).tocsr()
-
-    ub_r, ub_c, ub_v, b_ub = [], [], [], []
-    row_i = 0
-    for h in range(nw):
+        eq_r, eq_c, eq_v = [], [], []
         for k, col in enumerate(P):
-            cnt = col["wcounts"].get(h, 0)
-            if cnt > 0:
-                ub_r.append(row_i); ub_c.append(k); ub_v.append(float(cnt))
-        ub_r.append(row_i); ub_c.append(nP + h); ub_v.append(-float(ws_cap))
-        b_ub.append(0.0); row_i += 1
+            m = col["mask"]
+            for f in range(nf):
+                if (m >> f) & 1:
+                    eq_r.append(f); eq_c.append(k); eq_v.append(1.0)
+        for f in range(nf):
+            eq_r.append(f); eq_c.append(nP + f); eq_v.append(1.0)
+        A_eq = coo_matrix((eq_v, (eq_r, eq_c)), shape=(nf, nv)).tocsr()
 
-    ub_r.extend([row_i] * nP); ub_c.extend(range(nP)); ub_v.extend([1.0] * nP)
-    b_ub.append(float(nveh)); row_i += 1
+        ub_r, ub_c, ub_v = [], [], []
+        for s_i in range(n_act):
+            for k, col in enumerate(P):
+                if col["wuse"][s_i] > 0:
+                    ub_r.append(s_i); ub_c.append(k); ub_v.append(float(col["wuse"][s_i]))
+        ub_r.extend([n_act] * nP); ub_c.extend(range(nP)); ub_v.extend([1.0] * nP)
+        A_ub = coo_matrix((ub_v, (ub_r, ub_c)), shape=(n_act + 1, nv)).tocsr()
+        b_ub = np.array([float(ws_cap)] * n_act + [float(nveh)], dtype=np.float64)
 
-    for k, col in enumerate(P):
-        for h in col["wcounts"]:
-            ub_r.extend([row_i, row_i]); ub_c.extend([k, nP + h]); ub_v.extend([1.0, -1.0])
-            b_ub.append(0.0); row_i += 1
+        lp = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=np.ones(nf),
+                     bounds=(0, None), method="highs", options={"threads": 1})
+        lp_fun = float(lp.fun)
+        pi_vec = np.zeros(nn, dtype=np.float64)
+        mu_vec = np.zeros(nn, dtype=np.float64)
+        for f in range(1, nf + 1):
+            pi_vec[f] = lp.eqlin.marginals[f - 1]
+        for s_i, h in enumerate(active_ws):
+            mu_vec[h] = lp.ineqlin.marginals[s_i]
+        sig = float(lp.ineqlin.marginals[n_act])
 
-    ub_r.extend([row_i] * nw); ub_c.extend(range(nP, nP + nw)); ub_v.extend([-1.0] * nw)
-    b_ub.append(-float(min_stations)); row_i += 1
-
-    sr_row_start = row_i
-    if sr_masks:
-        masks_arr = np.array([col["mask"] for col in P], dtype=np.uint64)
-        for tm_s in sr_masks:
-            ov = masks_arr & np.uint64(tm_s)
-            hits = np.flatnonzero((ov & (ov - np.uint64(1))) != 0)
-            for k in hits:
-                ub_r.append(row_i); ub_c.append(int(k)); ub_v.append(1.0)
-            b_ub.append(1.0); row_i += 1
-
-    A_ub = coo_matrix((ub_v, (ub_r, ub_c)), shape=(row_i, nv)).tocsr()
-    yb = y_bounds if y_bounds is not None else [(0, 1)] * nw
-    bounds = [(0, None)] * nP + yb + [(0, None)] * nf
-    lp = linprog(c, A_ub=A_ub, b_ub=np.array(b_ub), A_eq=A_eq, b_eq=np.ones(nf),
-                 bounds=bounds, method="highs", options={"threads": 1})
-    return lp, sr_row_start
+        heur_c, _ = call_pricer_gen(inst, sc_dict, arrays, pi_vec, mu_vec, sig, eps,
+                                    wcl, exact=False, maxcols=200)
+        if sum(1 for _, p in heur_c if add_p(p)) == 0:
+            ex_c, comp = call_pricer_gen(inst, sc_dict, arrays, pi_vec, mu_vec, sig, eps,
+                                         wcl, exact=True, maxcols=800, max_labels=max_labels)
+            if sum(1 for _, p in ex_c if add_p(p)) == 0 or not comp:
+                break
+    return lp_fun < BIG - 1.0, lp_fun, cols
 
 
-def solve_lrp_ip_gen(
-    cols: dict, inst: dict, eps: float, c_fac: float = 500.0,
-    theta: float = 1e-4, min_stations: int = 1, tl: float = 5.0,
+def solve_fixed_sp_milp_gen(
+    cols_list: list[dict], active_ws: list[int], inst: dict, eps: float,
+    mode: str = "A1", cost_cap: int | None = None, theta: float = 1e-4, tl: float = 2.0,
 ) -> dict | None:
-    """Augmented Set-Partitioning LRP IP (eliminates weakly-dominated stalling while keeping exact cost)."""
-    nf, nw, nveh, ws_cap = int(inst["n_farms"]), int(inst["n_ws"]), int(inst["nveh"]), int(inst["ws_cap"])
-    raw = [c for c in cols.values() if c["omega"] <= eps + 1e-9]
+    nf = int(inst["n_farms"])
+    nveh = int(inst["nveh"])
+    ws_cap = int(inst["ws_cap"])
+    n_act = len(active_ws)
+    raw = [c for c in cols_list if c["omega"] <= eps + 1e-9]
     if not raw:
         return None
     grp: dict[tuple, list[dict]] = {}
     for c in raw:
-        grp.setdefault((c["mask"], tuple(sorted(c["wcounts"].items()))), []).append(c)
+        grp.setdefault((c["mask"], tuple(c["wuse"])), []).append(c)
     valid = []
     for vec in grp.values():
         vec.sort(key=lambda z: (z["cost"], z["omega"]))
-        min_om = 1e18
-        for c in vec:
-            if c["omega"] < min_om - 1e-11:
-                valid.append(c)
-                min_om = c["omega"]
+        if mode == "P1":
+            valid.append(vec[0])
+        else:
+            min_om = 1e18
+            for c in vec:
+                if c["omega"] < min_om - 1e-11:
+                    valid.append(c)
+                    min_om = c["omega"]
 
     nC = len(valid)
-    nVars = nC + nw + 1
+    need_om = mode in ("A1", "P2")
+    nVars = nC + (1 if need_om else 0)
     c_vec = np.zeros(nVars)
     integrality = np.zeros(nVars)
     lb = np.zeros(nVars)
     ub = np.zeros(nVars)
-
     for k, col in enumerate(valid):
-        integrality[k] = 1; ub[k] = 1.0; c_vec[k] = col["cost"]
-    for h in range(nw):
-        integrality[nC + h] = 1; ub[nC + h] = 1.0; c_vec[nC + h] = c_fac
-    ub[nC + nw] = eps
-    c_vec[nC + nw] = theta
+        integrality[k] = 1; ub[k] = 1.0
+        if mode in ("P1", "A1"):
+            c_vec[k] = col["cost"]
+    if need_om:
+        ub[nC] = eps
+        c_vec[nC] = 1.0 if mode == "P2" else theta
 
     rows, cols_i, vals, lhs, rhs = [], [], [], [], []
     r_id = 0
@@ -623,18 +649,18 @@ def solve_lrp_ip_gen(
         if not entries:
             return None
         add_row(entries, 1.0, 1.0)
-    for h in range(nw):
-        entries = [(k, float(col["wcounts"][h])) for k, col in enumerate(valid) if h in col["wcounts"]]
+    for s_i in range(n_act):
+        entries = [(k, float(col["wuse"][s_i])) for k, col in enumerate(valid) if col["wuse"][s_i] > 0]
         if entries:
-            add_row(entries + [(nC + h, -float(ws_cap))], -np.inf, 0.0)
-            for k, _ in entries:
-                add_row([(k, 1.0), (nC + h, -1.0)], -np.inf, 0.0)
+            add_row(entries, -np.inf, float(ws_cap))
     add_row([(k, 1.0) for k in range(nC)], -np.inf, float(nveh))
-    add_row([(nC + h, 1.0) for h in range(nw)], float(min_stations), float(nw))
-    for f in range(nf):
-        entries = [(k, col["omega"]) for k, col in enumerate(valid) if ((col["mask"] >> f) & 1) and col["omega"] > 0]
-        if entries:
-            add_row(entries + [(nC + nw, -1.0)], -np.inf, 0.0)
+    if need_om:
+        for f in range(nf):
+            entries = [(k, col["omega"]) for k, col in enumerate(valid) if ((col["mask"] >> f) & 1) and col["omega"] > 0]
+            if entries:
+                add_row(entries + [(nC, -1.0)], -np.inf, 0.0)
+    if mode == "P2" and cost_cap is not None:
+        add_row([(k, float(col["cost"])) for k in range(nC)], -np.inf, float(cost_cap) + 1e-6)
 
     mat = coo_matrix((vals, (rows, cols_i)), shape=(r_id, nVars)).tocsc()
     res = milp(
@@ -645,204 +671,197 @@ def solve_lrp_ip_gen(
     if res.x is None:
         return None
     chosen = [valid[k] for k in range(nC) if res.x[k] > 0.5]
-    open_ws = {nf + 1 + h for h in range(nw) if res.x[nC + h] > 0.5}
-    rc = sum(c["cost"] for c in chosen)
-    tot = rc + c_fac * len(open_ws)
-    om = max(c["omega"] for c in chosen)
     return {
         "status": "optimal" if res.status == 0 else "time_limit",
-        "objective": round(tot, 1),
-        "c_routing": int(rc),
-        "open_ws": open_ws,
-        "omega": float(om),
+        "cost": int(sum(c["cost"] for c in chosen)),
+        "omega": float(max(c["omega"] for c in chosen)),
         "routes": [list(c["path"]) for c in chosen],
     }
 
 
-def probe_single_stations_gen(
-    inst: dict, sc_dict: dict, arrays: dict, cols: dict, eps: float, c_fac: float, max_labels: int
-) -> tuple[float, bool]:
-    nf, nw, nn, nveh, ws_cap = int(inst["n_farms"]), int(inst["n_ws"]), int(inst["nn"]), int(inst["nveh"]), int(inst["ws_cap"])
-    best_1st_lb = float("inf")
-    all_cert = True
-    for h_open in range(nw):
-        wcl = np.zeros(nn, dtype=np.int64)
-        for h in range(nw):
-            if h != h_open:
-                wcl[nf + 1 + h] = 1
-        yb = [(1, 1) if h == h_open else (0, 0) for h in range(nw)]
-        for _ in range(30):
-            P_sub = [c for c in cols.values() if all(hh == h_open for hh in c["wcounts"])]
-            lp, _ = solve_master_lp_gen(P_sub, nf, nw, nveh, ws_cap, c_fac, [], min_stations=1, y_bounds=yb)
-            pi_vec = np.zeros(nn); mu_vec = np.zeros(nn)
-            for f in range(1, nf + 1):
-                pi_vec[f] = lp.eqlin.marginals[f - 1]
-            mu_vec[nf + 1 + h_open] = lp.ineqlin.marginals[h_open]
-            sig = lp.ineqlin.marginals[nw]
-            ex_c, comp = call_pricer_gen(inst, sc_dict, arrays, pi_vec, mu_vec, sig, eps,
-                                         exact=True, ws_closed=wcl, maxcols=400, max_labels=max_labels)
-            if not comp:
-                all_cert = False
-            added = 0
-            for _, p in ex_c:
-                if p not in cols:
-                    info = eval_lrp_route_gen(p, inst, sc_dict)
-                    if info is not None and info["omega"] <= eps + 1e-9:
-                        cols[p] = info
-                        added += 1
-            if added == 0:
-                if lp.fun < 1e5 - 1:
-                    if comp:
-                        mrc = min([rc for rc, p in ex_c if p not in cols] + [0.0]) if len(ex_c) < 400 else min([rc for rc, _ in ex_c] + [0.0])
-                        best_1st_lb = min(best_1st_lb, math.ceil(lp.fun + nveh * mrc - 1e-5))
-                    else:
-                        best_1st_lb = min(best_1st_lb, lp.fun)
-                break
-    return best_1st_lb, all_cert
-
-
-def solve_lrp_step_gen(
-    inst: dict, sc_dict: dict, arrays: dict, all_triples: np.ndarray, eps: float, c_fac: float,
-    seed_pool: dict | None, sr_masks_in: list[int], min_st_in: int,
-    enable_cuts: bool, max_labels: int = 800_000, ip_tl: float = 5.0,
+def run_a2_profile_memory(
+    inst: dict, active_ws: list[int], scen: str = "laya", wcap: int = 2,
+    eps_max: float = 120.0, max_labels: int = 5_000_000, timeout_s: float = 16.0,
 ) -> dict:
-    nf, nw, nn, nveh, ws_cap = int(inst["n_farms"]), int(inst["n_ws"]), int(inst["nn"]), int(inst["nveh"]), int(inst["ws_cap"])
-    cols: dict[tuple[int, ...], dict] = {}
+    """Run generalized one-pass C++17 A2-Profile (mode=1: Contamination-Memory, 0 MILPs)."""
+    sc = inst["scenarios"][scen]
+    lines = [
+        f"{inst['n_farms']} {inst['n_ws']} 1 {inst['hor']} {inst['cap']} {inst['nveh']} "
+        f"{wcap} {inst['ws_cap']} 0 1 {eps_max} {max_labels}",
+        f"{len(active_ws)} " + " ".join(map(str, active_ws)),
+        " ".join(map(str, inst["demands"])),
+    ]
+    for r in inst["CST"]:
+        lines.append(" ".join(map(str, r)))
+    for r in inst["TT"]:
+        lines.append(" ".join(map(str, r)))
+    for r in inst["DEC"]:
+        lines.append(" ".join(f"{x:.10f}" for x in r))
+    lines.append(" ".join(map(str, sc["S"])))
+    lines.append(" ".join(map(str, sc["GS"])))
+    lines.append(" ".join(map(str, sc["HIGH"])))
+    lines.append(f"{sc['sc']} {sc['dH']}")
 
-    def add_p(p):
-        p = tuple(p)
-        if p in cols:
-            return False
-        info = eval_lrp_route_gen(p, inst, sc_dict)
-        if info is not None and info["omega"] <= eps + 1e-9:
-            cols[p] = info
-            return True
-        return False
+    t0 = time.perf_counter()
+    try:
+        proc = subprocess.run(
+            [str(PROFILE_GEN_BIN)], input="\n".join(lines) + "\n",
+            text=True, capture_output=True, check=True, timeout=timeout_s,
+        )
+    except subprocess.TimeoutExpired:
+        return {"wall_s": time.perf_counter() - t0, "complete": 0, "timeouts": 1, "front": [], "verified": True, "milps": 0}
+    wall_s = time.perf_counter() - t0
 
-    for f in range(1, nf + 1):
-        add_p((0, f, 0))
-        for w in range(nf + 1, nn):
-            add_p((0, f, w, 0))
-    if seed_pool:
-        for p, info in seed_pool.items():
-            if info["omega"] <= eps + 1e-9:
-                cols[p] = info
+    routes_dict: dict[int, list[int]] = {}
+    pareto_raw = []
+    complete = 1
+    for ln in proc.stdout.splitlines():
+        pts = ln.split()
+        if pts[0] == "STATS":
+            complete = int(pts[7])
+        elif pts[0] == "PARETO":
+            nr = int(pts[3])
+            pareto_raw.append((int(pts[1]), float(pts[2]), [int(x) for x in pts[4:4 + nr]]))
+        elif pts[0] == "ROUTE":
+            plen = int(pts[6])
+            routes_dict[int(pts[1])] = [int(x) for x in pts[7:7 + plen]]
 
-    sr_masks = list(sr_masks_in) if enable_cuts else []
-    used_sr = set(sr_masks)
-
-    def converge(min_st: int):
-        exact_certified = True
-        for _ in range(40):
-            P = list(cols.values())
-            lp, sr_start = solve_master_lp_gen(P, nf, nw, nveh, ws_cap, c_fac, sr_masks, min_stations=min_st)
-            pi_vec = np.zeros(nn); mu_vec = np.zeros(nn)
-            for f in range(1, nf + 1):
-                pi_vec[f] = lp.eqlin.marginals[f - 1]
-            du = lp.ineqlin.marginals
-            for h in range(nw):
-                mu_vec[nf + 1 + h] = du[h]
-            sig = du[nw]
-            sr_duals = du[sr_start:sr_start + len(sr_masks)] if sr_masks else None
-
-            heur_c, _ = call_pricer_gen(inst, sc_dict, arrays, pi_vec, mu_vec, sig, eps,
-                                        exact=False, sr_masks=sr_masks, sr_duals=sr_duals, maxcols=250)
-            if sum(1 for _, p in heur_c if add_p(p)) == 0:
-                ex_c, comp = call_pricer_gen(inst, sc_dict, arrays, pi_vec, mu_vec, sig, eps,
-                                             exact=True, sr_masks=sr_masks, sr_duals=sr_duals,
-                                             maxcols=1000, max_labels=max_labels)
-                added_ex = sum(1 for _, p in ex_c if add_p(p))
-                if not comp:
-                    exact_certified = False
-                if added_ex == 0 or not comp:
-                    if comp and len(ex_c) < 1000:
-                        return lp, P, float(lp.fun), True
-                    mrc = min([rc for rc, _ in ex_c] + [0.0])
-                    return lp, P, float(lp.fun + nveh * mrc), comp
-        return lp, P, float(lp.fun), exact_certified
-
-    lp0, P, base_lb, cert0 = converge(min_st=min_st_in)
-    if lp0.fun >= 1e5 - 1:
-        return {"feasible": False, "cols": cols, "sr_masks": sr_masks, "min_st": min_st_in}
-
-    sol = solve_lrp_ip_gen(cols, inst, eps, c_fac=c_fac, theta=1e-4, min_stations=min_st_in, tl=ip_tl)
-    if sol is None:
-        return {"feasible": False, "cols": cols, "sr_masks": sr_masks, "min_st": min_st_in}
-
-    if not enable_cuts or (cert0 and math.ceil(base_lb - 1e-5) >= int(sol["objective"])):
-        return {
-            "feasible": True, "sol": sol, "cols": cols,
-            "base_lb": base_lb, "final_lb": base_lb, "certified": cert0,
-            "sr_masks": sr_masks, "min_st": min_st_in, "disj_triggered": 0,
-        }
-
-    # On-demand 1-Station Disjunctive Cut + 3-Farm Subset-Row Cuts
-    lp_cur, lb_cur, cert_cur = lp0, base_lb, cert0
-    min_st_active = min_st_in
-    min_st_valid = min_st_in
-    lb_1st = None
-    cert_1st = True
-    disj_triggered = 0
-
-    y_sum = float(np.sum(lp_cur.x[len(P):len(P) + nw]))
-    if min_st_in == 1 and y_sum < 1.999 and y_sum > 1.001:
-        disj_triggered = 1
-        lb_1st, cert_1st = probe_single_stations_gen(inst, sc_dict, arrays, cols, eps, c_fac, max_labels=max_labels // 2)
-        lp_ge2, P, lb_ge2, cert_ge2 = converge(min_st=2)
-        if lb_1st == float("inf") and cert_1st:
-            min_st_active = 2
-            min_st_valid = 2
-            lp_cur, lb_cur, cert_cur = lp_ge2, lb_ge2, cert_ge2
-        elif lb_ge2 < float(lb_1st):
-            min_st_active = 2
-            lp_cur, lb_cur, cert_cur = lp_ge2, lb_ge2, (cert_ge2 and cert_1st)
-
-    max_active_sr = 18
-    if len(sr_masks) < max_active_sr:
-        gap_now = 100.0 * (sol["objective"] - math.ceil(lb_cur - 1e-5)) / max(1.0, sol["objective"])
-        if (not cert_cur) or gap_now > 0.25:
-            nP = len(P)
-            x_sol = lp_cur.x[:nP]
-            pos = np.flatnonzero(x_sol > 1e-7)
-            if len(pos) > 0:
-                masks_pos = np.array([P[k]["mask"] for k in pos], dtype=np.uint64)
-                ov = all_triples[:, None] & masks_pos
-                mult = ((ov & (ov - np.uint64(1))) != 0).astype(np.float64)
-                viol = mult @ x_sol[pos] - 1.0
-                room = min(6, max_active_sr - len(sr_masks))
-                cand_idx = [int(i) for i in np.argsort(-viol) if viol[i] > 1e-4 and int(all_triples[i]) not in used_sr][:room]
-                if cand_idx:
-                    for i in cand_idx:
-                        tm_val = int(all_triples[i])
-                        used_sr.add(tm_val)
-                        sr_masks.append(tm_val)
-                    lp_cur, P, lb_cur, cert_cur = converge(min_st=min_st_active)
-
-    if lb_1st is not None and lb_1st != float("inf") and min_st_active == 2:
-        final_lb = max(base_lb, min(float(lb_1st), lb_cur))
-        cert_final = cert_cur and cert_1st
-    else:
-        final_lb = lb_cur
-        cert_final = cert_cur
-
-    sol2 = solve_lrp_ip_gen(cols, inst, eps, c_fac=c_fac, theta=1e-4, min_stations=min_st_valid, tl=ip_tl)
-    if sol2 is None or sol2["objective"] > sol["objective"]:
-        sol2 = sol
-
+    ws_set = set(active_ws)
+    front = []
+    for c, om, rids in pareto_raw:
+        rpaths = [routes_dict[r] for r in rids]
+        rep = validate_general_bavrp_solution(
+            inst, rpaths, ws_set, om + 1e-6, mode="memory", scenario=scen, max_washes_per_route=wcap,
+        )
+        assert rep.feasible and rep.routing_cost == c and abs(rep.omega - om) < 1e-4, rep
+        front.append((c, round(om, 4)))
     return {
-        "feasible": True, "sol": sol2, "cols": cols,
-        "base_lb": base_lb, "final_lb": final_lb, "certified": cert_final,
-        "sr_masks": sr_masks, "min_st": min_st_valid, "disj_triggered": disj_triggered,
+        "wall_s": wall_s,
+        "complete": complete,
+        "timeouts": 0 if complete else 1,
+        "front": nondominated_front(front, om_tol=1e-4),
+        "verified": True,
+        "milps": 0,
     }
 
 
-def worker_lrp_memory(task: tuple[str, int, float, float]) -> dict:
+def run_a0_memory(
+    inst: dict, sc_dict: dict, arrays: dict, active_ws: list[int], scen: str = "laya",
+    milp_tl: float = 2.0, total_budget: float = 16.0,
+) -> dict:
+    t0 = time.perf_counter()
+    deadline = t0 + total_budget
+    ws_set = set(active_ws)
+    nf = int(inst["n_farms"])
+    max_labels = 600_000 if nf <= 12 else 400_000
+    raw = []
+    milps = 0
+    timeouts = 0
+    hit_budget = False
+    for eps in CH4_GRID:
+        if time.perf_counter() > deadline:
+            hit_budget = True; timeouts += 1; break
+        ok_lp, _, cols = cg_fixed_memory_gen(
+            inst, sc_dict, arrays, active_ws, float(eps),
+            seed_pool=None, max_labels=max_labels, deadline=deadline,
+        )
+        if time.perf_counter() > deadline:
+            hit_budget = True; timeouts += 1; break
+        if not ok_lp:
+            continue
+        c_list = list(cols.values())
+        milps += 1
+        rem_tl = min(milp_tl, max(0.2, deadline - time.perf_counter()))
+        s1 = solve_fixed_sp_milp_gen(c_list, active_ws, inst, float(eps), mode="P1", tl=rem_tl)
+        if s1 is None:
+            continue
+        if s1["status"] != "optimal":
+            timeouts += 1
+        if time.perf_counter() <= deadline:
+            milps += 1
+            rem_tl2 = min(milp_tl, max(0.2, deadline - time.perf_counter()))
+            s2 = solve_fixed_sp_milp_gen(c_list, active_ws, inst, float(eps), mode="P2", cost_cap=s1["cost"], tl=rem_tl2)
+            if s2 is not None and s2["status"] != "optimal":
+                timeouts += 1
+            sol = s2 if (s2 is not None and s2["cost"] <= s1["cost"]) else s1
+        else:
+            hit_budget = True
+            sol = s1
+        rep = validate_general_bavrp_solution(
+            inst, sol["routes"], ws_set, float(eps), mode="memory", scenario=scen, max_washes_per_route=2,
+        )
+        assert rep.feasible and rep.routing_cost == sol["cost"], rep
+        raw.append((sol["cost"], round(sol["omega"], 4)))
+    wall_s = time.perf_counter() - t0
+    return {
+        "wall_s": wall_s,
+        "complete": 1 if (timeouts == 0 and not hit_budget) else 0,
+        "timeouts": timeouts,
+        "front": nondominated_front(raw, om_tol=1e-4),
+        "verified": True,
+        "milps": milps,
+    }
+
+
+def run_a1_memory(
+    inst: dict, sc_dict: dict, arrays: dict, active_ws: list[int], scen: str = "laya",
+    milp_tl: float = 2.0, total_budget: float = 16.0,
+) -> dict:
+    t0 = time.perf_counter()
+    deadline = t0 + total_budget
+    ws_set = set(active_ws)
+    nf = int(inst["n_farms"])
+    max_labels = 600_000 if nf <= 12 else 400_000
+    raw = []
+    milps = 0
+    timeouts = 0
+    eps_cur = 120.0
+    hit_budget = False
+    while eps_cur >= 0.0 and milps < 40:
+        if time.perf_counter() > deadline:
+            hit_budget = True; timeouts += 1; break
+        ok_lp, _, cols = cg_fixed_memory_gen(
+            inst, sc_dict, arrays, active_ws, eps_cur,
+            seed_pool=None, max_labels=max_labels, deadline=deadline,
+        )
+        if time.perf_counter() > deadline:
+            hit_budget = True; timeouts += 1; break
+        if not ok_lp:
+            break
+        milps += 1
+        rem_tl = min(milp_tl, max(0.2, deadline - time.perf_counter()))
+        sol = solve_fixed_sp_milp_gen(list(cols.values()), active_ws, inst, eps_cur, mode="A1", theta=1e-4, tl=rem_tl)
+        if sol is None:
+            break
+        if sol["status"] != "optimal":
+            timeouts += 1
+        rep = validate_general_bavrp_solution(
+            inst, sol["routes"], ws_set, eps_cur, mode="memory", scenario=scen, max_washes_per_route=2,
+        )
+        assert rep.feasible and rep.routing_cost == sol["cost"], rep
+        raw.append((sol["cost"], round(sol["omega"], 4)))
+        eps_cur = sol["omega"] - 1e-2
+    else:
+        if milps >= 40 and eps_cur >= 0.0:
+            hit_budget = True
+    wall_s = time.perf_counter() - t0
+    return {
+        "wall_s": wall_s,
+        "complete": 1 if (timeouts == 0 and not hit_budget) else 0,
+        "timeouts": timeouts,
+        "front": nondominated_front(raw, om_tol=1e-4),
+        "verified": True,
+        "milps": milps,
+    }
+
+
+def worker_fixed_memory(task: tuple[str, int, float, float]) -> dict:
     pin_single_thread_env()
-    inst_path, repeats, lrp_budget, c_fac = task
+    inst_path, repeats, milp_tl, budget = task
     inst = json.loads(Path(inst_path).read_text(encoding="utf-8"))
+    active_ws = inst["fixed_active_ws"]
     sc_name = "laya"
     sc_dict = inst["scenarios"][sc_name]
-    nf = int(inst["n_farms"])
     arrays = {
         "DEC": np.array(inst["DEC"], dtype=np.float64).ravel(),
         "CST": np.array(inst["CST"], dtype=np.int64).ravel(),
@@ -852,152 +871,39 @@ def worker_lrp_memory(task: tuple[str, int, float, float]) -> dict:
         "GS": np.array(sc_dict["GS"], dtype=np.float64),
         "HIGH": np.array(sc_dict["HIGH"], dtype=np.int64),
     }
-    all_triples = np.array([(1 << a) | (1 << b) | (1 << c) for a, b, c in combinations(range(nf), 3)], dtype=np.uint64)
-    max_labels = 600_000 if nf <= 12 else (400_000 if nf <= 16 else 150_000)
 
-    def run_a0() -> dict:
-        t0 = time.perf_counter()
-        raw = []
-        base_gaps, fin_gaps = [], []
-        zero_ok, steps, timeouts = 0, 0, 0
-        hit_budget = False
-        for eps in LRP_GRID:
-            if time.perf_counter() - t0 > lrp_budget:
-                hit_budget = True; timeouts += 1; break
-            steps += 1
-            r = solve_lrp_step_gen(inst, sc_dict, arrays, all_triples, eps, c_fac,
-                                   seed_pool=None, sr_masks_in=[], min_st_in=1, enable_cuts=False, max_labels=max_labels)
-            if not r["feasible"]:
-                continue
-            s = r["sol"]
-            if s["status"] != "optimal":
-                timeouts += 1
-            rep = validate_general_bavrp_solution(
-                inst, s["routes"], s["open_ws"], eps, mode="memory", c_fac=c_fac,
-                scenario=sc_name, max_washes_per_route=2,
-            )
-            assert rep.feasible and abs(rep.total_cost - s["objective"]) < 1e-5, rep
-            raw.append((int(round(s["objective"])), round(s["omega"], 3)))
-            if r["certified"]:
-                lb_i = math.ceil(r["base_lb"] - 1e-5)
-                gap = max(0.0, 100.0 * (s["objective"] - lb_i) / s["objective"])
-                base_gaps.append(gap); fin_gaps.append(gap)
-                if lb_i >= int(round(s["objective"])):
-                    zero_ok += 1
-        return {
-            "wall_s": time.perf_counter() - t0, "front": nondominated_front(raw, om_tol=0.05),
-            "steps": steps, "timeouts": timeouts, "complete": 1 if (timeouts == 0 and not hit_budget) else 0,
-            "base_gaps": base_gaps, "fin_gaps": fin_gaps, "zero_ok": zero_ok, "cert_steps": len(base_gaps),
-            "sr_total": 0, "disj_total": 0, "verified": True,
-        }
-
-    def run_a1() -> dict:
-        t0 = time.perf_counter()
-        raw = []
-        base_gaps, fin_gaps = [], []
-        zero_ok, steps, timeouts = 0, 0, 0
-        eps_cur = 120.0
-        hit_budget = False
-        while eps_cur >= 10.0 and steps < 18:
-            if time.perf_counter() - t0 > lrp_budget:
-                hit_budget = True; timeouts += 1; break
-            steps += 1
-            r = solve_lrp_step_gen(inst, sc_dict, arrays, all_triples, eps_cur, c_fac,
-                                   seed_pool=None, sr_masks_in=[], min_st_in=1, enable_cuts=False, max_labels=max_labels)
-            if not r["feasible"]:
-                break
-            s = r["sol"]
-            if s["status"] != "optimal":
-                timeouts += 1
-            rep = validate_general_bavrp_solution(
-                inst, s["routes"], s["open_ws"], eps_cur, mode="memory", c_fac=c_fac,
-                scenario=sc_name, max_washes_per_route=2,
-            )
-            assert rep.feasible and abs(rep.total_cost - s["objective"]) < 1e-5, rep
-            raw.append((int(round(s["objective"])), round(s["omega"], 3)))
-            if r["certified"]:
-                lb_i = math.ceil(r["base_lb"] - 1e-5)
-                gap = max(0.0, 100.0 * (s["objective"] - lb_i) / s["objective"])
-                base_gaps.append(gap); fin_gaps.append(gap)
-                if lb_i >= int(round(s["objective"])):
-                    zero_ok += 1
-            eps_cur = s["omega"] - 0.1
-        return {
-            "wall_s": time.perf_counter() - t0, "front": nondominated_front(raw, om_tol=0.05),
-            "steps": steps, "timeouts": timeouts, "complete": 1 if (timeouts == 0 and not hit_budget) else 0,
-            "base_gaps": base_gaps, "fin_gaps": fin_gaps, "zero_ok": zero_ok, "cert_steps": len(base_gaps),
-            "sr_total": 0, "disj_total": 0, "verified": True,
-        }
-
-    def run_a2() -> dict:
-        t0 = time.perf_counter()
-        pool: dict[tuple[int, ...], dict] = {}
-        sr_inherited: list[int] = []
-        min_st_inherited = 1
-        raw = []
-        base_gaps, fin_gaps = [], []
-        zero_ok, steps, timeouts, disj_total = 0, 0, 0, 0
-        eps_cur = 120.0
-        hit_budget = False
-        while eps_cur >= 10.0 and steps < 18:
-            if time.perf_counter() - t0 > lrp_budget:
-                hit_budget = True; timeouts += 1; break
-            steps += 1
-            r = solve_lrp_step_gen(inst, sc_dict, arrays, all_triples, eps_cur, c_fac,
-                                   seed_pool=pool, sr_masks_in=sr_inherited, min_st_in=min_st_inherited,
-                                   enable_cuts=True, max_labels=max_labels)
-            pool.update(r["cols"])
-            if not r["feasible"]:
-                break
-            sr_inherited = r["sr_masks"]
-            min_st_inherited = max(min_st_inherited, r["min_st"])
-            disj_total += r["disj_triggered"]
-            s = r["sol"]
-            if s["status"] != "optimal":
-                timeouts += 1
-            rep = validate_general_bavrp_solution(
-                inst, s["routes"], s["open_ws"], eps_cur, mode="memory", c_fac=c_fac,
-                scenario=sc_name, max_washes_per_route=2,
-            )
-            assert rep.feasible and abs(rep.total_cost - s["objective"]) < 1e-5, rep
-            raw.append((int(round(s["objective"])), round(s["omega"], 3)))
-            if r["certified"]:
-                lb_b = math.ceil(r["base_lb"] - 1e-5)
-                lb_f = math.ceil(r["final_lb"] - 1e-5)
-                base_gaps.append(max(0.0, 100.0 * (s["objective"] - lb_b) / s["objective"]))
-                fin_gaps.append(max(0.0, 100.0 * (s["objective"] - lb_f) / s["objective"]))
-                if lb_f >= int(round(s["objective"])):
-                    zero_ok += 1
-            eps_cur = s["omega"] - 0.1
-        return {
-            "wall_s": time.perf_counter() - t0, "front": nondominated_front(raw, om_tol=0.05),
-            "steps": steps, "timeouts": timeouts, "complete": 1 if (timeouts == 0 and not hit_budget) else 0,
-            "base_gaps": base_gaps, "fin_gaps": fin_gaps, "zero_ok": zero_ok, "cert_steps": len(fin_gaps),
-            "sr_total": len(sr_inherited), "disj_total": disj_total, "verified": True,
-        }
-
-    algo_runs: dict[str, list[dict]] = {"A0": [], "A1": [], "A2-CG-SR": []}
-    orders = [["A0", "A1", "A2-CG-SR"], ["A2-CG-SR", "A1", "A0"], ["A1", "A2-CG-SR", "A0"]]
-    for rep_i in range(repeats):
-        for algo in orders[rep_i % len(orders)]:
+    algo_runs: dict[str, list[dict]] = {"A0": [], "A1": [], "A2-Profile": []}
+    orders = [
+        ["A0", "A1", "A2-Profile"],
+        ["A2-Profile", "A1", "A0"],
+        ["A1", "A2-Profile", "A0"],
+    ]
+    for r in range(repeats):
+        for algo in orders[r % len(orders)]:
             if algo == "A0":
-                algo_runs[algo].append(run_a0())
+                algo_runs[algo].append(run_a0_memory(inst, sc_dict, arrays, active_ws, scen=sc_name, milp_tl=milp_tl, total_budget=budget))
             elif algo == "A1":
-                algo_runs[algo].append(run_a1())
+                algo_runs[algo].append(run_a1_memory(inst, sc_dict, arrays, active_ws, scen=sc_name, milp_tl=milp_tl, total_budget=budget))
             else:
-                algo_runs[algo].append(run_a2())
+                algo_runs[algo].append(run_a2_profile_memory(inst, active_ws, scen=sc_name, timeout_s=budget))
 
-    union_pts = [pt for a in ("A0", "A1", "A2-CG-SR") for pt in algo_runs[a][-1]["front"]]
-    ref_front = nondominated_front(union_pts, om_tol=0.05)
+    a2_last = algo_runs["A2-Profile"][-1]
+    if a2_last["complete"] == 1 and a2_last["front"]:
+        ref_front = a2_last["front"]
+        for bname in ("A0", "A1"):
+            for bc, bom in algo_runs[bname][-1]["front"]:
+                assert any(rc <= bc and rom <= bom + 1e-4 for rc, rom in ref_front), (
+                    f"{inst['instance_id']} memory {bname} ({bc},{bom}) beat exact A2 {ref_front}"
+                )
+    else:
+        union_pts = [pt for a in ("A0", "A1", "A2-Profile") for pt in algo_runs[a][-1]["front"]]
+        ref_front = nondominated_front(union_pts, om_tol=1e-4)
 
     rows = []
-    for algo in ("A0", "A1", "A2-CG-SR"):
+    for algo in ("A0", "A1", "A2-Profile"):
         runs = algo_runs[algo]
         med_t = float(np.median([x["wall_s"] for x in runs]))
         last = runs[-1]
-        b_gap = round(float(np.mean(last["base_gaps"])), 3) if last["base_gaps"] else ""
-        f_gap = round(float(np.mean(last["fin_gaps"])), 3) if last["fin_gaps"] else ""
-        z_rate = round(last["zero_ok"] / last["cert_steps"], 4) if last["cert_steps"] > 0 else ""
         rows.append({
             "instance_id": inst["instance_id"],
             "cohort": inst["cohort"],
@@ -1007,16 +913,10 @@ def worker_lrp_memory(task: tuple[str, int, float, float]) -> dict:
             "median_time_s": round(med_t, 5),
             "complete": last["complete"],
             "timeouts": last["timeouts"],
-            "steps": last["steps"],
+            "milp_solves": last["milps"],
             "pareto_count": len(last["front"]),
             "ref_pareto_count": len(ref_front),
-            "pareto_recall": round(pareto_recall(last["front"], ref_front, om_tol=0.15), 4),
-            "mean_base_gap_pct": b_gap,
-            "mean_final_gap_pct": f_gap,
-            "zero_gap_rate": z_rate,
-            "cert_steps": last["cert_steps"],
-            "sr_cuts_used": last["sr_total"],
-            "disj_triggered": last["disj_total"],
+            "pareto_recall": round(pareto_recall(last["front"], ref_front, om_tol=0.05), 4),
             "all_verified": 1 if all(x["verified"] for x in runs) else 0,
         })
     return {
@@ -1024,7 +924,7 @@ def worker_lrp_memory(task: tuple[str, int, float, float]) -> dict:
         "cohort": inst["cohort"],
         "rows": rows,
         "ref_front": ref_front,
-        "fronts": {a: algo_runs[a][-1]["front"] for a in ("A0", "A1", "A2-CG-SR")},
+        "fronts": {a: algo_runs[a][-1]["front"] for a in ("A0", "A1", "A2-Profile")},
     }
 
 
@@ -1054,12 +954,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=None,
                         help="Parallel worker processes (default: auto / BAVRP_WORKERS; 1 = strict single-core)")
-    parser.add_argument("--cohorts", nargs="+", default=["n12", "n16", "n20"], choices=["n12", "n16", "n20"])
-    parser.add_argument("--tracks", nargs="+", default=["fixed"], choices=["fixed", "lrp"])
+    parser.add_argument("--cohorts", nargs="+", default=["n12", "n16", "n20"], choices=["n12", "n16", "n20"],
+                        help="Cohorts for Static Arc-Risk track")
+    parser.add_argument("--memory-cohorts", nargs="+", default=["n12", "n16"], choices=["n12", "n16", "n20"],
+                        help="Cohorts for Contamination-Memory track")
+    parser.add_argument("--tracks", nargs="+", default=["static", "memory"], choices=["static", "memory", "fixed"])
     parser.add_argument("--repeats", type=int, default=1, help="Alternating-order repeats per instance")
-    parser.add_argument("--milp-tl", type=float, default=1.5, help="Per-MILP time limit (s) for Track 1 A0/A1")
-    parser.add_argument("--profile-tl", type=float, default=16.0, help="Shared per-instance budget (s) for Track 1 A0/A1/A2-Profile")
-    parser.add_argument("--lrp-budget", type=float, default=20.0, help="Shared per-instance budget (s) for Track 2 adaptive sweep")
+    parser.add_argument("--milp-tl", type=float, default=1.5, help="Per-MILP time limit (s) for A0/A1")
+    parser.add_argument("--profile-tl", type=float, default=16.0, help="Shared per-instance budget (s) for A0/A1/A2-Profile")
     parser.add_argument("--merge", action="store_true", help="Merge new cohort rows into existing CSV/JSON files")
     args = parser.parse_args()
 
@@ -1067,17 +969,17 @@ def main() -> None:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((SUITE_DIR / "manifest.json").read_text(encoding="utf-8"))
     manifest_order = [e["instance_id"] for e in manifest["instances"]]
-    inst_paths = [
-        str(SUITE_DIR / e["file"]) for e in manifest["instances"] if e["cohort"] in args.cohorts
-    ]
     workers = pool_workers(args.workers)
-    print(f"=== Multi-Size BA-VRP Scaling Benchmark | Instances={len(inst_paths)} ({','.join(args.cohorts)}) | Workers={workers} | Repeats={args.repeats} ===", flush=True)
+    tracks = ["static" if t == "fixed" else t for t in args.tracks]
+    print(f"=== Multi-Size BA-VRP Scaling Benchmark | Workers={workers} | Repeats={args.repeats} | Tracks={','.join(tracks)} ===", flush=True)
 
     front_path = RESULTS_DIR / "scaling_frontiers.json"
     frontiers_archive: dict[str, dict] = json.loads(front_path.read_text(encoding="utf-8")) if front_path.exists() else {}
+    frontiers_archive.pop("lrp_memory", None)
 
-    if "fixed" in args.tracks:
-        print("\n--- TRACK 1: Fixed-Station Static Arc-Risk (A0 vs A1 [Wang 2023] vs A2-Profile) ---", flush=True)
+    if "static" in tracks:
+        inst_paths = [str(SUITE_DIR / e["file"]) for e in manifest["instances"] if e["cohort"] in args.cohorts]
+        print(f"\n--- TRACK 1A: Fixed-Station Static Arc-Risk ({len(inst_paths)} instances: {','.join(args.cohorts)} | A0 vs A1 vs A2-Profile) ---", flush=True)
         t0 = time.perf_counter()
         tasks = [(p, args.repeats, args.milp_tl, args.profile_tl) for p in inst_paths]
 
@@ -1099,33 +1001,33 @@ def main() -> None:
         for item in out1:
             f1[item["instance_id"]] = item["fronts"]
         frontiers_archive["fixed_static"] = f1
-        print(f"Track 1 completed in {time.perf_counter() - t0:.2f} s -> {csv1}", flush=True)
+        print(f"Track 1A (Static) completed in {time.perf_counter() - t0:.2f} s -> {csv1}", flush=True)
 
-    if "lrp" in args.tracks:
-        print("\n--- TRACK 2: Full 6-Station Joint LRP Contamination-Memory (A0 vs A1 vs A2-CG-SR) ---", flush=True)
+    if "memory" in tracks:
+        inst_paths_m = [str(SUITE_DIR / e["file"]) for e in manifest["instances"] if e["cohort"] in args.memory_cohorts]
+        print(f"\n--- TRACK 1B: Fixed-Station Contamination-Memory 'laya' ({len(inst_paths_m)} instances: {','.join(args.memory_cohorts)} | A0 vs A1 vs A2-Profile) ---", flush=True)
         t0 = time.perf_counter()
-        tasks = [(p, args.repeats, args.lrp_budget, 500.0) for p in inst_paths]
+        tasks_m = [(p, args.repeats, max(args.milp_tl, 2.0), args.profile_tl) for p in inst_paths_m]
 
         def prog2(done, tot, _item, res):
             r_map = {r["algorithm"]: r for r in res["rows"]}
-            a2 = r_map["A2-CG-SR"]
             print(
                 f"  [{done:2d}/{tot}] {res['instance_id']:<13} | "
-                f"A0: {r_map['A0']['median_time_s']:5.2f}s ({r_map['A0']['pareto_count']:2d}p) | "
-                f"A1: {r_map['A1']['median_time_s']:5.2f}s ({r_map['A1']['pareto_count']:2d}p) | "
-                f"A2-CG-SR: {a2['median_time_s']:5.2f}s ({a2['pareto_count']:2d}p, gap {a2['mean_base_gap_pct']}->{a2['mean_final_gap_pct']}%, SR={a2['sr_cuts_used']})",
+                f"A0: {r_map['A0']['median_time_s']:5.2f}s ({r_map['A0']['pareto_count']:2d}/{r_map['A0']['ref_pareto_count']:2d}) | "
+                f"A1: {r_map['A1']['median_time_s']:5.2f}s ({r_map['A1']['pareto_count']:2d}/{r_map['A1']['ref_pareto_count']:2d}) | "
+                f"A2: {r_map['A2-Profile']['median_time_s']:5.2f}s ({r_map['A2-Profile']['pareto_count']:2d}/{r_map['A2-Profile']['ref_pareto_count']:2d}, ok={r_map['A2-Profile']['complete']})",
                 flush=True,
             )
 
-        out2 = run_parallel_ordered(worker_lrp_memory, tasks, workers=workers, progress_cb=prog2)
+        out2 = run_parallel_ordered(worker_fixed_memory, tasks_m, workers=workers, progress_cb=prog2)
         flat2 = [row for item in out2 for row in item["rows"]]
-        csv2 = RESULTS_DIR / "scaling_lrp_runs.csv"
-        merge_csv_rows(csv2, flat2, manifest_order, ["A0", "A1", "A2-CG-SR"], merge=args.merge)
-        f2 = frontiers_archive.get("lrp_memory", {}) if args.merge else {}
+        csv2 = RESULTS_DIR / "scaling_memory_runs.csv"
+        merge_csv_rows(csv2, flat2, manifest_order, ["A0", "A1", "A2-Profile"], merge=args.merge)
+        f2 = frontiers_archive.get("fixed_memory", {}) if args.merge else {}
         for item in out2:
             f2[item["instance_id"]] = item["fronts"]
-        frontiers_archive["lrp_memory"] = f2
-        print(f"Track 2 completed in {time.perf_counter() - t0:.2f} s -> {csv2}", flush=True)
+        frontiers_archive["fixed_memory"] = f2
+        print(f"Track 1B (Memory) completed in {time.perf_counter() - t0:.2f} s -> {csv2}", flush=True)
 
     front_path.write_text(json.dumps(frontiers_archive, indent=2), encoding="utf-8")
     print(f"Saved validated Pareto frontiers archive -> {front_path}", flush=True)

@@ -38,7 +38,7 @@ The gap is therefore clear: on one planning day, a feed company operating fixed 
 
 1. **Modelling:** The first animal-feed VRP uniting continuous path-dependent contamination memory ($\rho \oplus s$, $e^{-0.005 d_{ij}}$, $\delta_h \rho$), hard dirty-depot blocking ($z$), and catastrophe-avoiding min-max peak arc risk ($\Omega = \max_r \omega_r x_r$).
 2. **Uncertainty:** A formally verified SVNS-to-TFN conservative right $\alpha$-cut pipeline resolving the sanitation sign-inversion trap and multi-expert conflict aggregation.
-3. **Algorithm:** **`A2-Profile`**—a zero-MILP exact bi-objective solver recovering `14/14` exact Pareto points in `1.17 s` (`53.2×–56.4×` faster than Wang et al., 2023 `A1`) with zero perturbation-weight ($\theta$) distortion.
+3. **Algorithm:** **`A2-Profile`**—a zero-MILP exact bi-objective solver recovering `14/14` exact Static Pareto points in `0.176 s` (`122.4×` over `A0`, `223.1×` over Wang et al., 2023 `A1`) and `100%` of the global Contamination-Memory Pareto front (`90/90` on `notebook_baseline`, `147/147` on `laya`, `2.30×` faster than `A1`) with zero perturbation-weight ($\theta$) distortion.
 4. **Formal Verification:** **22 machine-checked Lean 4 (`v4.36.0`) theorems (`0 sorry`)**, an independent zero-solver-dependency validator (`6/6` fault-injection tests), and an automated CI verification suite.
 
 ## 1.4 Scope and Limitations

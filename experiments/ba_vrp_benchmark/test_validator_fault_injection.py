@@ -178,8 +178,8 @@ def test_general_validator_and_differential_engines():
 
 
 def test_micro_bruteforce_oracle_and_bp():
-    """Fast CI Layer-4/5 oracle regression (< 0.5 s): pure-Python brute-force enumeration
-    vs C++17 profile engine (Static + Memory) and Exact Branch-and-Price LRP on n=6."""
+    """Fast CI Layer-3 oracle regression (< 0.5 s): pure-Python brute-force enumeration
+    vs C++17 profile engine (Static + Memory) on n=6."""
     from run_exact_verification import (
         brute_force_pareto_front,
         make_micro_instance,
