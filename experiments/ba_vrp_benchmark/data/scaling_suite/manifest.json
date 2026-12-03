@@ -1,13 +1,14 @@
 {
-  "suite_name": "ba-vrp-scaling-v1",
+  "suite_name": "ba-vrp-scaling-v1.1-m55",
+  "suite_version": "1.1.0",
   "generator_version": "1.0.0",
   "distance_convention": "truncated Euclidean int(hypot) matching Chapter 4 ch4_nb_core.py",
   "cohorts": {
-    "n12": 10,
-    "n16": 10,
-    "n20": 10
+    "n12": 18,
+    "n16": 17,
+    "n20": 20
   },
-  "total_instances": 30,
+  "total_instances": 55,
   "instances": [
     {
       "instance_id": "ba_n12_s01",
@@ -80,6 +81,62 @@
       "sha256": "0235535330d8cb27a23d9b02485736a7ad74e8cf3990d408a85aea0538f916a7"
     },
     {
+      "instance_id": "ba_n12_s11",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s11.json",
+      "sha256": "243c4ed7595c1abd2d71a0e8bfd8747b221d9e241e809fc48363782621168e65"
+    },
+    {
+      "instance_id": "ba_n12_s12",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s12.json",
+      "sha256": "6ec5a92266f7f16db615ec88ee28ffa2f374155ed63f239a2a03e1ffcb3e5437"
+    },
+    {
+      "instance_id": "ba_n12_s13",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s13.json",
+      "sha256": "f6dddea058ccbac7819f04d76746069853c5b9ef9dc1e4e6e43568e259235d87"
+    },
+    {
+      "instance_id": "ba_n12_s14",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s14.json",
+      "sha256": "5d9caf5ea431c4851a02c3c8e7d7edad7741f092ab0b7b4fa6db3cf6847ca443"
+    },
+    {
+      "instance_id": "ba_n12_s15",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s15.json",
+      "sha256": "8b2b9bd3013a675e81844c46295d025e0d6e18e88ea28ab00354d875fe75df03"
+    },
+    {
+      "instance_id": "ba_n12_s16",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s16.json",
+      "sha256": "19383db054615dd9923309ca0a6780423d455be3b514a4358fec10595dc8dd1c"
+    },
+    {
+      "instance_id": "ba_n12_s17",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s17.json",
+      "sha256": "c0b796825201340922c2671cbd4560afadc64ca20326e315ce3fd8e748985bef"
+    },
+    {
+      "instance_id": "ba_n12_s18",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s18.json",
+      "sha256": "5d6f67f933c87b5d6fcde8def9f164645fe116da24780971fcc85234ffb5a429"
+    },
+    {
       "instance_id": "ba_n16_s01",
       "cohort": "n16",
       "n_farms": 16,
@@ -150,6 +207,55 @@
       "sha256": "57ab0e7d5cb3ef5dd7de73676ec09667158e7dab2a3403b9ce606dfe90c62ee4"
     },
     {
+      "instance_id": "ba_n16_s11",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s11.json",
+      "sha256": "82703812a73a08016e944ea984a5c4761b92a408ea0855ec65aa0c54c7902f02"
+    },
+    {
+      "instance_id": "ba_n16_s12",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s12.json",
+      "sha256": "4ee8c7ba7222c0975201b53edd761604193ea5c426ab4f64887fcdc3478611a8"
+    },
+    {
+      "instance_id": "ba_n16_s13",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s13.json",
+      "sha256": "96e7de042725f96e8f10ce1daca2ece070b2b75846db6b06fb9b52332f27704e"
+    },
+    {
+      "instance_id": "ba_n16_s14",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s14.json",
+      "sha256": "54e0e5c93d14265ccba78f5cd369516863cf283fa4793dacd249a62c0018252b"
+    },
+    {
+      "instance_id": "ba_n16_s15",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s15.json",
+      "sha256": "91bbc0c8681bcb73b2e71ed8f015e4c1a77eadc06431d0fca866abf21327a57c"
+    },
+    {
+      "instance_id": "ba_n16_s16",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s16.json",
+      "sha256": "5439e982e302e01fdce9b81cee50df83f9d73dbfaaa1edd096b1e6c74473fb6a"
+    },
+    {
+      "instance_id": "ba_n16_s17",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s17.json",
+      "sha256": "38cb14820fa24637df9ada03a04c760d12b36ac469983c1c910d32855fadc8e0"
+    },
+    {
       "instance_id": "ba_n20_xsh01",
       "cohort": "n20",
       "n_farms": 20,
@@ -218,6 +324,76 @@
       "n_farms": 20,
       "file": "ba_n20_xsh10.json",
       "sha256": "8dd59a1da612167882fc47e13f805fc565cac3debeb902141024ffff05262c49"
+    },
+    {
+      "instance_id": "ba_n20_xsh11",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh11.json",
+      "sha256": "45391406c4354f66c9f5654813d54db8dcca3bf30d2554c002784434ffd7e5e8"
+    },
+    {
+      "instance_id": "ba_n20_xsh12",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh12.json",
+      "sha256": "7c649efc16366bdcba0a796b0e9919e9150b4b0000e9fa2fa4ebabbfca8e8b40"
+    },
+    {
+      "instance_id": "ba_n20_xsh13",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh13.json",
+      "sha256": "2afd59e4a2709ef05ee95aebfaacc56a28c617afc182bd71769eb00c9eb1f018"
+    },
+    {
+      "instance_id": "ba_n20_xsh14",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh14.json",
+      "sha256": "418b7f05281d8f296d77c76fbdcf2f727e787ddf93850ec1cfeb6a8fceff99b2"
+    },
+    {
+      "instance_id": "ba_n20_xsh15",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh15.json",
+      "sha256": "842fb9841a03219fd86ee36dd19f5c817f60194c447b1cd3728a654c033e4a67"
+    },
+    {
+      "instance_id": "ba_n20_xsh16",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh16.json",
+      "sha256": "9bdfa8d8de3cd3c318dc3b98eaa8ace631ea3dd104cb4beabefae82c8abce479"
+    },
+    {
+      "instance_id": "ba_n20_xsh17",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh17.json",
+      "sha256": "5e23d4a0f1a2241da3e420814d73958349253af4bba7b86091c643e3f83741c2"
+    },
+    {
+      "instance_id": "ba_n20_xsh18",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh18.json",
+      "sha256": "d003327f52f0244c24ae23f52c71cae0c832f5f293a6e1639bfca7fc6cb5e279"
+    },
+    {
+      "instance_id": "ba_n20_xsh19",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh19.json",
+      "sha256": "d34cafda2199db1f868f98bd7f6a2c061b4ca47a86d7ae512ba546950123c485"
+    },
+    {
+      "instance_id": "ba_n20_xsh20",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh20.json",
+      "sha256": "9b5237e4628033f5a013b75bf2d341bc2aaa03d4781941dabd199a9d0b37ce1a"
     }
   ]
 }

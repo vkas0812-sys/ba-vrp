@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Deterministic Multi-Size BA-VRP Benchmark Suite Generator (v1.0).
+"""Deterministic Multi-Size BA-VRP Benchmark Suite Generator (v1.1 — 55 Instances).
 
-Builds 30 reproducible instances across 3 cohorts mirroring vkas0812-sys/vrp-capacity-allocation-profiles:
-  - n12 (10 instances: ba_n12_s01..s10): 12 farms (5 uniform + 5 clustered), 6 candidate wash stations
-  - n16 (10 instances: ba_n16_s01..s10): 16 farms (5 uniform + 5 clustered), 6 candidate wash stations
-  - n20 (10 instances: ba_n20_xsh01..xsh10): 20 farms inheriting exact depot, farm coordinates,
-        demands, and tight base vehicle capacity from QOBLIB XSH-n20-k4-01..10.vrp, + 6 candidate wash stations
+Builds 55 reproducible instances across 3 cohorts mirroring vkas0812-sys/vrp-capacity-allocation-profiles:
+  - n12 (18 instances: ba_n12_s01..s18): 12 farms (9 uniform + 9 clustered), 6 candidate wash stations
+  - n16 (17 instances: ba_n16_s01..s17): 16 farms (9 uniform + 8 clustered), 6 candidate wash stations
+  - n20 (20 instances: ba_n20_xsh01..xsh20): 20 farms inheriting exact depot, farm coordinates,
+        demands, and tight base vehicle capacity from QOBLIB XSH-n20-k4-01..20.vrp, + 6 candidate wash stations
 
 Outputs:
-  - data/scaling_suite/<instance_id>.json  (30 self-contained instance files)
+  - data/scaling_suite/<instance_id>.json  (55 self-contained instance files; original 30 SHA-256 preserved)
   - data/scaling_suite/manifest.json       (versioned manifest + SHA-256 checksums)
   - results/instance_features.csv          (tidy instance-space feature table)
 """
@@ -369,9 +369,9 @@ def main() -> None:
     manifest_entries = []
     feature_rows = []
 
-    # 1. Cohort n12: 10 seeded instances (5 uniform + 5 clustered)
-    for idx in range(1, 11):
-        kind = "uniform" if idx <= 5 else "clustered"
+    # 1. Cohort n12: 18 seeded instances (s01..s05, s11..s14 uniform; s06..s10, s15..s18 clustered)
+    for idx in range(1, 19):
+        kind = "uniform" if (idx <= 5 or 11 <= idx <= 14) else "clustered"
         seed = 12000 + idx
         iid = f"ba_n12_s{idx:02d}"
         depot, fcoords, fdems, cap = generate_synthetic_geometry(12, kind, seed)
@@ -387,9 +387,9 @@ def main() -> None:
                                  "file": out_path.name, "sha256": sha256_file(out_path)})
         feature_rows.append(compute_features(inst))
 
-    # 2. Cohort n16: 10 seeded instances (5 uniform + 5 clustered)
-    for idx in range(1, 11):
-        kind = "uniform" if idx <= 5 else "clustered"
+    # 2. Cohort n16: 17 seeded instances (s01..s05, s11..s14 uniform; s06..s10, s15..s17 clustered)
+    for idx in range(1, 18):
+        kind = "uniform" if (idx <= 5 or 11 <= idx <= 14) else "clustered"
         seed = 16000 + idx
         iid = f"ba_n16_s{idx:02d}"
         depot, fcoords, fdems, cap = generate_synthetic_geometry(16, kind, seed)
@@ -405,9 +405,9 @@ def main() -> None:
                                  "file": out_path.name, "sha256": sha256_file(out_path)})
         feature_rows.append(compute_features(inst))
 
-    # 3. Cohort n20: 10 QOBLIB XSH-n20-k4-inherited instances
+    # 3. Cohort n20: 20 QOBLIB XSH-n20-k4-inherited instances (XSH-n20-k4-01..20.vrp)
     xsh_files = sorted(XSH_DIR.glob("XSH-n20-k4-*.vrp"))
-    assert len(xsh_files) == 10, f"Expected 10 XSH-n20-k4 files in {XSH_DIR}, found {len(xsh_files)}"
+    assert len(xsh_files) == 20, f"Expected 20 XSH-n20-k4 files in {XSH_DIR}, found {len(xsh_files)}"
     for idx, xsh_path in enumerate(xsh_files, start=1):
         parsed = parse_xsh_vrp(xsh_path)
         assert parsed["n_farms"] == 20
@@ -434,10 +434,11 @@ def main() -> None:
         feature_rows.append(compute_features(inst))
 
     manifest = {
-        "suite_name": "ba-vrp-scaling-v1",
+        "suite_name": "ba-vrp-scaling-v1.1-m55",
+        "suite_version": "1.1.0",
         "generator_version": GENERATOR_VERSION,
         "distance_convention": "truncated Euclidean int(hypot) matching Chapter 4 ch4_nb_core.py",
-        "cohorts": {"n12": 10, "n16": 10, "n20": 10},
+        "cohorts": {"n12": 18, "n16": 17, "n20": 20},
         "total_instances": len(manifest_entries),
         "instances": manifest_entries,
     }
