@@ -1,0 +1,29 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Compiled C++17 benchmark binaries & shared libraries
+*.so
+*.dylib
+*.dll
+*.o
+*_bin
+build/
+
+# Lean 4 build artifacts
+.lake/
+*.olean
+*.ilean
+*.c
+
+# Generated thesis build outputs (reproducible via `make -C doc/thesis all`)
+doc/thesis/output/*
+!doc/thesis/output/.gitkeep
+
+# OS / Editor files
+.DS_Store
+*.swp

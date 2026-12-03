@@ -1,0 +1,79 @@
+% Standalone publication-grade LaTeX Table 3.1: Comparison of epsilon-Constraint Methods (Fixed-Station BA-VRP)
+% Synchronized with C++17 A2-Profile experiments (Exp 2) and 22 Lean 4 VRP theorems.
+% Required packages in preamble: booktabs, tabularx, array, amsmath, amssymb, xcolor, colortbl
+% Usage: \input{chapters/03_methodology/table_3_1_eps_constraint_comparison.tex}
+
+\begin{table*}[htbp]
+\centering
+\caption{Methodological and empirical comparison of standard $\varepsilon$-constraint (\texttt{A0}), Wang et al.\ (2023, \textit{ESWA}) weighted $\varepsilon$-constraint (\texttt{A1}/\texttt{A2}), and the exact \texttt{A2-Profile} engine developed in this thesis (BA-VRP).}
+\label{tab:eps_constraint_comparison}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.08}
+\newcolumntype{C}{>{\raggedright\arraybackslash}p{2.45cm}}
+\newcolumntype{K}{>{\hsize=0.88\hsize\raggedright\arraybackslash}X}
+\newcolumntype{T}{>{\hsize=1.24\hsize\raggedright\arraybackslash\columncolor{blue!4}}X}
+\begin{tabularx}{\textwidth}{@{}CKKT@{}}
+\toprule
+\textbf{Criterion} &
+\textbf{Standard $\varepsilon$-Constraint (\texttt{A0}, benchmarked in Wang et al., 2023)} &
+\textbf{Wang et al.\ (2023), \textit{ESWA} — Weighted $\varepsilon$-Constraint (\texttt{A1} / \texttt{A2})} &
+\textbf{This Thesis (BA-VRP) — Exact \texttt{A2-Profile} Engine} \\
+\midrule
+\textbf{Underlying Bi-Objective Model} &
+General $\min(f_1(x), f_2(x))$ over feasible set $X$ (fixed $\varepsilon$-grid MILP or two-stage \texttt{P1}+\texttt{P2}) &
+Two-commodity VRP with fixed multi-disposal centres: $\min f_1 = \max I_{ij}(T)$ and $\min f_2$ (transport cost) &
+\textbf{Fixed-Station Set-Partitioning BA-VRP ($x_r, y_w=\bar{y}$) + exact ESPPRC contamination-memory pricing: $\min Z_{\text{cost}} = \sum c_r x_r$ vs.\ $\min \Omega = \max_r \omega_r x_r$} \\
+\addlinespace[1.5pt]
+\textbf{Pre-Computation \& Tuning} &
+Requires \textbf{4 anchor MIPs} for Ideal $(f_1^I, f_2^I)$ \& Nadir $(f_1^N, f_2^N)$ points, or a manual fixed grid $\mathcal{E}_{\text{grid}}$ &
+\textbf{No Ideal/Nadir solves} ($\varepsilon = M$), but requires calibrating tiny weight $\theta$ ($\theta f_1 \ll f_2$) and step $\delta$ &
+\textbf{No Ideal/Nadir solves and no perturbation weight $\theta$; Stage 1 pre-reduces SVNS/TFN inputs once via right $\alpha$-cut $U_\alpha = z^R - \alpha(z^R - z^M)$ ($\alpha=0.80$, Thms.\ 9--12)} \\
+\addlinespace[1.5pt]
+\textbf{Subproblems per Frontier Point} &
+\textbf{2 MIPs per step:} \texttt{P1} ($\min f_2$ s.t.\ $f_1 \le \varepsilon$) + \texttt{P2} ($\min f_1$ s.t.\ $f_2 = f_2(x_1^*)$) &
+\textbf{1 weighted MIP (\texttt{P3}) per step:} $\min f_3 = f_2(x) + \theta \max I_{ij}(T)$ s.t.\ $\max I_{ij}(T) \le \varepsilon$ (cold-started) &
+\textbf{\texttt{0} MILPs:} 1-pass C++17 route-skyline filter + symmetry-broken $2^{12}$ bitmask Pareto-profile cover join enumerating ALL Pareto points simultaneously \\
+\addlinespace[1.5pt]
+\textbf{Risk Coupling \& Exact Pruning} &
+Epigraph $f_1(x) \le \varepsilon$ weakens LP bound; coarse fixed grid skips intermediate Pareto knees &
+Load-dependent S--I risk $I_{ij}(T)$ coupled to continuous load $y_{ij}$; no skyline reuse across $\varepsilon$ &
+\textbf{Route Skyline Sufficiency (Thm.\ 18) prunes dominated $(c_r, \omega_r)$ columns once for ALL $\varepsilon \ge 0$; 3-cut fuzzy $\varepsilon$-constraints reduce exactly to scalar bottleneck $\Omega$ (Thm.\ 19)} \\
+\addlinespace[1.5pt]
+\textbf{$\varepsilon$ Update \& Stopping Rule} &
+Fixed grid (e.g.\ $\{120,\dots,10\}$) or $\varepsilon \leftarrow f_1(x_2^*) - \delta$ until $\varepsilon < f_1^I$ &
+Adaptive step $\varepsilon \leftarrow f_1(x^*) - \delta$ until \texttt{P3} becomes infeasible &
+\textbf{One-pass exact enumeration of ALL non-dominated $(Z_{\text{cost}}, \Omega)$ pairs} (with nadir cutoff \& slack clamping — zero iterative $\varepsilon$-restarts) \\
+\addlinespace[1.5pt]
+\textbf{Weak Dominance \& Completeness} &
+Fixed grid misses \textbf{78.6\%--94.3\%} of true Pareto points (Thm.\ 16: single-stage \texttt{A0} admits weakly dominated points) &
+Eliminates weak dominance via $+\theta f_1$, \textbf{but sensitive to $\theta$ scaling} (Thm.\ 17) and suffers timeouts on hard instances &
+\textbf{Provably recovers \texttt{100\%} of the exact non-dominated Pareto front (\texttt{14/14} points)} with \textbf{zero $\theta$ distortion} (Thms.\ 18, 26) \\
+\addlinespace[1.5pt]
+\textbf{Fixed-Station Static Benchmark (Exp\,2A)} &
+59.2\,s (13 MILPs, \textbf{3/14} Pareto points on fixed grid) &
+62.2\,s (14 MILPs, \textbf{9/14} Pareto points, 11/14 timeouts) &
+\textbf{\texttt{A2-Profile}: 1.17\,s (\texttt{0} MILPs, \texttt{14/14} exact Pareto --- $50.6\times$ over \texttt{A0}, $53.2\times$--$56.4\times$ over \texttt{A1})} \\
+\addlinespace[1.5pt]
+\textbf{Fixed-Station Memory Benchmark (Exp\,2B)} &
+\texttt{laya} 7-grid: 16.17\,s (7 MILPs, \textbf{6/14} Pareto, 1 weakly dominated) &
+\texttt{laya}: 66.15\,s (15 MILPs, 14/14). Fine memory: 147.0\,s (79 MILPs) &
+\textbf{\texttt{A2-Profile} cover join: 0.71\,s total (87.4\,s end-to-end fine sweep vs.\ 147.0\,s for \texttt{A1}), 100\% exact non-dominated frontier} \\
+\addlinespace[1.5pt]
+\textbf{Biosecurity \& C\&D Memory} &
+Generic bi-objective wrapper; no biosecurity state &
+Fixed disposal centres only; memoryless traffic-incident S--I risk, no C\&D wash state &
+\textbf{Continuous memory $\rho \in [0,1]$ ($\oplus$, $e^{-0.005 d_{ij}}$, imperfect C\&D $\delta_h$) + hard dirty-depot blocking $z$} \\
+\addlinespace[1.5pt]
+\textbf{Formal Proofs \& Validation} &
+Textbook baseline &
+Numerical tests + $O(mn^4)$ Christofides split heuristic (\texttt{A2}/\texttt{A3}: 4\%--25\% gap) &
+\textbf{22 machine-checked Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + independent validator (6/6 fault-injection tests) + automated CI} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\scriptsize\raggedright
+\textit{Notes:} Notation follows Wang et al.\ (2023, \textit{Expert Systems with Applications}, 234, 121035, Section~5.1) for \texttt{A0}--\texttt{A3}, \texttt{P1}--\texttt{P3}, $\theta$, $\delta$, and $I_{ij}(T)$; empirical timings match \texttt{experiments/ba\_vrp\_benchmark/} (\texttt{Exp 2}) and formal theorems match \texttt{lean/BaVrpProofs.lean}. Endogenous C\&D station opening (\texttt{BA-LRP}, \texttt{A2-CG-SR}) is maintained in the companion Paper~2 repository.
+\end{minipage}
+\end{table*}

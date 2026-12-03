@@ -1,0 +1,71 @@
+name: Audit References (3-Layer Bibliography & DOI Check)
+
+on:
+  push:
+    branches:
+      - main
+      - "paper/**"
+    paths:
+      - "doc/references/**"
+      - "scripts/audit_references/**"
+      - ".github/workflows/audit-references.yml"
+  pull_request:
+    paths:
+      - "doc/references/**"
+      - "scripts/audit_references/**"
+      - ".github/workflows/audit-references.yml"
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-bibliography:
+    name: 3-Layer Citation, Cross-File Sync & PDF Audit
+    runs-on: ubuntu-latest
+    env:
+      CROSSREF_MAILTO: research@hcmiu.edu.vn
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: scripts/audit_references/requirements.txt
+
+      - name: Install PDF inspection dependency (PyMuPDF)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/audit_references/requirements.txt
+
+      - name: Layer 0 — Verify SSOT Generated Views (references.md & literature_matrix.md)
+        run: |
+          python3 scripts/audit_references/build_ref_views.py doc/references --check
+
+      - name: Layer 2 — Strict SSOT Sync (.bib / .csv / .md), <citekey>.pdf & SHA-256 Audit
+        run: |
+          python3 scripts/audit_references/audit_local_pdfs_and_sync.py doc/references \
+            --strict --json /tmp/citation_local_sync_report.json
+
+      - name: Layer 1 — Crossref / DataCite / OpenAlex / Retraction Watch Verification
+        run: |
+          python3 scripts/audit_references/verify_citations.py doc/references/references.bib \
+            --doi-only --workers 1 --delay 0.12 --json /tmp/citation_api_report.json
+
+      - name: Upload Citation Audit Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: citation-audit-reports
+          path: |
+            /tmp/citation_local_sync_report.json
+            /tmp/citation_api_report.json

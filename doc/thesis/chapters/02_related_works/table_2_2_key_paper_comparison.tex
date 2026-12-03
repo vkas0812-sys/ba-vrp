@@ -1,0 +1,89 @@
+% Standalone publication-grade LaTeX Table 2.2: Head-to-Head VRP Key-Paper Comparison
+% Key Paper 1: Raba et al. (2022) & Key Paper 2: Wang et al. (2023) vs. This Thesis (BA-VRP)
+% Required packages in preamble: booktabs, tabularx, array, multirow, amsmath, amssymb, xcolor, colortbl
+% Usage: \input{chapters/02_related_works/table_2_2_key_paper_comparison.tex}
+
+\begin{table*}[htbp]
+\centering
+\caption{Apples-to-apples head-to-head comparison between the two core fixed-facility VRP key papers and this thesis (BA-VRP).}
+\label{tab:key_paper_head_to_head}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.08}
+\newcolumntype{C}{>{\raggedright\arraybackslash}p{2.35cm}}
+\newcolumntype{K}{>{\hsize=0.88\hsize\raggedright\arraybackslash}X}
+\newcolumntype{T}{>{\hsize=1.24\hsize\raggedright\arraybackslash\columncolor{blue!4}}X}
+\begin{tabularx}{\textwidth}{@{}CKKT@{}}
+\toprule
+\textbf{Criterion} &
+\textbf{Key Paper 1: Raba et al.\ (2022), \textit{INFORMS J.\ Appl.\ Anal.}} &
+\textbf{Key Paper 2: Wang et al.\ (2023), \textit{ESWA}} &
+\textbf{This Thesis (BA-VRP — Fixed-Station Biosecure VRP)} \\
+\midrule
+\textbf{Problem Class} &
+Rich animal-feed VRP (fixed feed mills; single objective) &
+Bi-objective Max-Risk VRP (fixed multi-disposal centres) &
+\textbf{Bi-objective Fixed-Station Biosecurity-Aware VRP ($y_w = \bar{y}$ active C\&D stations)} \\
+\addlinespace[1.4pt]
+\textbf{Decision-Maker \& Domain} &
+Commercial animal-feed producer (325 farm bins, Spain \& UK) &
+Municipal medical-waste collection operator &
+\textbf{Vietnamese animal-feed company operating a multi-depot provincial service zone under ASF threat} \\
+\addlinespace[1.4pt]
+\textbf{Network \& Fleet Structure} &
+Multi-depot; heterogeneous multi-compartment fleet; farm road-access scores &
+Multiple fixed disposal centres; homogeneous fleet; single trip &
+\textbf{Multi-depot ($|D|\ge 1$); heterogeneous multi-compartment / multi-trip fleet (12 farms, active stations, $\le 10$ trips, hor.\ 800, cap.\ 40; tight-fleet sensitivity); hard access rules} \\
+\addlinespace[1.4pt]
+\textbf{Stage 1: Uncertainty \& Risk Input} &
+IoT bin sensors + stochastic demand forecast (no disease risk score) &
+Deterministic parameters (no uncertainty layer) &
+\textbf{SVNS $(T,I,F)$ across 5 scenarios (\texttt{baseline}, \texttt{laya}, \texttt{bart\_mnli}, \texttt{deberta\_ft}, \texttt{ensemble}) $\to$ TFN $\to$ right $\alpha$-cut $U_\alpha = z^R - \alpha(z^R-z^M)$ ($\alpha=0.80$)} \\
+\addlinespace[1.4pt]
+\textbf{Facility Setting} &
+Fixed feed mills (no C\&D wash stations) &
+Fixed disposal centres (exogenous) &
+\textbf{Fixed active C\&D station set ($y_w = \bar{y}$); exact comparator vs.\ Wang (2023) (endogenous $y_w$ reserved for companion Paper~2 \texttt{BA-LRP})} \\
+\addlinespace[1.4pt]
+\textbf{Routing Formulation} &
+Rich arc-based multi-compartment VRP with visit-order rules &
+Two-commodity arc-flow VRP with load-dependent risk &
+\textbf{Set-Partitioning route master ($x_r$) + exact C++17 ESPPRC contamination-memory pricing (replacing weak arc-flow memory MIP: 52\%--87\% gaps)} \\
+\addlinespace[1.4pt]
+\textbf{Biosecurity \& C\&D Mechanism} &
+Static farm visiting-order rule (high-concern last/grouped); no C\&D sites &
+None (risk from traffic incident along arcs) &
+\textbf{Continuous path-dependent memory $\rho \in [0,1]$: start $0.15$, farm $\rho \oplus s = s+(1-s)\rho$, decay $e^{-0.005 d_{ij}}$, imperfect C\&D $\delta_h \rho$, hard dirty-flag $z$} \\
+\addlinespace[1.4pt]
+\textbf{Primary Cost Objective} &
+Delivery tariff \& transport cost (single objective) &
+Transportation \& vehicle operating cost &
+\textbf{Total route travel, on-route wash, and vehicle dispatch cost ($\sum c_r x_r$)} \\
+\addlinespace[1.4pt]
+\textbf{Risk Objective \& Metric} &
+None (biosecurity handled solely via visit ordering) &
+\textbf{Min-Max} peak infectious exposure (S--I incident engine) &
+\textbf{Min-Max peak arc biosecurity risk $\Omega = \max_r \omega_r x_r$ where $R_{ij}(r) = 100\,\rho_{\text{in}}\,g_j\,\mathrm{Sus}_j$ (catastrophe avoidance)} \\
+\addlinespace[1.4pt]
+\textbf{Multi-Objective \& Exact Solver} &
+Biased-randomised 2-phase simheuristic (single-objective; no exact bound) &
+Weighted $\varepsilon$-constraint (\texttt{A1}, exact small) + $O(mn^4)$ split heuristic (\texttt{A2}/\texttt{A3}: 4\%--25\% gap) &
+\textbf{\texttt{A2-Profile}: 1-pass route skyline + symmetry-broken $2^{12}$ bitmask Pareto cover join (\texttt{0} MILPs, \texttt{14/14} exact Pareto in 1.17\,s; $53.2\times$--$56.4\times$ over \texttt{A1}; zero $\theta$ distortion)} \\
+\addlinespace[1.4pt]
+\textbf{Formal Verification} &
+Industrial pilot validation (Spain \& UK) &
+Numerical benchmark \& case instances &
+\textbf{22 machine-checked Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}), independent validator (6/6 fault-injection tests), automated CI \& 57-ref SSOT bibliography} \\
+\addlinespace[1.4pt]
+\textbf{Evaluation \& Sensitivity} &
+Real-world feed-replenishment KPIs &
+Cost--risk frontier; load \& disposal-site sensitivity &
+\textbf{\texttt{Exp\,2}: \texttt{A0} vs.\ \texttt{A1} vs.\ \texttt{A2-Profile} (static \& continuous memory \texttt{laya}) + \texttt{Exp\,4}: tight/heterogeneous fleet \& $\alpha$-cut sweeps} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\scriptsize\raggedright
+\textit{Notes:} \textit{INFORMS J.\ Appl.\ Anal.}: \textit{INFORMS Journal on Applied Analytics}; \textit{ESWA}: \textit{Expert Systems with Applications}; SVNS: single-valued neutrosophic set; TFN: triangular fuzzy number; C\&D: cleaning and disinfection; ESPPRC: elementary shortest path problem with resource constraints.
+\end{minipage}
+\end{table*}

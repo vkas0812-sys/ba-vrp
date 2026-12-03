@@ -1,0 +1,101 @@
+name: Build Thesis (Word DOCX & XeLaTeX PDF)
+
+on:
+  push:
+    branches:
+      - main
+      - "paper/**"
+    paths:
+      - "doc/thesis/**"
+      - "doc/references/references.md"
+      - ".github/workflows/build-thesis.yml"
+  pull_request:
+    paths:
+      - "doc/thesis/**"
+      - "doc/references/references.md"
+      - ".github/workflows/build-thesis.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-thesis:
+    name: Validate Markdown & Render Word (.docx) + XeLaTeX (.pdf)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: doc/thesis/scripts/requirements.txt
+
+      - name: Install Python DOCX dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r doc/thesis/scripts/requirements.txt
+
+      - name: Install Pandoc & XeLaTeX toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            pandoc texlive-xetex texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended lmodern fonts-liberation fonts-dejavu-core
+
+      - name: Validate Thesis Sources & Build Tools
+        run: make -C doc/thesis check
+
+      - name: Build IEM Word (.docx) & Canonical XeLaTeX (.tex / .pdf)
+        run: make -C doc/thesis all
+
+      - name: Verify Standalone Q1 LaTeX Tables (Tables 2.1, 2.2 & 3.1)
+        run: |
+          cat > /tmp/check_table_2_1.tex <<'TEX'
+          \documentclass[a4paper,11pt]{article}
+          \usepackage[margin=2cm]{geometry}
+          \usepackage{booktabs,multirow,amsmath,amssymb,graphicx}
+          \begin{document}
+          \input{doc/thesis/chapters/02_related_works/table_2_1_literature_comparison.tex}
+          \end{document}
+          TEX
+          xelatex -interaction=nonstopmode -halt-on-error -output-directory /tmp /tmp/check_table_2_1.tex
+
+          cat > /tmp/check_table_2_2.tex <<'TEX'
+          \documentclass[a4paper,11pt]{article}
+          \usepackage[margin=1.8cm]{geometry}
+          \usepackage{booktabs,tabularx,array,multirow,amsmath,amssymb,xcolor,colortbl}
+          \begin{document}
+          \input{doc/thesis/chapters/02_related_works/table_2_2_key_paper_comparison.tex}
+          \end{document}
+          TEX
+          xelatex -interaction=nonstopmode -halt-on-error -output-directory /tmp /tmp/check_table_2_2.tex
+
+          cat > /tmp/check_table_3_1.tex <<'TEX'
+          \documentclass[a4paper,11pt]{article}
+          \usepackage[margin=1.8cm]{geometry}
+          \usepackage{booktabs,tabularx,array,amsmath,amssymb,xcolor,colortbl}
+          \begin{document}
+          \input{doc/thesis/chapters/03_methodology/table_3_1_eps_constraint_comparison.tex}
+          \end{document}
+          TEX
+          xelatex -interaction=nonstopmode -halt-on-error -output-directory /tmp /tmp/check_table_3_1.tex
+
+      - name: Upload Rendered Thesis Outputs (DOCX, PDF, TeX, Tables)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ba-vrp-thesis-rendered
+          path: |
+            doc/thesis/output/BA_VRP_IEM_Proposal.docx
+            doc/thesis/output/BA_VRP_IEM_Proposal.pdf
+            doc/thesis/output/latex/BA_VRP_IEM_Proposal.tex
+            /tmp/check_table_2_1.pdf
+            /tmp/check_table_2_2.pdf
+            /tmp/check_table_3_1.pdf

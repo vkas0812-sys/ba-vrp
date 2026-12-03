@@ -1,0 +1,130 @@
+name: CI — Lean 4 & BA-VRP Solver Verification
+
+on:
+  push:
+    branches:
+      - main
+      - "paper/**"
+    paths:
+      - "lean/**"
+      - "experiments/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "lean/**"
+      - "experiments/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect Changed Modules
+    runs-on: ubuntu-latest
+    outputs:
+      lean: ${{ steps.filter.outputs.lean }}
+      solver: ${{ steps.filter.outputs.solver }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Filter modified paths (lean vs experiments)
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || \
+             [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ] || \
+             ! git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            echo "lean=true" >> "$GITHUB_OUTPUT"
+            echo "solver=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          else
+            CHANGED=$(git diff --name-only "${{ github.event.before }}" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
+          fi
+          echo "Detected changed files:"
+          echo "$CHANGED"
+          if echo "$CHANGED" | grep -Eq '^(lean/|\.github/workflows/ci\.yml$)'; then
+            echo "lean=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "lean=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$CHANGED" | grep -Eq '^(experiments/|\.github/workflows/ci\.yml$)'; then
+            echo "solver=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "solver=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  lean4:
+    name: Lean 4 Formal Proofs (22 VRP Theorems, 0 sorry)
+    needs: changes
+    if: needs.changes.outputs.lean == 'true'
+    runs-on: ubuntu-latest
+    env:
+      LEAN_VERSION: v4.36.0
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Lean 4 (${{ env.LEAN_VERSION }})
+        id: cache-lean
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/lean4-${{ env.LEAN_VERSION }}
+          key: lean4-linux-x86_64-${{ env.LEAN_VERSION }}
+
+      - name: Install Lean 4 (${{ env.LEAN_VERSION }})
+        if: steps.cache-lean.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq zstd
+          LEAN_DIR="$HOME/.local/lean4-${LEAN_VERSION}"
+          mkdir -p "$LEAN_DIR"
+          curl -fsSL "https://github.com/leanprover/lean4/releases/download/${LEAN_VERSION}/lean-${LEAN_VERSION#v}-linux.tar.zst" \
+            | tar --zstd -xf - -C "$LEAN_DIR" --strip-components=1
+
+      - name: Audit zero custom axioms / sorry / admit
+        run: |
+          if grep -En '^[[:space:]]*(sorry|admit|axiom[[:space:]])' lean/BaVrpProofs.lean; then
+            echo "ERROR: Forbidden sorry/admit/axiom found in lean/BaVrpProofs.lean"
+            exit 1
+          fi
+          echo "Audit passed: 0 sorry, 0 admit, 0 custom axioms."
+
+      - name: Machine-check BaVrpProofs.lean (warnings as errors)
+        run: |
+          LEAN_BIN="$HOME/.local/lean4-${LEAN_VERSION}/bin/lean"
+          "$LEAN_BIN" --version
+          "$LEAN_BIN" -DwarningAsError=true lean/BaVrpProofs.lean
+
+  solver-tests:
+    name: C++17 BA-VRP Engines & Validator Suite (make test)
+    needs: changes
+    if: needs.changes.outputs.solver == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: experiments/ba_vrp_benchmark/requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r experiments/ba_vrp_benchmark/requirements.txt
+
+      - name: Build C++17 engines (-Wall -Wextra -Werror) & run regression + fault-injection tests
+        run: make -C experiments/ba_vrp_benchmark test
