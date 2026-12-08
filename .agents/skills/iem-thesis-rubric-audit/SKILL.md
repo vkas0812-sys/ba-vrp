@@ -9,35 +9,40 @@ description: >-
   reference recency, >300 dpi figures, Appendix cross-references, Outcomes-not-Tasks
   objectives), Fixed-Station BA-VRP scope guard (y_w = y_bar), 100-point Midway
   (20-40-30-10) & Final Defense (10-10-30-35-5-10) rubrics, end-to-end claim-to-data
-  consistency checks, and the 83-form IEM-IU Defense Committee Q&A red-flag audit
-  (G1-G7). Use when reviewing, scoring, revising, or pre-flight auditing thesis chapters
-  or repository claims before opening a PR or submitting drafts to the advisor, reviewer,
-  or defense committee.
+  consistency checks, the 83-form IEM-IU Defense Committee Q&A red-flag audit
+  (G1-G7), and Top-Journal OR/VRP Peer-Review Simulation (EJOR / Transportation Science /
+  COR / ESWA standards via 5 deterministic --referee gates + 2-seat Math/Computation &
+  Devil's Advocate critique + Associate Editor verdict & Rebuttal Matrix). Use when
+  reviewing, scoring, peer-reviewing, stress-testing, revising, or pre-flight auditing
+  thesis chapters, Paper 1 (BA-VRP), or repository claims before opening a PR or
+  submitting drafts to the advisor, reviewer, defense committee, or Q1 journal.
 ---
 
-# IEM-IU & Advisor Thesis Rubric & Guidelines Audit Skill (`BA-VRP`)
+# IEM-IU Thesis Rubric, Defense Committee & Top-Journal OR/VRP Referee Skill (`BA-VRP`)
 
-Executes a deterministic + qualitative academic audit of `doc/thesis/` against **Dr. Hà Thị Xuân Chi's** supervision standards, the official **IEM-IU Thesis Guidelines (`03/2023`)**, and the **IEM Official Template (`10/2023`)** while enforcing the repository's **Fixed-Station `BA-VRP`** ($y_w = \bar{y}$) scope boundary.
+Executes a unified deterministic + qualitative academic audit of `doc/thesis/` against **Dr. Hà Thị Xuân Chi's** supervision standards, the official **IEM-IU Thesis Guidelines (`03/2023`)**, **Template (`10/2023`)**, the **83-form IEM-IU Defense Committee Q&A Bank (`G1–G7`)**, and **Top-Journal OR/VRP Referee Standards (*EJOR / Transportation Science / COR / TRE / ESWA*)**, while enforcing the repository's **Fixed-Station `BA-VRP`** ($y_w = \bar{y}$) scope boundary.
 
 ## Canonical Reference Standards (One Level Deep)
 
 - **[references/iem_advisor_rubric.md](references/iem_advisor_rubric.md)** — Sanitized SSOT for Midway (`20–40–30–10`) & Final Defense (`10–10–30–35–5–10`) 100-point rubrics, the Advisor's 14-column VRP paper-summary schema mapped to `Table 2.1`/`Table 2.2`, and `Fact & Figure` / `5W1H` / `I–P–O` blueprints.
 - **[references/iem_format_and_chapter_guidelines.md](references/iem_format_and_chapter_guidelines.md)** — Official `IEM-IU Thesis Guidelines (03/2023)` + 18 Margin Comments + `Thesis_format_template.docx (10/2023)` authoring directives, `A1/A2/A3 (20%–20%–60%)` assessment scheme, 14-part binding sequence (`Appendices A–M`), typography reconciliation (`13 pt / 14 pt` TNR vs. template shell), and chapter-level writing rules.
 - **[references/iem_defense_committee_questions.md](references/iem_defense_committee_questions.md)** — Standardized 83-file IEM-IU Defense Committee Q&A & Critique Bank (`01/2026–11/2026` real `Form IS-THE03` / `IS-THE05` / `IS07` evaluations categorized into **Groups `G1`–`G7`**, Top 12 high-frequency defense traps, pre-defense checklist, and `BA-VRP` SSOT verification mapping).
+- **[references/or_vrp_top_journal_referee_protocol.md](references/or_vrp_top_journal_referee_protocol.md)** — Top-journal OR/VRP peer-review protocol (*EJOR / Transportation Science / COR / ESWA*): evidence-bounded chain, 2-seat peer-blind rubric (MILP tightness, ESPPRC/SR-cut dominance, equal-budget benchmarking, statistical GLP, Devil's Advocate Frame-Lock & overclaim attacks), Confidential Editor note, and Point-by-Point Rebuttal Matrix.
 
 ## Audit & Scoring Workflow
 
-### Step 1 — Run Deterministic 20-Gate Pre-Flight Auditor
+### Step 1 — Run Deterministic Pre-Flight Auditor (20 IEM Gates + Optional 5 `--referee` Gates)
 
-Execute [scripts/audit_thesis_rubric.py](scripts/audit_thesis_rubric.py) from the repository root before qualitative grading (also enforced automatically in `.github/workflows/build-thesis.yml` after `make -C doc/thesis all`):
+Execute [scripts/audit_thesis_rubric.py](scripts/audit_thesis_rubric.py) from the repository root before qualitative grading (the default 20 IEM gates are enforced automatically in `.github/workflows/build-thesis.yml` after `make -C doc/thesis all`):
 
 ```bash
-# Full 20-gate Markdown diagnostic (IEM 03/2023 Format + Citation Sync + Captions + Rendered DOCX + Scope + Rubric)
+# Default CI mode: 20-gate IEM-IU & Advisor Rubric audit
 python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis
-
-# Machine-readable JSON output or strict fail-on-warning gate
-python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis --json
 python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis --strict
+
+# Top-Journal OR/VRP Referee mode: 25 gates (adds 5 deterministic REF-* OR/VRP technical gates)
+python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis --referee
+python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis --referee --json
 ```
 
 Also verify build, end-to-end claim-to-data consistency, and bibliography sync gates when `doc/thesis/`, `doc/references/`, `README.md`, or `experiments/` changed:
@@ -77,6 +82,14 @@ After scoring against the advisor & IEM format rubric, stress-test the draft aga
 1. Screen the manuscript against the **Top 12 High-Frequency Committee Traps** (Section 3) and **Section 6 (`BA-VRP` Mapping)** across **`G1`–`G7`**.
 2. Flag any mismatch in: *(G1)* Title/Objective/Scope vs. model equations, *(G2)* Key-paper matrix & 5-year Q1/Q2 depth, *(G3)* `5W1H` data provenance & train/test hygiene, *(G4)* MILP/ESPPRC/SVNS formula-to-code fidelity & full Pareto coverage, *(G5)* head-to-head baselines (`A0`/`A1`), multi-seed statistical testing (`n=35,55` Friedman), and controlled sensitivity, *(G6)* non-inflated *Price of Biosecurity* & 3-pillar TBL impacts, and *(G7)* cross-artifact numeric identity.
 3. For each triggered red flag, formulate the likely **Committee Examiner Question** and verify that the thesis text + Ch. 5/6 evidence already contains a concrete, defensible answer.
+
+### Step 2C — Top-Journal OR / VRP Peer-Review Simulation (Optional / Paper 1 Stress-Test)
+
+When requested to simulate a Q1 Operations Research / VRP journal review (*EJOR*, *Transportation Science*, *COR*, *TRE*, *ESWA*) or prepare a rebuttal, read **[references/or_vrp_top_journal_referee_protocol.md](references/or_vrp_top_journal_referee_protocol.md)** in full and run the 3-phase protocol:
+
+1. **Phase 0:** Execute `--referee` (5 deterministic `REF-*` gates: `REF-DATA-FEASIBILITY`, `REF-THEOREM-BOUNDS`, `REF-FORMULATION-TIGHTNESS`, `REF-BENCHMARK-FAIRNESS`, `REF-CROSS-TABLE-SYNC`).
+2. **Phase 1 (Peer-Blind 2-Seat Critique):** Run **Seat A (OR/VRP Math & Computation Referee)** (Big-$M$ tightness, symmetry breaking, ESPPRC/SR-cut dominance, LP/Lagrangian bounds, equal-budget & multi-seed benchmarking, Friedman + Holm) and **Seat B (Devil's Advocate & Claim–Evidence Auditor)** (Frame-Lock, pre-MIP defuzzification, synthetic-to-policy overclaim, proof-vs-binary boundary).
+3. **Phase 2 (Associate Editor Synthesis):** Emit the three separated blocks from `or_vrp_top_journal_referee_protocol.md`: **Block 1 (Author Report + Editorial Verdict)**, **Block 2 (Confidential Editor Note)**, and **Block 3 (Point-by-Point Rebuttal Matrix)**.
 
 ### Step 3 — Emit Standardized Scorecard & Defense-Readiness Report
 
