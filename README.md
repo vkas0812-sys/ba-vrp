@@ -39,7 +39,8 @@ ba-vrp/
 │   └── BaVrpProofs.lean            # 22 machine-checked Lean 4 (v4.36.0) VRP theorems (0 sorry)
 ├── scripts/
 │   └── audit_references/           # 3-layer Crossref/DOI, SSOT sync & PDF verification toolkit
-└── .github/workflows/              # Automated CI: Lean 4 + C++17 tests, Bibliography Audit, Thesis Build
+├── AI_POLICY.md                    # Transparent AI usage, 3-tier disclosure & human-merge-only governance (adapted from QOBLIB)
+└── .github/                        # Automated CI workflows & PR template with mandatory AI disclosure
 ```
 
 ## Quick Verification
@@ -58,6 +59,13 @@ python3 scripts/audit_references/audit_local_pdfs_and_sync.py doc/references --s
 # 4. Render Master's Thesis to Word (.docx) & XeLaTeX PDF (.pdf)
 make -C doc/thesis all
 ```
+
+## AI Policy & Disclosure
+
+This repository enforces transparent AI usage, uniform verification standards, and human-only PR merges — see [`AI_POLICY.md`](AI_POLICY.md) for full rules (adapted from QOBLIB).
+
+- **Repository disclosure:** `assisted` — research design, mathematical modeling, academic responsibility, and final PR merges are owned by **Vương Khả Anh Sơn** (`MLSIU24033`), with AI coding, Lean 4 formalization, and editing assistance independently verified via `lean` (`0 sorry`), C++17 brute-force/MILP checks, and 3-layer DOI audits.
+- **Methodological AI components:** Stage-1 NLI/NLP risk-scoring scenarios (`deberta_ft`, `bart_mnli`, `laya`, `ensemble`) are documented separately as methodological components in Chapters 3–5.
 
 ## Branches
 
