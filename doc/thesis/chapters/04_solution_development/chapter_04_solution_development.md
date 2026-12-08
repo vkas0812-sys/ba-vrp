@@ -65,7 +65,8 @@ Each phase consumes the exact mathematical output of its predecessor:
 - $q_i^{\text{piglet}}, q_i^{\text{adult}}, q_i^{\text{backhaul}}$: Compartment feed/livestock demand at farm $i \in V_{\text{farm}}$.
 - $[a_i, b_i], t_{\text{service}}, t_{\text{reload}}, H$: Farm service time window, unloading duration ($10\text{ min}$), inter-trip depot reload buffer ($30\text{ min}$), and shift horizon ($H \in [800, 900]\text{ min}$).
 - $s_i, g_i, \text{Sus}_j \in [0, 1]$: Crisp right-$\alpha$-cut viral load upon leaving farm $i$, environmental shedding factor, and receiving-farm susceptibility; $\delta_h \in (0, 1)$: post-wash residual contamination fraction at station $h \in \bar{W}$; $s_{\text{clean}} = 0.150$: baseline sanitary load departing a depot; $\lambda = 0.005\text{ km}^{-1}$: natural exponential decay rate.
-- $\varepsilon \ge 0$: Peak arc biosecurity risk ceiling in $\varepsilon$-constraint / profile evaluation.
+- $\varepsilon \ge 0$: Peak arc biosecurity risk ceiling in $\varepsilon$-constraint / profile evaluation, bounded above by the absolute veterinary risk limit $\Omega_{\max} > 0$ ($\varepsilon \le \Omega_{\max}$).
+- $C_{\max}^{\text{cross}} \in \mathbb{Z}_+$: Maximum permissible number of inter-zone biosecurity boundary crossings per vehicle trip.
 
 ### 4.2.3 Decision Variables
 
@@ -112,6 +113,7 @@ Along any route $r = (v_0, v_1, \dots, v_L)$ with $v_0, v_L \in V_{\text{depot}}
    $$\rho_{\text{arr}}(u \to v) = \rho_u \cdot e^{-\lambda d_{uv}}, \qquad \lambda = 0.005 \tag{4.2}$$
 3. **Arc Biosecurity Exposure Entering Farm $j \in V_{\text{farm}}$ and Depot Return Risk:**
    $$R_{uj}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to j) \cdot g_j \cdot \text{Sus}_j, \qquad R_{u,d}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to d) \tag{4.3}$$
+   *(In the continuous memory model `(4.3)`, upstream viral load is already carried by $\rho_{\text{arr}}(u \to j)$, so the destination transmission multiplier uses receiving-farm factors $g_j \cdot \text{Sus}_j$—matching `GS_vec[j]` in `independent_validator.py`—whereas the memoryless static ablation below pairs departing-farm shedding $s_i g_i$ with receiving susceptibility $\text{Sus}_j$.)*
 4. **Bounded Algebraic-Sum Contamination Accumulation at Visited Farm $j \in V_{\text{farm}}$ (Lean 4 Theorem 13):**
    $$
    \begin{aligned}
@@ -124,7 +126,7 @@ Along any route $r = (v_0, v_1, \dots, v_L)$ with $v_0, v_L \in V_{\text{depot}}
 
 For controlled ablation (`Exp 2A`), a memoryless **static pairwise matrix** $R_{ij}^{\text{stat}} = \text{round}(100 \cdot P_{ij}^{\text{stat}})$ is also defined by evaluating single-step transitions ($P_{ij}^{\text{stat}} = s_i g_i \text{Sus}_j e^{-\lambda d_{ij}}$ on farm–farm arcs and $\max(0.95 e^{-\lambda d_{id}}, 0.85)$ on direct unwashed high-risk-to-depot arcs):
 
-- **Worked Arc Comparison ($\alpha = 0.80$):** Direct transition Farm 6 (`F3`) $\to$ Farm 2 (`F2`, $45\text{ km}$) yields $R_{6,2}^{\text{stat}} = 34 \le 50$; direct unwashed return Farm 6 $\to$ Depot 0 ($25\text{ km}$) triggers the depot barrier $R_{6,0}^{\text{stat}} = 85 > 50$ (**infeasible**); inserting active Wash Station $W_1$ (Node 13) yields Farm 6 $\to W_1$ ($R = 16$) followed by $W_1 \to$ Depot 0 ($R = 4$), restoring biosecure feasibility.
+- **Worked Arc Comparison ($\alpha = 0.80$, Static Ablation vs. Continuous Memory):** Direct transition Farm 6 (`F3`) $\to$ Farm 2 (`F2`, $45\text{ km}$) yields $R_{6,2}^{\text{stat}} = 34 \le 50$; direct unwashed return Farm 6 $\to$ Depot 0 ($25\text{ km}$) triggers the depot barrier $R_{6,0}^{\text{stat}} = 85 > 50$ (**infeasible**); inserting active Wash Station $W_1$ (Node 13) yields Farm 6 $\to W_1$ ($R_{6,13}^{\text{stat}} = 16$ in the static ablation matrix, whereas $R_{6,13}(\rho) = 0$ in the continuous contamination-memory model Eq. `(4.5)`) followed by $W_1 \to$ Depot 0 ($R_{13,0}^{\text{stat}} = 4$), restoring biosecure feasibility.
 
 ![Worked arcs and crisp risk indices in the numerical examples.](fig_4_1_worked_arcs.png)
 
@@ -157,20 +159,22 @@ subject to:
    &\forall (i,j) \in E,\; m \in M_{\text{veh}}
    \end{aligned} \tag{4.9}
    $$
+   *(In arc-flow MILP form, the bilinear indicator product is linearised via $R_{ij}(\rho_i^m) - \Omega_{\max}(1 - x_{ij}^m) \le \Omega$, whereas the path-based Set-Partitioning reformulation in Section 4.5 eliminates bilinear risk products completely by pricing exact route peaks $\omega_r$ inside ESPPRC.)*
 3. **Group 3 — Mandatory Intermediate C&D Wash & Dirty-Depot Protection:** Visiting any red farm $i \in V_{\text{high}}$ sets $z_i^m = 1$; direct unwashed return to any depot $d \in V_{\text{depot}}$ while $z_u^m = 1$ is strictly forbidden ($x_{ud}^m = 0$ if $z_u^m = 1$, and in particular $x_{id}^m = 0\ \forall i \in V_{\text{high}}, d \in V_{\text{depot}}$), forcing the truck through an active wash station $w \in \bar{W}$ ($z_w^m \leftarrow 0$, $\rho_w^m = \delta_w \rho_{\text{arr}}$) before returning to a mill or entering a sensitive farm whose susceptibility would breach $\varepsilon$.
-4. **Group 4 — Multi-Compartment & Total Vehicle Payload Capacities:**
+4. **Group 4 — Multi-Compartment, Backhaul & Total Vehicle Payload Capacities:** Using tight compartment-specific bounds $Q_m^c$ and tracking cumulative running load with backhaul pickup $q_j^{\text{backhaul}}$:
    $$
    \begin{aligned}
-   u_{i,m}^c &\le Q_m^c \quad (c \in \{\text{piglet}, \text{adult}\}), \qquad \sum_{c} u_{i,m}^c \le Q_m^{\text{total}}, \\
-   u_{j,m}^c &\ge u_{i,m}^c + q_j^c - M_{\text{big}}(1 - x_{ij}^m)
+   u_{i,m}^c &\le Q_m^c \quad (c \in \{\text{piglet}, \text{adult}\}), \qquad 0 \le u_{i,m}^{\text{tot}} \le Q_m^{\text{total}}, \\
+   u_{j,m}^c &\ge u_{i,m}^c + q_j^c - Q_m^c(1 - x_{ij}^m), \\
+   u_{j,m}^{\text{tot}} &\ge u_{i,m}^{\text{tot}} + q_j^{\text{backhaul}} - (q_j^{\text{piglet}} + q_j^{\text{adult}}) - Q_m^{\text{total}}(1 - x_{ij}^m)
    \end{aligned} \tag{4.10}
    $$
-5. **Group 5 — Service Time Windows, Wash Duration, and Shift Horizon:**
-   $$t_j^m \ge t_i^m + \tau_i + t_{ij} - M_{\text{big}}(1 - x_{ij}^m), \qquad a_i \le t_i^m \le b_i, \qquad t_{\text{end}(m)}^m \le H \tag{4.11}$$
+5. **Group 5 — Service Time Windows, Wash Duration, and Shift Horizon:** Using tight per-arc Big-$M$ constants $M_{ij} = \max(0, b_i + \tau_i + t_{ij} - a_j)$:
+   $$t_j^m \ge t_i^m + \tau_i + t_{ij} - M_{ij}(1 - x_{ij}^m), \qquad a_i \le t_i^m \le b_i, \qquad t_{\text{end}(m)}^m \le H \tag{4.11}$$
    where stop duration $\tau_i = t_{\text{service}}$ at farms and $\tau_w = t_{\text{wash}} = 20\text{ min}$ at active C&D stations.
 6. **Group 6 — Biosecurity Zone-Crossing Limit:** $\sum_{(i,j):\,\text{zone}(i) \ne \text{zone}(j)} x_{ij}^m \le C_{\max}^{\text{cross}}$ ($\forall m \in M_{\text{veh}}$).
 7. **Group 7 — Farm Road-Access & Truck-Class Compatibility:** $x_{ij}^m = 0$ for all $j \in V_{\text{small}}$ whenever $\text{type}(m) \notin \text{AllowedTypes}(j)$.
-8. **Group 8 — Fleet Size Limit ($|K|$) & Inter-Trip Reload Buffer:** Active routes cannot exceed available fleet trips, and consecutive trips of physical truck $k \in K$ satisfy $t_{\text{start}}^{k,t+1} \ge t_{\text{end}}^{k,t} + t_{\text{reload}}$ ($t_{\text{reload}} = 30\text{ min}$).
+8. **Group 8 — Fleet Size Limit ($|K|$), Inter-Trip Reload Buffer & Symmetry Breaking:** Active routes cannot exceed available fleet trips, and consecutive trips of physical truck $k \in K$ satisfy $t_{\text{start}}^{k,t+1} \ge t_{\text{end}}^{k,t} + t_{\text{reload}}$ ($t_{\text{reload}} = 30\text{ min}$). To suppress duplicate-vehicle and trip-slot permutations in the 3-index arc-flow MILP, symmetry-breaking constraints order vehicle activation within each identical truck class ($\sum_j x_{\text{start}(k),j}^{k,1} \ge \sum_j x_{\text{start}(k+1),j}^{k+1,1}$) and enforce sequential trip usage ($\sum_j x_{\text{start}(k),j}^{k,t} \ge \sum_j x_{\text{start}(k),j}^{k,t+1}$).
 9. **Group 9 — Exact Farm Demand Coverage & Flow Conservation:**
    $$
    \begin{aligned}
@@ -217,7 +221,7 @@ When $n \ge 20$ exceeds the $O(2^n)$ bitmask cover-join memory/time envelope, **
 
 ## 4.6 Canonical Benchmark Dataset Tables
 
-Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json` and physical GIS layout) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55` suites in Chapter 5. For head-to-head solver benchmarking in Chapter 5 (`Exp 2` and `Track 1A/1B`), the canonical instance uses the single-mill reduction ($|D| = 1$, capacity $Q = 40$ or $Q = 100$ on `ba_n12_s01`), while multi-depot coordination and heterogeneous fleet capacities (`2 t / 4 t / 6 t`) are evaluated directly in `Exp 4`, Section 5.6, and `independent_validator.py`.
+Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json` and physical GIS layout) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55` suites in Chapter 5. For head-to-head solver benchmarking in Chapter 5 (`Exp 2` and `Track 1A/1B`), the canonical instance uses the single-mill reduction ($|D| = 1$, capacity $Q = 40$ or $Q = 100$ on `ba_n12_s01`), while multi-depot coordination and heterogeneous fleet capacities (`3 t / 4 t / 6 t`) are evaluated directly in `Exp 4`, Section 5.6, and `independent_validator.py`.
 
 Table 4.1. Physical network node layout, biosecurity risk tiers, and rural road-access rules.
 
@@ -264,7 +268,7 @@ Table 4.3. Heterogeneous physical truck fleet specifications and multi-trip conf
 
 | Physical Truck ID ($k$) | Fleet Category | Vehicle Class | Home Depot | Total Capacity ($Q_k^{\text{total}}$) | Compartment Cap. ($Q_k^c$) | Outsourced Fee ($F_k^{\text{fixed}}$) | Max Daily Trips ($|T|$) | Reload Buffer ($t_{\text{reload}}$) |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Trucks 0, 3, 8** | Internal Owned | Type 0 (Small) | Depot 0 | 2 tonnes | 2 tonnes | 0 | 5 trips | 30 min |
+| **Trucks 0, 3, 8** | Internal Owned | Type 0 (Small) | Depot 0 | 3 tonnes | 3 tonnes | 0 | 5 trips | 30 min |
 | **Trucks 1, 4, 6, 7** | Internal Owned | Type 1 (Large) | Depot 16 | 4 tonnes | 4 tonnes | 0 | 5 trips | 30 min |
 | **Trucks 2, 9** | Outsourced Fleet | Type 2 (Outsourced) | Depot 16 | 6 tonnes | 6 tonnes | 2000 | 5 trips | 30 min |
 | **Truck 5** | Outsourced Fleet | Type 2 (Outsourced) | Depot 0 | 6 tonnes | 6 tonnes | 2000 | 5 trips | 30 min |
