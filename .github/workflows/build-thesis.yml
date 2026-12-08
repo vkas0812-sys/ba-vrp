@@ -7,11 +7,15 @@ on:
     paths:
       - "doc/thesis/**"
       - "doc/references/references.md"
+      - "doc/references/references.bib"
+      - ".agents/skills/iem-thesis-rubric-audit/**"
       - ".github/workflows/build-thesis.yml"
   pull_request:
     paths:
       - "doc/thesis/**"
       - "doc/references/references.md"
+      - "doc/references/references.bib"
+      - ".agents/skills/iem-thesis-rubric-audit/**"
       - ".github/workflows/build-thesis.yml"
   workflow_dispatch:
 
@@ -54,6 +58,9 @@ jobs:
 
       - name: Build IEM Word (.docx) & Canonical XeLaTeX (.tex / .pdf)
         run: make -C doc/thesis all
+
+      - name: Run 20-Gate IEM-IU (03/2023) & Advisor Rubric Audit
+        run: python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis
 
       - name: Verify Standalone Q1 LaTeX Tables (Tables 2.1, 2.2 & 3.1)
         run: |

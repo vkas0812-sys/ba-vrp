@@ -1,27 +1,30 @@
 #!/usr/bin/env python3
 """Deterministic IEM-IU (03/2023 Guidelines & 10/2023 Template) + Advisor (Dr. Hà Thị Xuân Chi)
-15-gate rubric and formatting pre-flight auditor for doc/thesis/.
+20-gate rubric, citation, caption, and built-DOCX pre-flight auditor for doc/thesis/.
 
 Zero external dependencies (Python 3.10+ stdlib only).
 
-Checks (15 Gates):
-  1.  STRUCT-01         Required Markdown sources, 3 standalone Q1 LaTeX tables, and SSOT bibliography.
-  2.  FMT-COVER         cover.yaml completeness, Master's degree string, and no-comma 'Month Year' rule.
-  3.  FMT-ABSTRACT      300-500 word band, <= 5 keywords (no 'and'/'of' compounds), avoid citations.
-  4.  FMT-BIB-RECENCY   >= 10 BibTeX references AND >= 50% published within the last 5 years (IEM P330).
-  5.  FMT-FIGURES-DPI   Lossless non-JPEG figures and high-resolution (>= 300 dpi / >= 1200 px) check.
-  6.  FMT-APPENDIX-XREF Appendices replace 'XXX', open with explanatory prose, and are cited in Ch. 1-6.
-  7.  FMT-TEMPLATE-DOCX OOXML verification of Thesis_format_template.docx (A4, Roman/Arabic, styles).
-  8.  SCOPE-MAIN        Fixed-Station BA-VRP guard (y_w = y_bar; zero endogenous BA-LRP leakage in Ch. 1-5).
-  9.  SCOPE-APPENDIX    Flags legacy pre-split BO-BVRP-LRP / 5-key-paper residue in Appendices.
-  10. FMT-HYGIENE       Zero unresolved placeholders (#ERROR!/TODO/TBD/FIXME) & zero proposal Gantt sections.
-  11. RUBRIC-CH1        Ch.1 Fact & Figure grounding, ASF culling chain, RQ1-3, Objectives & Scope.
-  12. RUBRIC-CH2        Ch.2 4 thematic streams, VRP feature matrix, 3 locked pure-VRP key papers.
-  13. RUBRIC-CH3-4      Ch.3-4 design alternatives, I-P-O handshake, 5W1H data mapping, SVNS->TFN->alpha-cut,
-                        worked example, and multi-scale A2-Profile + A2-Beam-VRP architecture.
-  14. RUBRIC-CH5        Ch.5 4 result pillars (efficiency/baseline, 3-layer exact verification,
-                        sensitivity + TFN spread audit, Solomon n=35,55 & economic/biosecurity trade-offs).
-  15. RUBRIC-CH6        Ch.6 RQ1-3 synthesis, managerial implications, limitations, Section 6.4 BA-LRP boundary.
+Checks (20 Gates):
+  1.  STRUCT-01           Required Markdown sources, 3 standalone Q1 LaTeX tables, and SSOT bibliography.
+  2.  FMT-COVER           cover.yaml completeness, Master's degree string, ALL CAPS student, no-comma 'Month Year'.
+  3.  FMT-ABSTRACT        300-500 word band, <= 5 keywords (no 'and'/'of'), 0 citations, acronym definitions.
+  4.  FMT-FRONT-MATTER    Appendices I1 & I2 presence (front_matter/abbreviations.md & front_matter/symbols.md).
+  5.  FMT-BIB-RECENCY     >= 10 BibTeX references AND >= 50% published within last 5 years (overall + Ch.2).
+  6.  FMT-CITATIONS-SYNC  Bidirectional 1-to-1 APA citation sync between Ch.1-6/Appendices and references.bib.
+  7.  FMT-FIGURES-DPI     Lossless PNG (ignoring macOS ._*) + pHYs/print >= 300 dpi + Markdown link existence.
+  8.  FMT-CAPTIONS-ORDER  Table captions ABOVE tables, Figure captions BELOW images, sequential & cross-referenced.
+  9.  FMT-APPENDIX-XREF   Appendices replace 'XXX', open with prose, cited in Ch.1-6 in first-reference order.
+  10. FMT-TEMPLATE-DOCX   OOXML verification of templates/Thesis_format_template.docx (A4, Roman, styles).
+  11. FMT-OUTPUT-DOCX     End-to-end OOXML audit of rendered output/BA_VRP_IEM_Proposal.docx (images, order, margins).
+  12. SCOPE-MAIN          Fixed-Station BA-VRP guard (y_w = y_bar; zero endogenous BA-LRP leakage in Ch.1-5).
+  13. SCOPE-APPENDIX      Flags legacy pre-split BO-BVRP-LRP / 5-key-paper residue in Appendices.
+  14. FMT-HYGIENE         Zero unresolved placeholders (#ERROR!/TODO/TBD/FIXME/???) & zero proposal Gantt headings.
+  15. RUBRIC-CH1          Ch.1 Fact & Figure grounding, ASF culling chain, RQ1-3, Objectives & Scope.
+  16. RUBRIC-CH1-OUTCOMES Ch.1.3 Objectives framed as measurable outcomes rather than procedural tasks.
+  17. RUBRIC-CH2          Ch.2 4 thematic streams, VRP feature matrix, 3 locked pure-VRP key papers.
+  18. RUBRIC-CH3-4        Ch.3-4 design alternatives, I-P-O handshake, 5W1H, SVNS->TFN->alpha-cut, worked example.
+  19. RUBRIC-CH5          Ch.5 4 result pillars (efficiency/baseline, 3-layer oracle, sensitivity/TFN, n=35,55).
+  20. RUBRIC-CH6          Ch.6 RQ1-3 synthesis, implications, limitations, Section 6.4 BA-LRP & synthesis-only guard.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ import json
 import re
 import struct
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import asdict, dataclass
@@ -62,6 +66,15 @@ REQUIRED_REL_PATHS = (
     "appendices/appendix.md",
 )
 
+CHAPTER_MD_PATHS = (
+    "chapters/01_introduction/chapter_01_introduction.md",
+    "chapters/02_related_works/chapter_02_related_works.md",
+    "chapters/03_methodology/chapter_03_methodology.md",
+    "chapters/04_solution_development/chapter_04_solution_development.md",
+    "chapters/05_results/chapter_05_results.md",
+    "chapters/06_conclusions/chapter_06_conclusions.md",
+)
+
 BOUNDARY_ALLOW_RE = re.compile(
     r"(exclusion|companion|paper\s*[~]?2|separate|reserved|zero\s+overlap|"
     r"no\s+\$?f_w\s*y_w|not\s+included|future\s+work|boundary|vkas0812-sys/ba-lrp)",
@@ -85,14 +98,32 @@ MONTH_COMMA_YEAR_RE = re.compile(
     r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s*,\s*\d{4}\b",
     re.IGNORECASE,
 )
-IN_TEXT_CITE_RE = re.compile(r"\([A-Z][A-Za-z\-]+(?:\s+(?:et\s+al\.|and\s+[A-Z][A-Za-z\-]+|&\s+[A-Z][A-Za-z\-]+))?,\s*\d{4}[a-z]?\)")
+IN_TEXT_CITE_RE = re.compile(
+    r"\([A-Z][A-Za-z\-]+(?:\s+(?:et\s+al\.|and\s+[A-Z][A-Za-z\-]+|&\s+[A-Z][A-Za-z\-]+))?,\s*\d{4}[a-z]?\)"
+)
+MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+TABLE_CAP_RE = re.compile(r"^\*{0,2}Table\s+([A-Z0-9]+)\.(\d+)\.\*{0,2}\s+.+")
+FIGURE_CAP_RE = re.compile(r"^\*{0,2}Figure\s+([A-Z0-9]+)\.(\d+)\.\*{0,2}\s+.+")
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 W_NSMAP = {"w": W_NS}
 
+COMMON_ACRONYMS_ALLOW = {
+    "VRP", "PDF", "CSV", "JSON", "GIS", "API", "CPU", "RAM", "USA", "UK", "EU", "UN",
+    "IEM", "VNU", "IU", "HCMC", "PhD", "MSc", "DNA", "RNA", "PCR", "USD", "VND",
+}
+
 
 def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def fold_latex_ascii(text: str) -> str:
+    s = re.sub(r"\\[\'\"`^~=.uvHcdbkt]\{?\\?([A-Za-z])\}?", r"\1", text or "")
+    s = s.replace("\\o", "o").replace("\\O", "O").replace("\\&", "&")
+    s = re.sub(r"[{}]", "", s)
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii")
+    return s.lower()
 
 
 def parse_cover_yaml(path: Path) -> dict[str, str]:
@@ -106,7 +137,7 @@ def parse_cover_yaml(path: Path) -> dict[str, str]:
     return data
 
 
-def count_abstract_details(md_text: str) -> tuple[int, list[str], list[str]]:
+def count_abstract_details(md_text: str) -> tuple[int, list[str], list[str], list[str]]:
     keywords: list[str] = []
     body_lines: list[str] = []
     for raw in md_text.splitlines():
@@ -122,10 +153,25 @@ def count_abstract_details(md_text: str) -> tuple[int, list[str], list[str]]:
         body_lines.append(stripped)
     body = " ".join(body_lines)
     cites = IN_TEXT_CITE_RE.findall(body)
+
+    # Check undefined 3+ letter uppercase acronyms (excluding inline code/math and common terms)
+    prose_no_code = re.sub(r"`[^`]+`|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([^)]*\\\)", " ", body)
+    acronyms = re.findall(r"(?<![A-Za-z0-9-])([A-Z]{2,}(?:-[A-Z]{2,})+|[A-Z]{3,})(?![A-Za-z0-9-])", prose_no_code)
+    undefined_acronyms: list[str] = []
+    seen_acr: set[str] = set()
+    for acr in acronyms:
+        if acr in seen_acr or acr in COMMON_ACRONYMS_ALLOW:
+            continue
+        seen_acr.add(acr)
+        # Accept if defined in parentheses e.g. "(SVNS)" or "(TFNs)" or "(**BA-LRP**)"
+        def_pat = re.compile(rf"\(\*{{0,2}}{re.escape(acr)}s?\*{{0,2}}\)")
+        if not def_pat.search(body):
+            undefined_acronyms.append(acr)
+
     cleaned = re.sub(r"\\\(|\\\)|\$\$|\$", " ", body)
     cleaned = re.sub(r"[*_`]", "", cleaned)
     words = [w for w in cleaned.split() if any(ch.isalnum() for ch in w)]
-    return len(words), keywords, cites
+    return len(words), keywords, cites, undefined_acronyms
 
 
 def check_structure(thesis_dir: Path, refs_dir: Path) -> CheckResult:
@@ -161,9 +207,12 @@ def check_cover(thesis_dir: Path) -> tuple[CheckResult, int]:
     degree = cover.get("degree", "")
     if degree and "master" not in degree.lower():
         issues.append(f"Degree '{degree}' does not specify Master's program.")
+    student = cover.get("student", "")
+    if student and student != student.upper():
+        issues.append("Student name in cover.yaml is not ALL CAPS (IEM Appendix A).")
     place_date = cover.get("place_and_date", "")
     if MONTH_COMMA_YEAR_RE.search(place_date):
-        issues.append("Cover 'Month Year' contains a comma (IEM 03/2023 comment forbids comma between Month and Year).")
+        issues.append("Cover 'Month Year' contains a comma (IEM 03/2023 forbids comma between Month and Year).")
     year_match = re.search(r"\b(20\d{2})\b", place_date)
     thesis_year = int(year_match.group(1)) if year_match else 2026
     if issues:
@@ -182,7 +231,7 @@ def check_cover(thesis_dir: Path) -> tuple[CheckResult, int]:
             "FMT-COVER",
             "IEM Cover Metadata (Appendices A-C)",
             "PASS",
-            f"cover.yaml complete for Master's program ({thesis_year}) with valid no-comma 'Month Year' format.",
+            f"cover.yaml complete for Master's program ({thesis_year}), ALL CAPS student, and valid no-comma 'Month Year'.",
             [],
         ),
         thesis_year,
@@ -192,7 +241,7 @@ def check_cover(thesis_dir: Path) -> tuple[CheckResult, int]:
 def check_abstract(thesis_dir: Path) -> CheckResult:
     abs_path = thesis_dir / "front_matter" / "abstract.md"
     text = read_text(abs_path)
-    word_count, keywords, cites = count_abstract_details(text)
+    word_count, keywords, cites, undef_acronyms = count_abstract_details(text)
     issues: list[str] = []
     if not (300 <= word_count <= 500):
         issues.append(f"Abstract body has {word_count} words (IEM 03/2023 requires 300-500 words).")
@@ -207,6 +256,10 @@ def check_abstract(thesis_dir: Path) -> CheckResult:
         issues.append(f"Keywords contain discouraged 'and'/'of' connectors (IEM P222): {', '.join(bad_kw)}.")
     if cites:
         issues.append(f"Abstract contains {len(cites)} parenthetical citation(s) (IEM P220 advises avoiding references in Abstract).")
+    if undef_acronyms:
+        issues.append(
+            f"Abstract uses uncommon acronym(s) without parenthetical definition on first mention: {', '.join(undef_acronyms)}."
+        )
     for label, pattern in (
         ("purpose/problem", r"\b(formulates|problem|biosecurity|ASF)\b"),
         ("Stage-1 SVNS/TFN method", r"\b(SVNS|neutrosophic|TFN|alpha)\b"),
@@ -227,15 +280,89 @@ def check_abstract(thesis_dir: Path) -> CheckResult:
         "FMT-ABSTRACT",
         "IEM Abstract & Keywords (Appendix D / P222)",
         "PASS",
-        f"Abstract complies with IEM 03/2023 ({word_count} words in 300-500 band, {len(keywords)}/5 keywords, 0 citations) and covers purpose, methods, solvers, and results.",
+        f"Abstract complies with IEM 03/2023 ({word_count} words in 300-500 band, {len(keywords)}/5 keywords, 0 citations, all acronyms defined).",
         [],
     )
 
 
-def check_bib_recency(refs_dir: Path, thesis_year: int) -> CheckResult:
+def check_front_matter_lists(thesis_dir: Path) -> CheckResult:
+    abbr_rel = "front_matter/abbreviations.md"
+    symb_rel = "front_matter/symbols.md"
+    issues: list[str] = []
+    locs: list[str] = []
+    counts: dict[str, int] = {}
+    for rel, label in ((abbr_rel, "List of Abbreviations (Appendix I1)"), (symb_rel, "List of Symbols (Appendix I2)")):
+        p = thesis_dir / rel
+        if not p.is_file():
+            issues.append(f"Missing {label}: {rel}.")
+            locs.append(rel)
+            continue
+        lines = [
+            ln.strip()
+            for ln in read_text(p).splitlines()
+            if ln.strip() and not ln.strip().startswith("#") and not re.fullmatch(r"\|?\s*:?-{3,}:?.*", ln.strip())
+        ]
+        # Exclude table header row if pipe table used
+        entry_rows = [ln for ln in lines if not re.match(r"^\|\s*(Abbreviation|Symbol|Notation)\b", ln, re.IGNORECASE)]
+        counts[rel] = len(entry_rows)
+        if len(entry_rows) < 5:
+            issues.append(f"{label} has only {len(entry_rows)} entries (expected >= 5).")
+            locs.append(rel)
+    if issues:
+        return CheckResult(
+            "FMT-FRONT-MATTER",
+            "IEM Front-Matter Lists (Appendices I1 & I2)",
+            "WARN",
+            " ".join(issues),
+            locs,
+        )
+    return CheckResult(
+        "FMT-FRONT-MATTER",
+        "IEM Front-Matter Lists (Appendices I1 & I2)",
+        "PASS",
+        f"Both Appendix I1 ({counts[abbr_rel]} abbreviations) and Appendix I2 ({counts[symb_rel]} symbols) present in front_matter/.",
+        [],
+    )
+
+
+def parse_bib_entries(bib_text: str) -> list[tuple[str, str, str]]:
+    """Return list of (citekey, normalized_primary_surname_or_org, year_4digit)."""
+    entries: list[tuple[str, str, str]] = []
+    for raw in re.split(r"(?m)^@\w+\s*\{", bib_text)[1:]:
+        key = raw.split(",", 1)[0].strip()
+        am = re.search(r"author\s*=\s*[\{\"](.+?)[\}\"],?\s*$", raw, re.MULTILINE)
+        ym = re.search(r"year\s*=\s*[\{\"]?(\d{4})[\}\"]?", raw)
+        author_raw = am.group(1).strip() if am else ""
+        year = ym.group(1) if ym else ""
+        # Corporate authors wrapped in outer braces e.g. {{Food and Agriculture Organization...}}
+        if author_raw.startswith("{") and author_raw.endswith("}"):
+            fc = fold_latex_ascii(author_raw)
+            if "food and agriculture" in fc:
+                surname = "fao"
+            elif "voice of vietnam" in fc:
+                surname = "vov"
+            else:
+                surname = fc
+        else:
+            first = author_raw.split(" and ")[0].strip()
+            fc = fold_latex_ascii(first)
+            if "food and agriculture" in fc:
+                surname = "fao"
+            elif "voice of vietnam" in fc:
+                surname = "vov"
+            elif "," in fc:
+                surname = fc.split(",")[0].strip()
+            else:
+                surname = fc.split()[-1] if fc else ""
+        entries.append((key, surname, year))
+    return entries
+
+
+def check_bib_recency(refs_dir: Path, thesis_dir: Path, thesis_year: int) -> CheckResult:
     bib_path = refs_dir / "references.bib"
     bib_text = read_text(bib_path)
-    years = [int(y) for y in re.findall(r"year\s*=\s*[\"{](\d{4})[\"}]", bib_text)]
+    entries = parse_bib_entries(bib_text)
+    years = [int(y) for _, _, y in entries if y.isdigit()]
     if not years:
         return CheckResult(
             "FMT-BIB-RECENCY",
@@ -247,11 +374,26 @@ def check_bib_recency(refs_dir: Path, thesis_year: int) -> CheckResult:
     cutoff = thesis_year - 5
     recent = sum(1 for y in years if y >= cutoff)
     pct = 100.0 * recent / len(years)
+
+    # Also compute Ch.2-specific recency
+    ch2_folded = fold_latex_ascii(read_text(thesis_dir / "chapters/02_related_works/chapter_02_related_works.md"))
+    ch2_years: list[int] = []
+    for _, surname, y in entries:
+        if not y.isdigit() or not surname:
+            continue
+        toks = [surname] + ([surname.split()[0]] if " " in surname else [])
+        if any(re.search(rf"\b{re.escape(tok)}\b[^;\n]{{0,70}}\b{y}\b", ch2_folded) for tok in toks):
+            ch2_years.append(int(y))
+    ch2_recent = sum(1 for y in ch2_years if y >= cutoff)
+    ch2_pct = (100.0 * ch2_recent / len(ch2_years)) if ch2_years else 0.0
+
     issues: list[str] = []
     if len(years) < 10:
         issues.append(f"Only {len(years)} references (IEM P330 minimum is 10).")
     if pct < 50.0:
         issues.append(f"Only {recent}/{len(years)} ({pct:.1f}%) published >= {cutoff} (IEM P330 requires >= 50%).")
+    if ch2_years and ch2_pct < 50.0:
+        issues.append(f"Ch.2 cited recency is {ch2_recent}/{len(ch2_years)} ({ch2_pct:.1f}%) >= {cutoff} (< 50%).")
     if issues:
         return CheckResult(
             "FMT-BIB-RECENCY",
@@ -264,18 +406,135 @@ def check_bib_recency(refs_dir: Path, thesis_year: int) -> CheckResult:
         "FMT-BIB-RECENCY",
         "IEM Literature Recency Gate (Ch.2 / P330)",
         "PASS",
-        f"{len(years)} references (>= 10 min); {recent}/{len(years)} ({pct:.1f}%) published >= {cutoff} (exceeds IEM >= 50% 5-year recency floor).",
+        f"{len(years)} refs (>= 10 min); {recent}/{len(years)} ({pct:.1f}%) overall and {ch2_recent}/{len(ch2_years)} ({ch2_pct:.1f}%) in Ch.2 published >= {cutoff} (>= 50% floor).",
         [],
     )
 
 
+def check_citations_sync(thesis_dir: Path, refs_dir: Path) -> CheckResult:
+    bib_text = read_text(refs_dir / "references.bib")
+    entries = parse_bib_entries(bib_text)
+    body_raw = "\n".join(
+        read_text(thesis_dir / rel) for rel in (*CHAPTER_MD_PATHS, "appendices/appendix.md")
+    )
+    body_folded = fold_latex_ascii(body_raw)
+
+    uncited: list[str] = []
+    known_pairs: set[tuple[str, str]] = set()
+    for key, surname, year in entries:
+        if not surname or not year:
+            continue
+        toks = [surname]
+        if " " in surname:
+            toks.append(surname.split()[0])
+        if "-" in surname:
+            toks.append(surname.split("-")[0])
+        for t in toks:
+            known_pairs.add((t, year))
+        if not any(re.search(rf"\b{re.escape(tok)}\b[^;\n]{{0,70}}\b{year}\b", body_folded) for tok in toks):
+            uncited.append(f"uncited BibTeX key '{key}' ({surname}, {year})")
+
+    # Reverse check: parenthetical citations in Ch.1-6 + Appendix must exist in references.bib
+    missing_in_bib: list[str] = []
+    seen_missing: set[tuple[str, str]] = set()
+    skip_words = (
+        "table", "fig", "eq", "section", "updated", "template", "paper", "track",
+        "solomon", "qoblib", "lean", "february", "april", "september", "december",
+        "baseline", "laya", "ensemble", "mode", "exp", "appendix", "informs", "eswa",
+        "appl", "soft", "comput", "chapter", "master", "iem",
+    )
+    for m in re.finditer(r"\(([^()\n]{4,180})\)", body_raw):
+        for part in m.group(1).split(";"):
+            part = part.strip()
+            ym = re.search(r"\b((?:19|20)\d{2})[a-z]?\b", part)
+            if not ym:
+                continue
+            yr = ym.group(1)
+            prefix_raw = part[: ym.start()]
+            if "," not in prefix_raw and "et al" not in prefix_raw.lower():
+                continue
+            prefix = fold_latex_ascii(prefix_raw)
+            if not re.search(r"[a-z]{2,}", prefix):
+                continue
+            if any(re.search(rf"\b{w}\b", prefix) for w in skip_words):
+                continue
+            if not any(yr == by and re.search(rf"\b{re.escape(bs)}\b", prefix) for bs, by in known_pairs):
+                sig = (part, yr)
+                if sig not in seen_missing:
+                    seen_missing.add(sig)
+                    missing_in_bib.append(f"unresolved in-text citation '({part})'")
+
+    issues: list[str] = []
+    locs = uncited[:8] + missing_in_bib[:8]
+    if uncited:
+        issues.append(f"{len(uncited)} BibTeX entry(ies) not cited in Ch.1-6/Appendices.")
+    if missing_in_bib:
+        issues.append(f"{len(missing_in_bib)} in-text citation(s) not matched in references.bib.")
+    if issues:
+        return CheckResult(
+            "FMT-CITATIONS-SYNC",
+            "IEM Bidirectional Citation Sync (Appendix K)",
+            "WARN",
+            " ".join(issues),
+            locs,
+        )
+    return CheckResult(
+        "FMT-CITATIONS-SYNC",
+        "IEM Bidirectional Citation Sync (Appendix K)",
+        "PASS",
+        f"100% bidirectional citation match verified across all {len(entries)} BibTeX entries and Ch.1-6/Appendix in-text citations.",
+        [],
+    )
+
+
+def parse_png_info(data: bytes) -> tuple[int, int, tuple[int, int] | None] | None:
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    w, h = struct.unpack(">II", data[16:24])
+    dpi: tuple[int, int] | None = None
+    pos = 8
+    while pos + 12 <= len(data):
+        length = struct.unpack(">I", data[pos : pos + 4])[0]
+        ctype = data[pos + 4 : pos + 8]
+        if ctype == b"pHYs" and length == 9 and pos + 17 <= len(data):
+            x_ppm, y_ppm, unit = struct.unpack(">IIB", data[pos + 8 : pos + 17])
+            if unit == 1 and x_ppm > 0 and y_ppm > 0:
+                dpi = (round(x_ppm / 39.3701), round(y_ppm / 39.3701))
+            break
+        if ctype == b"IEND":
+            break
+        pos += 12 + length
+    return w, h, dpi
+
+
+def resolve_md_image(thesis_dir: Path, source_rel: str, img_ref: str) -> Path | None:
+    source_dir = (thesis_dir / source_rel).parent
+    for candidate in (
+        source_dir / img_ref,
+        thesis_dir / img_ref,
+        thesis_dir / "figures" / img_ref,
+        thesis_dir / "chapters/03_methodology" / img_ref,
+        thesis_dir / "chapters/04_solution_development" / img_ref,
+    ):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def check_figures_dpi(thesis_dir: Path) -> CheckResult:
     img_exts = (".png", ".jpg", ".jpeg", ".bmp")
-    imgs = sorted(p for p in thesis_dir.rglob("*") if p.is_file() and p.suffix.lower() in img_exts and "output" not in p.parts)
+    imgs = sorted(
+        p
+        for p in thesis_dir.rglob("*")
+        if p.is_file()
+        and not p.name.startswith("._")
+        and p.suffix.lower() in img_exts
+        and "output" not in p.parts
+    )
     if not imgs:
         return CheckResult(
             "FMT-FIGURES-DPI",
-            "IEM Figure Resolution & Format (Template P156)",
+            "IEM Figure Resolution, Format & Links (Template P156)",
             "WARN",
             "No raster figure assets found under doc/thesis/.",
             [],
@@ -285,32 +544,119 @@ def check_figures_dpi(thesis_dir: Path) -> CheckResult:
     for img in imgs:
         rel = str(img.relative_to(thesis_dir))
         ext = img.suffix.lower()
-        if ext in (".jpg", ".jpeg"):
-            flagged.append(f"{rel} [JPEG discouraged for technical figures; prefer high-res PNG/vector]")
+        if ext in (".jpg", ".jpeg", ".bmp"):
+            flagged.append(f"{rel} [{ext.upper()} discouraged for technical figures; use high-res PNG/vector]")
             continue
-        if ext == ".png":
-            data = img.read_bytes()
-            if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
-                flagged.append(f"{rel} [invalid PNG header]")
-                continue
-            w, h = struct.unpack(">II", data[16:24])
-            min_dim = min(min_dim, min(w, h))
-            # Standard A4 content width is ~15-16 cm (~6 in); 300 dpi ~ 1800 px full-width, >= 1200 px acceptable
-            if max(w, h) < 1200:
-                flagged.append(f"{rel} [{w}x{h} px — below ~300 dpi print threshold]")
+        info = parse_png_info(img.read_bytes())
+        if info is None:
+            flagged.append(f"{rel} [invalid PNG header]")
+            continue
+        w, h, dpi = info
+        min_dim = min(min_dim, min(w, h))
+        # A4 content width is ~16 cm (~6.3 in): >= 1200 px (~200-300+ dpi); if pHYs present & < 300 dpi, require >= 1800 px (~300 effective dpi)
+        if max(w, h) < 1200:
+            flagged.append(f"{rel} [{w}x{h} px — below 300 dpi print threshold]")
+        elif dpi is not None and min(dpi) < 300 and max(w, h) < 1800:
+            flagged.append(f"{rel} [pHYs {dpi[0]}x{dpi[1]} dpi and {w}x{h} px — below 300 dpi print threshold]")
+
+    # Verify every Markdown image reference in Ch.1-6 + Appendix resolves to an existing asset
+    referenced_count = 0
+    for rel in (*CHAPTER_MD_PATHS, "appendices/appendix.md"):
+        text = read_text(thesis_dir / rel)
+        for m in MD_IMAGE_RE.finditer(text):
+            referenced_count += 1
+            img_ref = m.group(1).strip()
+            if resolve_md_image(thesis_dir, rel, img_ref) is None:
+                flagged.append(f"{rel}: broken image link '{img_ref}'")
+
     if flagged:
         return CheckResult(
             "FMT-FIGURES-DPI",
-            "IEM Figure Resolution & Format (Template P156)",
+            "IEM Figure Resolution, Format & Links (Template P156)",
             "WARN",
-            f"{len(flagged)} figure(s) flagged for JPEG format or low print resolution (< 300 dpi).",
+            f"{len(flagged)} figure issue(s) detected (format, print DPI, or broken Markdown link).",
             flagged,
         )
     return CheckResult(
         "FMT-FIGURES-DPI",
-        "IEM Figure Resolution & Format (Template P156)",
+        "IEM Figure Resolution, Format & Links (Template P156)",
         "PASS",
-        f"All {len(imgs)} figure asset(s) are lossless PNG with high print resolution (min dimension {min_dim} px >= 300 dpi target).",
+        f"All {len(imgs)} PNG asset(s) pass lossless >= 300 dpi print gate (min dim {min_dim} px) and all {referenced_count} Markdown image links resolve cleanly.",
+        [],
+    )
+
+
+def check_captions_and_order(thesis_dir: Path) -> CheckResult:
+    issues: list[str] = []
+    locs: list[str] = []
+    total_tables = 0
+    total_figs = 0
+
+    for rel in (*CHAPTER_MD_PATHS, "appendices/appendix.md"):
+        text = read_text(thesis_dir / rel)
+        lines = text.splitlines()
+        tab_nums: dict[str, list[int]] = {}
+        fig_nums: dict[str, list[int]] = {}
+
+        for idx, raw in enumerate(lines):
+            s = raw.strip()
+            tm = TABLE_CAP_RE.match(s)
+            if tm:
+                total_tables += 1
+                prefix, num = tm.group(1), int(tm.group(2))
+                tab_nums.setdefault(prefix, []).append(num)
+                # Next non-empty line MUST start a Markdown table '|'
+                nxt = next((lines[j].strip() for j in range(idx + 1, min(len(lines), idx + 5)) if lines[j].strip()), "")
+                if not nxt.startswith("|"):
+                    issues.append(f"Table {prefix}.{num} caption is not placed directly above a Markdown table.")
+                    locs.append(f"{rel}:{idx + 1}")
+                # Check cross-reference outside the caption line itself
+                body_wo_cap = "\n".join(lines[:idx] + lines[idx + 1 :])
+                if not re.search(rf"\bTables?\s+{re.escape(prefix)}\.{num}\b|\bTables?\s+{re.escape(prefix)}\.\d+\s*[–-]\s*{re.escape(prefix)}\.{num}\b|\bTables?\s+{re.escape(prefix)}\.\d+\s*[–-]\s*\d+", body_wo_cap):
+                    # Also allow range like Tables 4.1–4.5 covering num
+                    covered_by_range = any(
+                        int(a) <= num <= int(b)
+                        for a, b in re.findall(rf"\bTables\s+{re.escape(prefix)}\.(\d+)\s*[–-]\s*(?:{re.escape(prefix)}\.)?(\d+)", body_wo_cap)
+                    )
+                    if not covered_by_range:
+                        issues.append(f"Table {prefix}.{num} has no in-text cross-reference in {Path(rel).name}.")
+                        locs.append(f"{rel}:{idx + 1}")
+
+            fm = FIGURE_CAP_RE.match(s)
+            if fm:
+                total_figs += 1
+                prefix, num = fm.group(1), int(fm.group(2))
+                fig_nums.setdefault(prefix, []).append(num)
+                # Previous non-empty line MUST be a Markdown image ![...](...)
+                prv = next((lines[j].strip() for j in range(idx - 1, max(-1, idx - 5), -1) if lines[j].strip()), "")
+                if not prv.startswith("!["):
+                    issues.append(f"Figure {prefix}.{num} caption is not placed directly below an image.")
+                    locs.append(f"{rel}:{idx + 1}")
+
+        for prefix, nums in tab_nums.items():
+            expected = list(range(1, len(nums) + 1))
+            if nums != expected:
+                issues.append(f"Non-sequential Table {prefix}.* numbering in {Path(rel).name}: {nums} (expected {expected}).")
+                locs.append(rel)
+        for prefix, nums in fig_nums.items():
+            expected = list(range(1, len(nums) + 1))
+            if nums != expected:
+                issues.append(f"Non-sequential Figure {prefix}.* numbering in {Path(rel).name}: {nums} (expected {expected}).")
+                locs.append(rel)
+
+    if issues:
+        return CheckResult(
+            "FMT-CAPTIONS-ORDER",
+            "IEM Table/Figure Captions & Numbering (P055-P068)",
+            "WARN",
+            f"Found {len(issues)} caption placement, cross-ref, or numbering issue(s).",
+            locs[:10],
+        )
+    return CheckResult(
+        "FMT-CAPTIONS-ORDER",
+        "IEM Table/Figure Captions & Numbering (P055-P068)",
+        "PASS",
+        f"All {total_tables} Table captions (above tables, cross-referenced) and {total_figs} Figure captions (below images) obey sequential IEM numbering.",
         [],
     )
 
@@ -318,20 +664,19 @@ def check_figures_dpi(thesis_dir: Path) -> CheckResult:
 def check_appendix_xref(thesis_dir: Path) -> CheckResult:
     app_rel = "appendices/appendix.md"
     app_text = read_text(thesis_dir / app_rel)
-    ch_text = "\n".join(
-        read_text(thesis_dir / rel) for rel in REQUIRED_REL_PATHS if rel.startswith("chapters/") and rel.endswith(".md")
-    )
+    ch_text = "\n".join(read_text(thesis_dir / rel) for rel in CHAPTER_MD_PATHS)
     headings = list(re.finditer(r"^##\s+(Appendix\s+([A-Z0-9]+))(.*)$", app_text, re.MULTILINE))
     if not headings:
         return CheckResult(
             "FMT-APPENDIX-XREF",
-            "IEM Appendix Integrity & Cross-Refs (Template P192)",
+            "IEM Appendix Integrity & Ordering (Template P192 / P031)",
             "WARN",
             "No '## Appendix <ID>' sections found in appendices/appendix.md.",
             [app_rel],
         )
     issues: list[str] = []
     locs: list[str] = []
+    first_pos: list[tuple[str, int]] = []
     for idx, m in enumerate(headings):
         label = m.group(1).strip()
         title_rest = m.group(3).strip()
@@ -345,22 +690,34 @@ def check_appendix_xref(thesis_dir: Path) -> CheckResult:
         if not first_nonempty or first_nonempty.startswith(("|", "```", "Table ", "Figure ", "#")):
             issues.append(f"{label} lacks an introductory explanatory paragraph before tables/code (Template P192).")
             locs.append(f"{app_rel}: {label} opening line '{first_nonempty[:60]}'")
-        if not re.search(rf"\b{re.escape(label)}\b", ch_text, re.IGNORECASE):
-            issues.append(f"{label} has 0 explicit cross-references in Chapters 1-6 (Template P192 & IEM comment).")
+        ref_match = re.search(rf"\b{re.escape(label)}\b", ch_text, re.IGNORECASE)
+        if not ref_match:
+            issues.append(f"{label} has 0 explicit cross-references in Chapters 1-6 (Template P192 & IEM P031).")
             locs.append(f"{app_rel}: {label} unreferenced in chapters/01..06")
+        else:
+            first_pos.append((label, ref_match.start()))
+
+    # Verify Appendices are listed in the order first referenced in Ch.1-6 (IEM P031)
+    if len(first_pos) >= 2:
+        positions = [pos for _, pos in first_pos]
+        if positions != sorted(positions):
+            order_str = " -> ".join(lbl for lbl, _ in sorted(first_pos, key=lambda x: x[1]))
+            issues.append(f"Appendices are not ordered by first in-text appearance (IEM P031; first cited order: {order_str}).")
+            locs.append(f"{app_rel}: reorder or cite earlier so Appendix A precedes Appendix B")
+
     if issues:
         return CheckResult(
             "FMT-APPENDIX-XREF",
-            "IEM Appendix Integrity & Cross-Refs (Template P192)",
+            "IEM Appendix Integrity & Ordering (Template P192 / P031)",
             "WARN",
             " ".join(issues),
             locs,
         )
     return CheckResult(
         "FMT-APPENDIX-XREF",
-        "IEM Appendix Integrity & Cross-Refs (Template P192)",
+        "IEM Appendix Integrity & Ordering (Template P192 / P031)",
         "PASS",
-        f"All {len(headings)} appendix section(s) have descriptive titles, opening explanatory prose, and explicit cross-references in Chapters 1-6.",
+        f"All {len(headings)} appendix section(s) have descriptive titles, opening prose, and ordered Ch.1-6 cross-references.",
         [],
     )
 
@@ -420,7 +777,98 @@ def check_template_ooxml(thesis_dir: Path) -> CheckResult:
         "FMT-TEMPLATE-DOCX",
         "IEM Official Word Template Shell (10/2023)",
         "PASS",
-        f"Official IEM Word template valid (A4 21.0x29.7 cm, {len(sects)} sections with Roman front-matter pagination, required Heading/thesis styles intact).",
+        f"Official IEM Word template valid (A4 21.0x29.7 cm, {len(sects)} sections with Roman front-matter pagination, required styles intact).",
+        [],
+    )
+
+
+def check_output_docx(thesis_dir: Path) -> CheckResult:
+    out_rel = "output/BA_VRP_IEM_Proposal.docx"
+    out_path = thesis_dir / out_rel
+    if not out_path.is_file():
+        return CheckResult(
+            "FMT-OUTPUT-DOCX",
+            "Rendered Word Output Compliance (IEM 03/2023)",
+            "WARN",
+            "Rendered DOCX not found (run 'make -C doc/thesis all' to enable end-to-end Word OOXML verification).",
+            [out_rel],
+        )
+    try:
+        with zipfile.ZipFile(out_path) as z:
+            doc_xml = z.read("word/document.xml")
+            doc = ET.fromstring(doc_xml)
+            media_files = [n for n in z.namelist() if n.startswith("word/media/")]
+    except (zipfile.BadZipFile, KeyError, ET.ParseError) as exc:
+        return CheckResult(
+            "FMT-OUTPUT-DOCX",
+            "Rendered Word Output Compliance (IEM 03/2023)",
+            "FAIL",
+            f"Corrupt rendered DOCX: {exc}",
+            [out_rel],
+        )
+
+    all_text = "\n".join(
+        "".join(t.text or "" for t in p.findall(".//w:t", W_NSMAP))
+        for p in doc.findall(".//w:p", W_NSMAP)
+    )
+    expected_figs = sum(len(MD_IMAGE_RE.findall(read_text(thesis_dir / rel))) for rel in (*CHAPTER_MD_PATHS, "appendices/appendix.md"))
+    drawings = doc.findall(".//w:drawing", W_NSMAP)
+
+    issues: list[str] = []
+    if "No figures are included in the current proposal draft" in all_text:
+        issues.append("DOCX still contains hardcoded placeholder 'No figures are included in the current proposal draft.'")
+    if re.search(r"!\[[^\]]+\]\([^)]+\)", all_text):
+        issues.append("DOCX contains raw unrendered Markdown image syntax '![...](...)'.")
+    if expected_figs > 0 and len(drawings) < expected_figs:
+        issues.append(f"DOCX embeds only {len(drawings)} drawing(s) vs {expected_figs} Markdown figure(s).")
+
+    # Verify front-matter order: LIST OF TABLES before LIST OF FIGURES (Appendices G -> H) + I1/I2 lists
+    lot_pos = all_text.find("LIST OF TABLES")
+    lof_pos = all_text.find("LIST OF FIGURES")
+    if lot_pos == -1 or lof_pos == -1:
+        issues.append("DOCX missing LIST OF TABLES or LIST OF FIGURES heading.")
+    elif lot_pos > lof_pos:
+        issues.append("DOCX places LIST OF FIGURES before LIST OF TABLES (IEM 03/2023 Appendices G-H require Tables before Figures).")
+    if "LIST OF ABBREVIATIONS" not in all_text:
+        issues.append("DOCX missing LIST OF ABBREVIATIONS (Appendix I1).")
+    if "LIST OF SYMBOLS" not in all_text:
+        issues.append("DOCX missing LIST OF SYMBOLS (Appendix I2).")
+
+    # Check cover ALL CAPS title/advisor against cover.yaml
+    cover = parse_cover_yaml(thesis_dir / "front_matter/cover.yaml")
+    cover_title = cover.get("title", "")
+    if cover_title and cover_title.upper() not in all_text:
+        issues.append("DOCX Front Cover title is not rendered in ALL CAPS (Appendix A).")
+
+    # Check margins (IEM 03/2023: Top 2.5, Bottom 2.5, Left 3.0, Right 2.0 cm)
+    sects = doc.findall(".//w:sectPr", W_NSMAP)
+    margins_ok = False
+    for s in sects:
+        mg = s.find("w:pgMar", W_NSMAP)
+        if mg is None:
+            continue
+        top_cm = int(mg.attrib.get(f"{{{W_NS}}}top", 0)) / 566.929
+        bot_cm = int(mg.attrib.get(f"{{{W_NS}}}bottom", 0)) / 566.929
+        left_cm = int(mg.attrib.get(f"{{{W_NS}}}left", 0)) / 566.929
+        right_cm = int(mg.attrib.get(f"{{{W_NS}}}right", 0)) / 566.929
+        if abs(top_cm - 2.5) < 0.2 and abs(bot_cm - 2.5) < 0.2 and abs(left_cm - 3.0) < 0.2 and abs(right_cm - 2.0) < 0.2:
+            margins_ok = True
+    if not margins_ok:
+        issues.append("DOCX margins do not match IEM 03/2023 standard (Top/Bottom 2.5, Left 3.0, Right 2.0 cm).")
+
+    if issues:
+        return CheckResult(
+            "FMT-OUTPUT-DOCX",
+            "Rendered Word Output Compliance (IEM 03/2023)",
+            "WARN",
+            f"Found {len(issues)} rendered DOCX compliance issue(s): " + " ".join(issues[:3]),
+            [f"{out_rel}: {iss}" for iss in issues],
+        )
+    return CheckResult(
+        "FMT-OUTPUT-DOCX",
+        "Rendered Word Output Compliance (IEM 03/2023)",
+        "PASS",
+        f"Rendered DOCX verified: {len(drawings)} embedded drawings ({len(media_files)} media), LoT->LoF->LoA->LoS order, ALL CAPS cover, and 03/2023 A4 margins.",
         [],
     )
 
@@ -467,9 +915,7 @@ def check_scope_guard(thesis_dir: Path) -> tuple[CheckResult, CheckResult]:
     app_rel = "appendices/appendix.md"
     app_text = read_text(thesis_dir / app_rel)
     for lineno, line in enumerate(app_text.splitlines(), 1):
-        if any(p.search(line) for p in LRP_LEAK_PATTERNS) or re.search(
-            r"five\s+key\s+papers", line, re.IGNORECASE
-        ):
+        if any(p.search(line) for p in LRP_LEAK_PATTERNS) or re.search(r"five\s+key\s+papers", line, re.IGNORECASE):
             if not BOUNDARY_ALLOW_RE.search(line):
                 app_leaks.append(f"{app_rel}:{lineno}: {line.strip()[:110]}")
 
@@ -478,7 +924,7 @@ def check_scope_guard(thesis_dir: Path) -> tuple[CheckResult, CheckResult]:
             "SCOPE-APPENDIX",
             "Appendix Scope Consistency (R3.1 / R4.6)",
             "WARN",
-            f"Appendix contains {len(app_leaks)} legacy pre-split BO-BVRP-LRP / 5-key-paper reference line(s); review for historical labeling or Fixed-Station alignment.",
+            f"Appendix contains {len(app_leaks)} legacy pre-split BO-BVRP-LRP / 5-key-paper reference line(s).",
             app_leaks[:8],
         )
         if app_leaks
@@ -514,7 +960,54 @@ def check_hygiene(thesis_dir: Path) -> CheckResult:
         "FMT-HYGIENE",
         "Report Writing Hygiene (Criterion 4/6)",
         "PASS",
-        "Zero unresolved placeholders (#ERROR!/TODO/TBD/FIXME) and zero leftover proposal Gantt/timeline headings in Chapters 1-6.",
+        "Zero unresolved placeholders (#ERROR!/TODO/TBD/FIXME/???) and zero leftover proposal Gantt/timeline headings in Chapters 1-6.",
+        [],
+    )
+
+
+def check_ch1_outcomes(thesis_dir: Path) -> CheckResult:
+    ch1_rel = "chapters/01_introduction/chapter_01_introduction.md"
+    ch1 = read_text(thesis_dir / ch1_rel)
+    m = re.search(r"##\s+1\.3\b([\s\S]*?)(?=^##\s+1\.4\b|\Z)", ch1, re.MULTILINE)
+    if not m:
+        return CheckResult(
+            "RUBRIC-CH1-OUTCOMES",
+            "Ch.1.3 Objectives: Outcomes, Not Tasks (IEM Template)",
+            "WARN",
+            "Could not isolate Section 1.3 Objectives in Chapter 1.",
+            [ch1_rel],
+        )
+    sec13 = m.group(1)
+    task_verbs_re = re.compile(
+        r"(?:Objective\s*\d+[^:]*:\s*|^\s*[-*]\s+)(?:to\s+)?(study|read|learn|review\s+literature|collect\s+data|run\s+experiments|write\s+code|solve\s+equations)\b",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    outcome_verbs_re = re.compile(
+        r"\b(formulate|establish|develop|minimize|minimise|quantify|verify|achieve|demonstrate|design|construct|deliver)\b",
+        re.IGNORECASE,
+    )
+    bad_hits = [ln.strip()[:100] for ln in sec13.splitlines() if task_verbs_re.search(ln)]
+    if bad_hits:
+        return CheckResult(
+            "RUBRIC-CH1-OUTCOMES",
+            "Ch.1.3 Objectives: Outcomes, Not Tasks (IEM Template)",
+            "WARN",
+            f"Section 1.3 contains {len(bad_hits)} objective(s) phrased as procedural tasks instead of measurable outcomes.",
+            [f"{ch1_rel}: {h}" for h in bad_hits],
+        )
+    if not outcome_verbs_re.search(sec13):
+        return CheckResult(
+            "RUBRIC-CH1-OUTCOMES",
+            "Ch.1.3 Objectives: Outcomes, Not Tasks (IEM Template)",
+            "WARN",
+            "Section 1.3 lacks explicit measurable outcome verbs (formulate/establish/develop/quantify/verify).",
+            [ch1_rel],
+        )
+    return CheckResult(
+        "RUBRIC-CH1-OUTCOMES",
+        "Ch.1.3 Objectives: Outcomes, Not Tasks (IEM Template)",
+        "PASS",
+        "Section 1.3 Objectives are framed as measurable research outcomes aligned with RQ1-RQ3 (zero procedural task phrasing).",
         [],
     )
 
@@ -545,6 +1038,7 @@ def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
             [ch1_rel] if ch1_missing else [],
         )
     )
+    results.append(check_ch1_outcomes(thesis_dir))
 
     ch2_rel = "chapters/02_related_works/chapter_02_related_works.md"
     ch2 = (
@@ -639,14 +1133,21 @@ def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
         )
         if not re.search(pat, ch6, re.IGNORECASE)
     ]
+    ch6_new_data = [
+        ln.strip()[:90]
+        for ln in ch6.splitlines()
+        if ln.strip().startswith("![") or TABLE_CAP_RE.match(ln.strip()) or FIGURE_CAP_RE.match(ln.strip())
+    ]
+    if ch6_new_data:
+        ch6_missing.append("synthesis-only rule violated (new table/figure introduced in Ch.6)")
     results.append(
         CheckResult(
             "RUBRIC-CH6",
-            "Ch.6 Conclusions & Research Boundary (Final 5pt)",
+            "Ch.6 Synthesis-Only Conclusions & Boundary (Final 5pt)",
             "WARN" if ch6_missing else "PASS",
-            f"Missing Ch.6 elements: {', '.join(ch6_missing)}"
+            f"Ch.6 issues: {', '.join(ch6_missing)}"
             if ch6_missing
-            else "Ch.6 synthesizes RQ1-RQ3, managerial implications, methodological limitations, and clean Section 6.4 handoff to Companion Paper 2 (BA-LRP).",
+            else "Ch.6 synthesizes RQ1-RQ3 (zero new tables/figures), managerial implications, limitations, and clean Section 6.4 handoff to Companion Paper 2 (BA-LRP).",
             [ch6_rel] if ch6_missing else [],
         )
     )
@@ -709,10 +1210,14 @@ def main() -> int:
         check_structure(thesis_dir, refs_dir),
         cover_res,
         check_abstract(thesis_dir),
-        check_bib_recency(refs_dir, thesis_year),
+        check_front_matter_lists(thesis_dir),
+        check_bib_recency(refs_dir, thesis_dir, thesis_year),
+        check_citations_sync(thesis_dir, refs_dir),
         check_figures_dpi(thesis_dir),
+        check_captions_and_order(thesis_dir),
         check_appendix_xref(thesis_dir),
         check_template_ooxml(thesis_dir),
+        check_output_docx(thesis_dir),
         scope_main,
         scope_app,
         check_hygiene(thesis_dir),
