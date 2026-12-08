@@ -24,12 +24,12 @@ Executes a deterministic + qualitative academic audit of `doc/thesis/` against *
 
 ## Audit & Scoring Workflow
 
-### Step 1 — Run Deterministic 15-Gate Pre-Flight Auditor
+### Step 1 — Run Deterministic 20-Gate Pre-Flight Auditor
 
-Execute [scripts/audit_thesis_rubric.py](scripts/audit_thesis_rubric.py) from the repository root before qualitative grading:
+Execute [scripts/audit_thesis_rubric.py](scripts/audit_thesis_rubric.py) from the repository root before qualitative grading (also enforced automatically in `.github/workflows/build-thesis.yml` after `make -C doc/thesis all`):
 
 ```bash
-# Full 15-gate Markdown diagnostic (IEM 03/2023 Format + Template + Scope Guard + Midway/Final Rubric)
+# Full 20-gate Markdown diagnostic (IEM 03/2023 Format + Citation Sync + Captions + Rendered DOCX + Scope + Rubric)
 python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis
 
 # Machine-readable JSON output or strict fail-on-warning gate
@@ -74,7 +74,7 @@ Present audit results using this template (selecting **Midway**, **Final Defense
 ## IEM-IU & Advisor Rubric Audit Report (`BA-VRP`)
 
 - **Target Scope:** [Full Manuscript / Chapter X]
-- **Pre-Flight Script Status:** [PASS / WARN / FAIL] (`X` passed, `Y` warnings, `Z` failures across 15 gates)
+- **Pre-Flight Script Status:** [PASS / WARN / FAIL] (`X` passed, `Y` warnings, `Z` failures across 20 gates)
 - **Fixed-Station `BA-VRP` Scope Guard ($y_w = \bar{y}$):** [CLEAN / LEAKAGE DETECTED]
 - **IEM Assessment Context:** [A2 Midway (>50% pass) / A3 Final (20% Advisor + 20% Reviewer + 60% Committee)]
 

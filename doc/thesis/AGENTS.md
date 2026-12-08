@@ -15,7 +15,7 @@ These rules apply whenever reading, drafting, revising, or auditing thesis files
 - **Never Hand-Edit Generated Artifacts:**
   - `doc/thesis/output/*` (`.docx`, `.pdf`, `.tex`) is built solely by `make -C doc/thesis all`.
   - `doc/references/references.md` is generated solely from `doc/references/references.bib` via `python3 scripts/audit_references/build_ref_views.py doc/references`.
-- **Mandatory Build Check:** After any change in `doc/thesis/`, run `make -C doc/thesis check` (and `make -C doc/thesis all` when Pandoc + XeLaTeX are installed).
+- **Mandatory Build & 20-Gate Audit Check:** After any change in `doc/thesis/`, run `make -C doc/thesis check`, `make -C doc/thesis all` (when Pandoc + XeLaTeX are installed), and `python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis` (also wired into `.github/workflows/build-thesis.yml`).
 
 ## 2. Strict Fixed-Station `BA-VRP` Scope Boundary (`R4.6`)
 
@@ -24,9 +24,10 @@ These rules apply whenever reading, drafting, revising, or auditing thesis files
 
 ## 3. Chapter-by-Chapter IEM-IU & Advisor Standards
 
-1. **Front Matter (`cover.yaml`, `abstract.md`):**
-   - `cover.yaml`: Keep Master's degree title exact (`Master of Engineering in Logistics and Supply Chain Management`), **ALL CAPS** cover metadata, and **`Month Year` with NO comma** (e.g., `September 2026`). Master's hardcover is **Blue**.
-   - `abstract.md`: Keep prose within **`300–500 words`** (avoid in-text citations and undefined abbreviations), covering *purpose, sources/methods, multi-scale solvers (`A2-Profile`, `A2-Beam-VRP`), and quantitative findings*, followed by **`Keywords:` with a maximum of 5 keywords** (American spelling; avoid `'and'` / `'of'` compounds).
+1. **Front Matter (`cover.yaml`, `abstract.md`, `abbreviations.md`, `symbols.md`):**
+   - `cover.yaml`: Keep Master's degree title exact (`Master of Engineering in Logistics and Supply Chain Management`), **ALL CAPS** rendered cover metadata (`Title`, `Student`, `Advisor`), and **`Month Year` with NO comma** (e.g., `September 2026`). Master's hardcover is **Blue**.
+   - `abstract.md`: Keep prose within **`300–500 words`** (zero in-text citations; define uncommon acronyms on first mention), covering *purpose, sources/methodology, multi-scale solvers (`A2-Profile`, `A2-Beam-VRP`), and quantitative findings*, followed by **`Keywords:` with a maximum of 5 keywords** (American spelling; avoid `'and'` / `'of'` compounds).
+   - `abbreviations.md` & `symbols.md`: Maintain concise single-page **List of Abbreviations** (`Appendix I1`) and **List of Symbols** (`Appendix I2`), placed after `List of Tables` (`Appendix G`) and `List of Figures` (`Appendix H`) in the rendered thesis.
 2. **Chapter 1 — Problem Statement (`Fact & Figure` + Outcomes, Not Tasks):**
    - Ground every problem claim in **empirical facts, quantitative figures, and verified citations**, preserving the ASF catastrophe chain ($\rho > 0 \to \text{incursion} \to 100\% \text{ culling} \to \text{loss}$, `R4.2`).
    - State **Objectives as measurable OUTCOMES**, never as procedural tasks (`IEM Template`). Align Problem Statement ↔ RQ1–RQ3 ↔ Objectives ↔ Scope/Limitations (`R4.1`).
