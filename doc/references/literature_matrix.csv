@@ -17,10 +17,10 @@ sadatikeneti2026risk,Core Support,Infectious/Hazmat VRP,Ch.2,Obj 2 (Hazmat LIRP)
 wang2023routing,Key Paper,Infectious/Hazmat VRP,Ch.1; Ch.2; Ch.4; Ch.5,Obj 2; A1 Benchmark,Core Key Paper #26: bi-objective infectious-risk VRP with augmented epsilon-constraint (A1 comparator; fixed disposal centers),Local PDF,notes/wang2023routing_vi.md
 duan2025understanding,Excluded / Reserve,Infectious/Hazmat VRP,Ch.2; Ch.3,Alternative Risk (CVaR),Multi-objective CVaR hazmat routing (contrasted and excluded from core in favor of peak-risk cap),Local PDF,
 sessomboon2025multi,Key Paper,Feed & Agri-Logistics,Ch.1; Ch.2; Ch.4,Obj 1; G1; G2; G3,Core Key Paper #30: multi-depot multi-product animal-feed VRP with precedence and selective backhauling,Local PDF,
-dee2018survival,Core Support,Biosecurity & C&D,Ch.1; Ch.2; Ch.3,G5 (Pathogen Decay),Experimental survival half-life of ASF and swine viruses in feed ingredients under transit,Paywalled (IU Library),
+dee2018survival,Core Support,Biosecurity & C&D,Ch.1; Ch.2; Ch.3,G5 (Pathogen Decay),Experimental survival half-life of ASF and swine viruses in feed ingredients under transit,Local PDF,
 fao2026asf,Context,Epizootic Policy,Ch.1,Problem Motivation,FAO Asia-Pacific ASF update documenting 83% recombinant genotype I/II prevalence in Viet Nam,Online Source,
 fao2026empres,Context,Epizootic Policy,Ch.1,Problem Motivation,FAO EMPRES-AH institutional framework for proactive biosecure transport containment,Online Source,
-galvis2024role,Core Support,Biosecurity & C&D,Ch.1; Ch.2; Ch.3,G5 (Contamination Memory),Pathogen stability and vehicle C&D efficacy uncertainty in sequence-dependent swine disease spread,Paywalled (IU Library),
+galvis2024role,Core Support,Biosecurity & C&D,Ch.1; Ch.2; Ch.3,G5 (Contamination Memory),Pathogen stability and vehicle C&D efficacy uncertainty in sequence-dependent swine disease spread,Local PDF,
 niederwerder2021mitigating,Core Support,Biosecurity & C&D,Ch.1; Ch.2,Biosecurity Context,Biological evidence for feed-based ASF mitigation strategies,Paywalled (IU Library),
 vov2026vaccination,Context,Epizootic Policy,Ch.1,Problem Motivation,Vietnamese ASF context: 225 outbreaks across 23 provinces and mandatory transport disinfection,Online Source,
 vov2026culling,Context,Epizootic Policy,Ch.1,G5 (Zero Tolerance),Can Tho ASF culling directive reinforcing zero-tolerance Red-to-sensitive movement rules,Online Source,
