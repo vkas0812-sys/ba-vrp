@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - "paper/**"
     paths:
       - "doc/references/**"
       - "scripts/audit_references/**"

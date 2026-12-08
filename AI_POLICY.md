@@ -5,7 +5,7 @@ This repository (`vkas0812-sys/ba-vrp`) permits the use of AI tools during resea
 1. **Responsibility & Human-Only Merge.**
    Every commit, Pull Request, experimental result, theorem, and thesis section is ultimately vouched for by the named human author (**Vương Khả Anh Sơn**, `MLSIU24033`), who takes full academic and technical responsibility for correctness regardless of how artifacts were drafted.
    - AI tools are **never** listed as authors, co-authors, or thesis contributors.
-   - Automated AI agents may open Pull Requests on descriptive feature branches for review, but **may never push directly to `main` or `paper/ba-vrp` and may never merge Pull Requests**. Only the repository owner (`vkas0812-sys`) reviews and merges PRs.
+   - Automated AI agents may open Pull Requests on descriptive feature branches for review, but **may never push directly to `main` and may never merge Pull Requests**. Only the repository owner (`vkas0812-sys`) reviews and merges PRs.
    - Any contribution whose claims, citations, proofs, or numerical outputs cannot be independently verified must be corrected or reverted.
 
 2. **Disclosure (Three-Tier Taxonomy).**
