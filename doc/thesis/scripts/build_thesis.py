@@ -43,6 +43,8 @@ DEFAULT_TEMPLATE = ROOT / "templates" / "Thesis_format_template.docx"
 DEFAULT_OUTPUT = ROOT / "output" / "BA_VRP_IEM_Proposal.docx"
 ABSTRACT = ROOT / "front_matter" / "abstract.md"
 ACKNOWLEDGEMENTS = ROOT / "front_matter" / "acknowledgements.md"
+ABBREVIATIONS = ROOT / "front_matter" / "abbreviations.md"
+SYMBOLS = ROOT / "front_matter" / "symbols.md"
 COVER_YAML = ROOT / "front_matter" / "cover.yaml"
 CHAPTERS = (
     ROOT / "chapters" / "01_introduction" / "chapter_01_introduction.md",
@@ -59,7 +61,9 @@ WORD_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 MATH_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
 MATH_NSMAP = {"w": WORD_NS, "m": MATH_NS}
 INLINE_MATH_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]+)\$(?!\$)")
-TABLE_CAPTION_RE = re.compile(r"^Table\s+[A-Za-z0-9]+\.[0-9]+\.\s+.+$")
+TABLE_CAPTION_RE = re.compile(r"^\*{0,2}(Table\s+[A-Za-z0-9]+\.[0-9]+\.)\*{0,2}\s+(.+)$")
+FIGURE_CAPTION_RE = re.compile(r"^\*{0,2}(Figure\s+[A-Za-z0-9]+\.[0-9]+\.)\*{0,2}\s+(.+)$")
+IMAGE_MD_RE = re.compile(r"^!\[([^\]]*)\]\(([^)]+)\)$")
 TOC_TAB_CM = 16.0
 
 
@@ -126,7 +130,7 @@ def validate_inputs(template: Path, sources: Iterable[Path]) -> list[str]:
     issues: list[str] = []
     if not template.is_file():
         issues.append(f"Template not found: {template}")
-    extra = (ACKNOWLEDGEMENTS,) if ACKNOWLEDGEMENTS.is_file() else ()
+    extra = tuple(p for p in (ACKNOWLEDGEMENTS, ABBREVIATIONS, SYMBOLS) if p.is_file())
     for source in tuple(sources) + extra:
         if not source.is_file():
             issues.append(f"Thesis source not found: {source}")
@@ -169,6 +173,8 @@ def configure_template_styles(document: Document) -> None:
         style._element.rPr.rFonts.set(qn("w:hAnsi"), "Times New Roman")
         style.font.size = Pt(size)
         style.font.color.rgb = RGBColor(0, 0, 0)
+        if name in ("Normal", "thesis-body text"):
+            style.paragraph_format.line_spacing = 1.5
     strip_heading_list_numbering(document)
 
 
@@ -306,12 +312,75 @@ def collect_table_captions(sources: Iterable[Path]) -> list[TocEntry]:
     for source in sources:
         for line in iter_markdown_lines_outside_display(source):
             stripped = line.strip()
-            if TABLE_CAPTION_RE.match(stripped) is None:
+            match = TABLE_CAPTION_RE.match(stripped)
+            if match is None:
                 continue
+            label = toc_label(f"{match.group(1)} {match.group(2)}")
             entries.append(
-                TocEntry(level=1, text=stripped, bookmark=f"Tab{len(entries) + 1:03d}")
+                TocEntry(level=1, text=label, bookmark=f"Tab{len(entries) + 1:03d}")
             )
     return entries
+
+
+def collect_figure_captions(sources: Iterable[Path]) -> list[TocEntry]:
+    entries: list[TocEntry] = []
+    for source in sources:
+        for line in iter_markdown_lines_outside_display(source):
+            stripped = line.strip()
+            match = FIGURE_CAPTION_RE.match(stripped)
+            if match is None:
+                continue
+            label = toc_label(f"{match.group(1)} {match.group(2)}")
+            entries.append(
+                TocEntry(level=1, text=label, bookmark=f"Fig{len(entries) + 1:03d}")
+            )
+    return entries
+
+
+def resolve_figure_path(source: Path, image_ref: str) -> Path | None:
+    ref = image_ref.strip()
+    for candidate in (
+        source.parent / ref,
+        ROOT / ref,
+        ROOT / "figures" / ref,
+        ROOT / "chapters" / "03_methodology" / ref,
+        ROOT / "chapters" / "03_methodology" / "figures" / ref,
+        ROOT / "chapters" / "04_solution_development" / ref,
+    ):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def insert_front_list_before(
+    anchor,
+    source: Path,
+    document: Document,
+    omml: OmmlLibrary,
+) -> None:
+    """Render a front-matter Markdown table (Abbreviations / Symbols) before anchor."""
+    rows: list[list[str]] = []
+    for raw in source.read_text(encoding="utf-8").splitlines():
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if is_table_row(stripped) and not is_table_separator(stripped):
+            rows.append(parse_table_row(stripped))
+    if not rows:
+        return
+    # Skip header row if it is Abbreviation/Symbol header, render clean tab-aligned entries
+    start_idx = 1 if len(rows) > 1 and rows[0][0].lower() in ("abbreviation", "symbol", "notation") else 0
+    for row in rows[start_idx:]:
+        key = row[0]
+        desc = row[1] if len(row) > 1 else ""
+        paragraph = anchor.insert_paragraph_before(style=body_style_name(document))
+        paragraph.paragraph_format.space_before = Pt(0)
+        paragraph.paragraph_format.space_after = Pt(2)
+        paragraph.paragraph_format.line_spacing = 1.15
+        paragraph.paragraph_format.tab_stops.add_tab_stop(Cm(4.2), WD_TAB_ALIGNMENT.LEFT)
+        add_inline_markdown(paragraph, key, omml, size=12, bold=True)
+        set_font(paragraph.add_run("\t"), size=12)
+        add_inline_markdown(paragraph, desc, omml, size=12)
 
 
 def add_bookmark_hyperlink(paragraph, text: str, bookmark: str, *, bold: bool = False) -> None:
@@ -409,6 +478,7 @@ def prepare_iu_template(
     bookmarks: BookmarkRegistry,
     toc_entries: list[TocEntry],
     table_entries: list[TocEntry],
+    figure_entries: list[TocEntry],
 ) -> None:
     """Retain the IU shell and replace only its sample front/main matter."""
     paragraphs = list(document.paragraphs)
@@ -416,13 +486,14 @@ def prepare_iu_template(
     chapter_anchor = next(p for p in paragraphs if p.text.strip() == "INTRODUCTION")
     main_section_anchor = paragraphs[100]
 
-    replace_template_text(document, "[THESIS TOPIC]", meta.title)
-    replace_template_text(document, "TOPIC", meta.title)
-    replace_template_text(document, "STUDENT FULLNAME", meta.student)
-    replace_template_text(document, "Student full name", meta.student)
+    # Appendix A requires ALL CAPS Title, Student Name, and Advisor Name on Covers
+    replace_template_text(document, "[THESIS TOPIC]", meta.title.upper())
+    replace_template_text(document, "TOPIC", meta.title.upper())
+    replace_template_text(document, "STUDENT FULLNAME", meta.student.upper())
+    replace_template_text(document, "Student full name", meta.student.upper())
     replace_template_text(document, "STUDENT ID", meta.student_id)
-    replace_template_text(document, "ADVISOR FULLNAME", meta.advisor)
-    replace_template_text(document, "Advisor full name", meta.advisor)
+    replace_template_text(document, "ADVISOR FULLNAME", meta.advisor.upper())
+    replace_template_text(document, "Advisor full name", meta.advisor.upper())
     replace_template_text(document, "MONTH YEAR", meta.place_and_date.split("\n")[-1])
     replace_template_text(document, "Month Year", meta.place_and_date.split("\n")[-1])
 
@@ -496,16 +567,7 @@ def prepare_iu_template(
             toc_style = "Normal"
         toc_paragraph = main_section_anchor.insert_paragraph_before(style=toc_style)
         add_leader_entry(toc_paragraph, entry)
-    add_page_break_before(main_section_anchor)
-    add_front_heading_before(
-        main_section_anchor,
-        "LIST OF FIGURES",
-        bookmarks,
-        "TocLoF",
-        heading_level=1,
-    )
-    figures = main_section_anchor.insert_paragraph_before(style=body_style_name(document))
-    set_font(figures.add_run("No figures are included in the current proposal draft."))
+    # IEM 03/2023 Appendices G -> H -> I1 -> I2: List of Tables BEFORE List of Figures, then Abbreviations & Symbols
     add_page_break_before(main_section_anchor)
     add_front_heading_before(
         main_section_anchor,
@@ -520,7 +582,45 @@ def prepare_iu_template(
             add_leader_entry(table_paragraph, entry)
     else:
         tables = main_section_anchor.insert_paragraph_before(style=body_style_name(document))
-        set_font(tables.add_run("No numbered tables are included in the current proposal draft."))
+        set_font(tables.add_run("No numbered tables are included in this manuscript."))
+
+    add_page_break_before(main_section_anchor)
+    add_front_heading_before(
+        main_section_anchor,
+        "LIST OF FIGURES",
+        bookmarks,
+        "TocLoF",
+        heading_level=1,
+    )
+    if figure_entries:
+        for entry in figure_entries:
+            fig_paragraph = main_section_anchor.insert_paragraph_before(style="Normal")
+            add_leader_entry(fig_paragraph, entry)
+    else:
+        figures = main_section_anchor.insert_paragraph_before(style=body_style_name(document))
+        set_font(figures.add_run("No numbered figures are included in this manuscript."))
+
+    if ABBREVIATIONS.is_file():
+        add_page_break_before(main_section_anchor)
+        add_front_heading_before(
+            main_section_anchor,
+            "LIST OF ABBREVIATIONS",
+            bookmarks,
+            "TocLoA",
+            heading_level=1,
+        )
+        insert_front_list_before(main_section_anchor, ABBREVIATIONS, document, omml)
+
+    if SYMBOLS.is_file():
+        add_page_break_before(main_section_anchor)
+        add_front_heading_before(
+            main_section_anchor,
+            "LIST OF SYMBOLS",
+            bookmarks,
+            "TocLoS",
+            heading_level=1,
+        )
+        insert_front_list_before(main_section_anchor, SYMBOLS, document, omml)
 
 
 def require_pandoc() -> str:
@@ -970,6 +1070,7 @@ def add_markdown_chapter(
     bookmarks: BookmarkRegistry,
     heading_entries: Iterator[TocEntry],
     table_bookmarks: dict[str, str],
+    figure_bookmarks: dict[str, str],
 ) -> None:
     lines = source.read_text(encoding="utf-8").splitlines()
     index = 0
@@ -1033,10 +1134,48 @@ def add_markdown_chapter(
             )
             index += 1
             continue
+        img_match = IMAGE_MD_RE.fullmatch(stripped)
+        if img_match:
+            resolved = resolve_figure_path(source, img_match.group(2))
+            if resolved is None:
+                raise RuntimeError(f"Figure asset not found for '{img_match.group(2)}' in {source}")
+            fig_para = document.add_paragraph(style="Normal")
+            fig_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            fig_para.paragraph_format.space_before = Pt(8)
+            fig_para.paragraph_format.space_after = Pt(4)
+            fig_para.paragraph_format.keep_with_next = True
+            fig_para.add_run().add_picture(str(resolved), width=Cm(14.5))
+            index += 1
+            continue
+        tab_cap = TABLE_CAPTION_RE.match(stripped)
+        if tab_cap:
+            paragraph = document.add_paragraph(style=body_style_name(document))
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            paragraph.paragraph_format.space_before = Pt(8)
+            paragraph.paragraph_format.space_after = Pt(4)
+            paragraph.paragraph_format.keep_with_next = True
+            set_font(paragraph.add_run(tab_cap.group(1) + " "), size=13, bold=True)
+            add_inline_markdown(paragraph, tab_cap.group(2), omml, size=13)
+            label = toc_label(f"{tab_cap.group(1)} {tab_cap.group(2)}")
+            if label in table_bookmarks:
+                bookmarks.place(paragraph, table_bookmarks[label])
+            index += 1
+            continue
+        fig_cap = FIGURE_CAPTION_RE.match(stripped)
+        if fig_cap:
+            paragraph = document.add_paragraph(style=body_style_name(document))
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            paragraph.paragraph_format.space_before = Pt(4)
+            paragraph.paragraph_format.space_after = Pt(10)
+            set_font(paragraph.add_run(fig_cap.group(1) + " "), size=13, bold=True)
+            add_inline_markdown(paragraph, fig_cap.group(2), omml, size=13)
+            label = toc_label(f"{fig_cap.group(1)} {fig_cap.group(2)}")
+            if label in figure_bookmarks:
+                bookmarks.place(paragraph, figure_bookmarks[label])
+            index += 1
+            continue
         paragraph = document.add_paragraph(style=body_style_name(document))
         add_inline_markdown(paragraph, stripped, omml)
-        if stripped in table_bookmarks:
-            bookmarks.place(paragraph, table_bookmarks[stripped])
         index += 1
 
 
@@ -1069,24 +1208,35 @@ def main() -> int:
         degree=args.degree,
         place_and_date=args.place_and_date,
     )
-    omml = OmmlLibrary(display_equations(THESIS_SOURCES), collect_inline_math(THESIS_SOURCES))
+    front_extra = tuple(p for p in (ABBREVIATIONS, SYMBOLS) if p.is_file())
+    omml = OmmlLibrary(
+        display_equations(THESIS_SOURCES),
+        collect_inline_math(THESIS_SOURCES + front_extra),
+    )
     chapter_headings = collect_source_headings(THESIS_SOURCES[1:])
     table_captions = collect_table_captions(THESIS_SOURCES[1:])
+    figure_captions = collect_figure_captions(THESIS_SOURCES[1:])
     toc_entries = [TocEntry(1, "ABSTRACT", "TocAbs")]
     if ACKNOWLEDGEMENTS.is_file():
         toc_entries.append(TocEntry(1, "ACKNOWLEDGEMENTS", "TocAck"))
     toc_entries.extend(
         [
-            TocEntry(1, "LIST OF FIGURES", "TocLoF"),
             TocEntry(1, "LIST OF TABLES", "TocLoT"),
-            *chapter_headings,
+            TocEntry(1, "LIST OF FIGURES", "TocLoF"),
         ]
     )
+    if ABBREVIATIONS.is_file():
+        toc_entries.append(TocEntry(1, "LIST OF ABBREVIATIONS", "TocLoA"))
+    if SYMBOLS.is_file():
+        toc_entries.append(TocEntry(1, "LIST OF SYMBOLS", "TocLoS"))
+    toc_entries.extend(chapter_headings)
     document = Document(args.template)
     configure_template_styles(document)
     ensure_math_properties(document)
     bookmarks = BookmarkRegistry(document)
-    prepare_iu_template(document, meta, omml, bookmarks, toc_entries, table_captions)
+    prepare_iu_template(
+        document, meta, omml, bookmarks, toc_entries, table_captions, figure_captions
+    )
     for section_index, section in enumerate(document.sections):
         section.top_margin = Cm(2.5)
         section.bottom_margin = Cm(2.5)
@@ -1111,9 +1261,10 @@ def main() -> int:
     # Abstract is inserted into the retained IU front matter above.
     heading_entries = iter(chapter_headings)
     table_bookmarks = {entry.text: entry.bookmark for entry in table_captions}
+    figure_bookmarks = {entry.text: entry.bookmark for entry in figure_captions}
     for source in THESIS_SOURCES[1:]:
         add_markdown_chapter(
-            document, source, omml, bookmarks, heading_entries, table_bookmarks
+            document, source, omml, bookmarks, heading_entries, table_bookmarks, figure_bookmarks
         )
         if source != THESIS_SOURCES[-1]:
             document.add_page_break()
