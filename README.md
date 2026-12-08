@@ -1,7 +1,8 @@
 # BA-VRP — Biosecurity-Aware Vehicle Routing Problem (Paper 1 & Master's Thesis)
 
 > **Master's Thesis & Paper 1 Repository** — Fixed-Station Fuzzy–Neutrosophic Biosecurity-Aware Vehicle Routing Problem (**BA-VRP**) for Animal-Feed Distribution under African Swine Fever (ASF) Threat.  
-> **Author:** Vương Khả Anh Sơn (`MLSIU24033`) | **Advisor:** Dr. Hà Thị Xuân Chi (IEM-IU, VNU-HCMC)
+> **Author:** Vương Khả Anh Sơn (`MLSIU24033`) | **Advisor:** Dr. Hà Thị Xuân Chi (IEM-IU, VNU-HCMC)  
+> **Keywords:** `vehicle routing problem`; `animal-feed biosecurity`; `contamination memory`; `neutrosophic fuzzy modeling`; `exact Pareto optimization`
 
 | Companion Repositories | Scope |
 | :--- | :--- |
