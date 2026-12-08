@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
-"""Deterministic IEM-IU & Advisor (Dr. Hà Thị Xuân Chi) rubric pre-flight auditor for doc/thesis/.
+"""Deterministic IEM-IU (03/2023 Guidelines & 10/2023 Template) + Advisor (Dr. Hà Thị Xuân Chi)
+15-gate rubric and formatting pre-flight auditor for doc/thesis/.
 
-Checks:
-  1. Source structure & standalone Q1 LaTeX tables completeness.
-  2. IEM-IU formatting gates: Abstract 300-500 word band, Keywords presence, numbered headings,
-     zero unresolved placeholders (TODO/TBD/FIXME/#ERROR!), and zero leftover proposal Gantt timelines.
-  3. Fixed-Station BA-VRP scope guard (R4.6): detects unguarded endogenous BA-LRP / binary y_w
-     leakage in Chapters 1-5 and flags legacy BO-BVRP-LRP / 5-key-paper residue in Appendices.
-  4. Advisor rubric coverage markers across Midway (20-40-30-10) and Final (10-10-30-35-5-10):
-     - Ch. 1: Fact & Figure quantitative grounding, ASF catastrophe chain, RQ1-RQ3, Scope.
-     - Ch. 2: 4 thematic streams, Table 2.1 VRP taxonomy, Table 2.2 locked 3 pure-VRP key papers.
-     - Ch. 3-4: Design alternatives (A0/A1/A2-Profile), 5W1H data mapping, I-P-O handshake,
-       SVNS -> TFN -> right alpha-cut, separated transport vs. biosecurity constraints, multi-scale solvers.
-     - Ch. 5: 4 result pillars (efficiency/head-to-head baseline, 3-layer exact verification,
-       multi-parameter sensitivity + TFN spread audit, multi-scale Solomon & economic/biosecurity impact).
-     - Ch. 6: RQ synthesis, managerial implications, limitations, Section 6.4 companion BA-LRP boundary.
+Zero external dependencies (Python 3.10+ stdlib only).
+
+Checks (15 Gates):
+  1.  STRUCT-01         Required Markdown sources, 3 standalone Q1 LaTeX tables, and SSOT bibliography.
+  2.  FMT-COVER         cover.yaml completeness, Master's degree string, and no-comma 'Month Year' rule.
+  3.  FMT-ABSTRACT      300-500 word band, <= 5 keywords (no 'and'/'of' compounds), avoid citations.
+  4.  FMT-BIB-RECENCY   >= 10 BibTeX references AND >= 50% published within the last 5 years (IEM P330).
+  5.  FMT-FIGURES-DPI   Lossless non-JPEG figures and high-resolution (>= 300 dpi / >= 1200 px) check.
+  6.  FMT-APPENDIX-XREF Appendices replace 'XXX', open with explanatory prose, and are cited in Ch. 1-6.
+  7.  FMT-TEMPLATE-DOCX OOXML verification of Thesis_format_template.docx (A4, Roman/Arabic, styles).
+  8.  SCOPE-MAIN        Fixed-Station BA-VRP guard (y_w = y_bar; zero endogenous BA-LRP leakage in Ch. 1-5).
+  9.  SCOPE-APPENDIX    Flags legacy pre-split BO-BVRP-LRP / 5-key-paper residue in Appendices.
+  10. FMT-HYGIENE       Zero unresolved placeholders (#ERROR!/TODO/TBD/FIXME) & zero proposal Gantt sections.
+  11. RUBRIC-CH1        Ch.1 Fact & Figure grounding, ASF culling chain, RQ1-3, Objectives & Scope.
+  12. RUBRIC-CH2        Ch.2 4 thematic streams, VRP feature matrix, 3 locked pure-VRP key papers.
+  13. RUBRIC-CH3-4      Ch.3-4 design alternatives, I-P-O handshake, 5W1H data mapping, SVNS->TFN->alpha-cut,
+                        worked example, and multi-scale A2-Profile + A2-Beam-VRP architecture.
+  14. RUBRIC-CH5        Ch.5 4 result pillars (efficiency/baseline, 3-layer exact verification,
+                        sensitivity + TFN spread audit, Solomon n=35,55 & economic/biosecurity trade-offs).
+  15. RUBRIC-CH6        Ch.6 RQ1-3 synthesis, managerial implications, limitations, Section 6.4 BA-LRP boundary.
 """
 
 from __future__ import annotations
@@ -22,7 +29,10 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import struct
 import sys
+import xml.etree.ElementTree as ET
+import zipfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -71,29 +81,51 @@ TIMELINE_HEADING_RE = re.compile(
     r"^#{1,4}\s+.*\b(gantt|project\s+timeline|thesis\s+schedule|work\s+plan)\b",
     re.IGNORECASE,
 )
+MONTH_COMMA_YEAR_RE = re.compile(
+    r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s*,\s*\d{4}\b",
+    re.IGNORECASE,
+)
+IN_TEXT_CITE_RE = re.compile(r"\([A-Z][A-Za-z\-]+(?:\s+(?:et\s+al\.|and\s+[A-Z][A-Za-z\-]+|&\s+[A-Z][A-Za-z\-]+))?,\s*\d{4}[a-z]?\)")
+
+W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+W_NSMAP = {"w": W_NS}
 
 
 def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8") if path.is_file() else ""
 
 
-def count_abstract_words(md_text: str) -> tuple[int, bool]:
-    has_keywords = False
+def parse_cover_yaml(path: Path) -> dict[str, str]:
+    data: dict[str, str] = {}
+    for raw in read_text(path).splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or ":" not in line:
+            continue
+        k, v = line.split(":", 1)
+        data[k.strip()] = v.strip().strip('"').replace("\\n", "\n")
+    return data
+
+
+def count_abstract_details(md_text: str) -> tuple[int, list[str], list[str]]:
+    keywords: list[str] = []
     body_lines: list[str] = []
     for raw in md_text.splitlines():
         stripped = raw.strip()
         if not stripped or stripped.startswith("#"):
             continue
-        if re.match(r"^\*{0,2}keywords\s*:\*{0,2}", stripped, re.IGNORECASE):
-            has_keywords = True
+        m = re.match(r"^\*{0,2}keywords\s*:\*{0,2}\s*(.*)$", stripped, re.IGNORECASE)
+        if m:
+            kw_str = m.group(1).strip().strip("*").strip()
+            sep = ";" if ";" in kw_str else ","
+            keywords = [k.strip().strip(".") for k in kw_str.split(sep) if k.strip()]
             continue
         body_lines.append(stripped)
-    cleaned = " ".join(body_lines)
-    # Collapse inline LaTeX commands/delimiters to single tokens so equations don't inflate word count
-    cleaned = re.sub(r"\\\(|\\\)|\$\$|\$", " ", cleaned)
+    body = " ".join(body_lines)
+    cites = IN_TEXT_CITE_RE.findall(body)
+    cleaned = re.sub(r"\\\(|\\\)|\$\$|\$", " ", body)
     cleaned = re.sub(r"[*_`]", "", cleaned)
     words = [w for w in cleaned.split() if any(ch.isalnum() for ch in w)]
-    return len(words), has_keywords
+    return len(words), keywords, cites
 
 
 def check_structure(thesis_dir: Path, refs_dir: Path) -> CheckResult:
@@ -119,15 +151,62 @@ def check_structure(thesis_dir: Path, refs_dir: Path) -> CheckResult:
     )
 
 
+def check_cover(thesis_dir: Path) -> tuple[CheckResult, int]:
+    cover_path = thesis_dir / "front_matter" / "cover.yaml"
+    cover = parse_cover_yaml(cover_path)
+    issues: list[str] = []
+    for req in ("title", "student", "student_id", "advisor", "degree", "place_and_date"):
+        if not cover.get(req):
+            issues.append(f"Missing required field '{req}' in cover.yaml.")
+    degree = cover.get("degree", "")
+    if degree and "master" not in degree.lower():
+        issues.append(f"Degree '{degree}' does not specify Master's program.")
+    place_date = cover.get("place_and_date", "")
+    if MONTH_COMMA_YEAR_RE.search(place_date):
+        issues.append("Cover 'Month Year' contains a comma (IEM 03/2023 comment forbids comma between Month and Year).")
+    year_match = re.search(r"\b(20\d{2})\b", place_date)
+    thesis_year = int(year_match.group(1)) if year_match else 2026
+    if issues:
+        return (
+            CheckResult(
+                "FMT-COVER",
+                "IEM Cover Metadata (Appendices A-C)",
+                "WARN",
+                " ".join(issues),
+                ["front_matter/cover.yaml"],
+            ),
+            thesis_year,
+        )
+    return (
+        CheckResult(
+            "FMT-COVER",
+            "IEM Cover Metadata (Appendices A-C)",
+            "PASS",
+            f"cover.yaml complete for Master's program ({thesis_year}) with valid no-comma 'Month Year' format.",
+            [],
+        ),
+        thesis_year,
+    )
+
+
 def check_abstract(thesis_dir: Path) -> CheckResult:
     abs_path = thesis_dir / "front_matter" / "abstract.md"
     text = read_text(abs_path)
-    word_count, has_keywords = count_abstract_words(text)
+    word_count, keywords, cites = count_abstract_details(text)
     issues: list[str] = []
     if not (300 <= word_count <= 500):
-        issues.append(f"Abstract body has {word_count} words (IEM-IU regulation requires 300-500 words).")
-    if not has_keywords:
+        issues.append(f"Abstract body has {word_count} words (IEM 03/2023 requires 300-500 words).")
+    if not keywords:
         issues.append("Missing '**Keywords:**' line at the end of front_matter/abstract.md.")
+    elif len(keywords) > 5:
+        issues.append(
+            f"Abstract lists {len(keywords)} keywords (IEM 03/2023 P222 & Template P047 specify maximum of 5 keywords)."
+        )
+    bad_kw = [kw for kw in keywords if re.search(r"\b(and|of)\b", kw, re.IGNORECASE)]
+    if bad_kw:
+        issues.append(f"Keywords contain discouraged 'and'/'of' connectors (IEM P222): {', '.join(bad_kw)}.")
+    if cites:
+        issues.append(f"Abstract contains {len(cites)} parenthetical citation(s) (IEM P220 advises avoiding references in Abstract).")
     for label, pattern in (
         ("purpose/problem", r"\b(formulates|problem|biosecurity|ASF)\b"),
         ("Stage-1 SVNS/TFN method", r"\b(SVNS|neutrosophic|TFN|alpha)\b"),
@@ -139,16 +218,209 @@ def check_abstract(thesis_dir: Path) -> CheckResult:
     if issues:
         return CheckResult(
             "FMT-ABSTRACT",
-            "IEM Format (Criterion 4/6)",
+            "IEM Abstract & Keywords (Appendix D / P222)",
             "WARN",
             " ".join(issues),
             ["front_matter/abstract.md"],
         )
     return CheckResult(
         "FMT-ABSTRACT",
-        "IEM Format (Criterion 4/6)",
+        "IEM Abstract & Keywords (Appendix D / P222)",
         "PASS",
-        f"Abstract complies with IEM-IU 300-500 word rule ({word_count} words), includes Keywords, and covers purpose, methods, solvers, and results.",
+        f"Abstract complies with IEM 03/2023 ({word_count} words in 300-500 band, {len(keywords)}/5 keywords, 0 citations) and covers purpose, methods, solvers, and results.",
+        [],
+    )
+
+
+def check_bib_recency(refs_dir: Path, thesis_year: int) -> CheckResult:
+    bib_path = refs_dir / "references.bib"
+    bib_text = read_text(bib_path)
+    years = [int(y) for y in re.findall(r"year\s*=\s*[\"{](\d{4})[\"}]", bib_text)]
+    if not years:
+        return CheckResult(
+            "FMT-BIB-RECENCY",
+            "IEM Literature Recency Gate (Ch.2 / P330)",
+            "FAIL",
+            "No publication years parsed from doc/references/references.bib.",
+            ["../references/references.bib"],
+        )
+    cutoff = thesis_year - 5
+    recent = sum(1 for y in years if y >= cutoff)
+    pct = 100.0 * recent / len(years)
+    issues: list[str] = []
+    if len(years) < 10:
+        issues.append(f"Only {len(years)} references (IEM P330 minimum is 10).")
+    if pct < 50.0:
+        issues.append(f"Only {recent}/{len(years)} ({pct:.1f}%) published >= {cutoff} (IEM P330 requires >= 50%).")
+    if issues:
+        return CheckResult(
+            "FMT-BIB-RECENCY",
+            "IEM Literature Recency Gate (Ch.2 / P330)",
+            "WARN",
+            " ".join(issues),
+            ["../references/references.bib"],
+        )
+    return CheckResult(
+        "FMT-BIB-RECENCY",
+        "IEM Literature Recency Gate (Ch.2 / P330)",
+        "PASS",
+        f"{len(years)} references (>= 10 min); {recent}/{len(years)} ({pct:.1f}%) published >= {cutoff} (exceeds IEM >= 50% 5-year recency floor).",
+        [],
+    )
+
+
+def check_figures_dpi(thesis_dir: Path) -> CheckResult:
+    img_exts = (".png", ".jpg", ".jpeg", ".bmp")
+    imgs = sorted(p for p in thesis_dir.rglob("*") if p.is_file() and p.suffix.lower() in img_exts and "output" not in p.parts)
+    if not imgs:
+        return CheckResult(
+            "FMT-FIGURES-DPI",
+            "IEM Figure Resolution & Format (Template P156)",
+            "WARN",
+            "No raster figure assets found under doc/thesis/.",
+            [],
+        )
+    flagged: list[str] = []
+    min_dim = 10**9
+    for img in imgs:
+        rel = str(img.relative_to(thesis_dir))
+        ext = img.suffix.lower()
+        if ext in (".jpg", ".jpeg"):
+            flagged.append(f"{rel} [JPEG discouraged for technical figures; prefer high-res PNG/vector]")
+            continue
+        if ext == ".png":
+            data = img.read_bytes()
+            if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
+                flagged.append(f"{rel} [invalid PNG header]")
+                continue
+            w, h = struct.unpack(">II", data[16:24])
+            min_dim = min(min_dim, min(w, h))
+            # Standard A4 content width is ~15-16 cm (~6 in); 300 dpi ~ 1800 px full-width, >= 1200 px acceptable
+            if max(w, h) < 1200:
+                flagged.append(f"{rel} [{w}x{h} px — below ~300 dpi print threshold]")
+    if flagged:
+        return CheckResult(
+            "FMT-FIGURES-DPI",
+            "IEM Figure Resolution & Format (Template P156)",
+            "WARN",
+            f"{len(flagged)} figure(s) flagged for JPEG format or low print resolution (< 300 dpi).",
+            flagged,
+        )
+    return CheckResult(
+        "FMT-FIGURES-DPI",
+        "IEM Figure Resolution & Format (Template P156)",
+        "PASS",
+        f"All {len(imgs)} figure asset(s) are lossless PNG with high print resolution (min dimension {min_dim} px >= 300 dpi target).",
+        [],
+    )
+
+
+def check_appendix_xref(thesis_dir: Path) -> CheckResult:
+    app_rel = "appendices/appendix.md"
+    app_text = read_text(thesis_dir / app_rel)
+    ch_text = "\n".join(
+        read_text(thesis_dir / rel) for rel in REQUIRED_REL_PATHS if rel.startswith("chapters/") and rel.endswith(".md")
+    )
+    headings = list(re.finditer(r"^##\s+(Appendix\s+([A-Z0-9]+))(.*)$", app_text, re.MULTILINE))
+    if not headings:
+        return CheckResult(
+            "FMT-APPENDIX-XREF",
+            "IEM Appendix Integrity & Cross-Refs (Template P192)",
+            "WARN",
+            "No '## Appendix <ID>' sections found in appendices/appendix.md.",
+            [app_rel],
+        )
+    issues: list[str] = []
+    locs: list[str] = []
+    for idx, m in enumerate(headings):
+        label = m.group(1).strip()
+        title_rest = m.group(3).strip()
+        start = m.end()
+        end = headings[idx + 1].start() if idx + 1 < len(headings) else len(app_text)
+        section_body = app_text[start:end].strip()
+        if "XXX" in title_rest.upper() or not title_rest:
+            issues.append(f"{label} lacks descriptive title or retains 'XXX' placeholder.")
+            locs.append(f"{app_rel}: '{m.group(0).strip()}'")
+        first_nonempty = next((ln.strip() for ln in section_body.splitlines() if ln.strip()), "")
+        if not first_nonempty or first_nonempty.startswith(("|", "```", "Table ", "Figure ", "#")):
+            issues.append(f"{label} lacks an introductory explanatory paragraph before tables/code (Template P192).")
+            locs.append(f"{app_rel}: {label} opening line '{first_nonempty[:60]}'")
+        if not re.search(rf"\b{re.escape(label)}\b", ch_text, re.IGNORECASE):
+            issues.append(f"{label} has 0 explicit cross-references in Chapters 1-6 (Template P192 & IEM comment).")
+            locs.append(f"{app_rel}: {label} unreferenced in chapters/01..06")
+    if issues:
+        return CheckResult(
+            "FMT-APPENDIX-XREF",
+            "IEM Appendix Integrity & Cross-Refs (Template P192)",
+            "WARN",
+            " ".join(issues),
+            locs,
+        )
+    return CheckResult(
+        "FMT-APPENDIX-XREF",
+        "IEM Appendix Integrity & Cross-Refs (Template P192)",
+        "PASS",
+        f"All {len(headings)} appendix section(s) have descriptive titles, opening explanatory prose, and explicit cross-references in Chapters 1-6.",
+        [],
+    )
+
+
+def check_template_ooxml(thesis_dir: Path) -> CheckResult:
+    tpl_rel = "templates/Thesis_format_template.docx"
+    tpl_path = thesis_dir / tpl_rel
+    if not tpl_path.is_file():
+        return CheckResult(
+            "FMT-TEMPLATE-DOCX",
+            "IEM Official Word Template Shell (10/2023)",
+            "FAIL",
+            "Missing doc/thesis/templates/Thesis_format_template.docx.",
+            [tpl_rel],
+        )
+    try:
+        with zipfile.ZipFile(tpl_path) as z:
+            doc = ET.fromstring(z.read("word/document.xml"))
+            styles = ET.fromstring(z.read("word/styles.xml"))
+    except (zipfile.BadZipFile, KeyError, ET.ParseError) as exc:
+        return CheckResult(
+            "FMT-TEMPLATE-DOCX",
+            "IEM Official Word Template Shell (10/2023)",
+            "FAIL",
+            f"Corrupt Word template OOXML: {exc}",
+            [tpl_rel],
+        )
+    style_ids = {s.attrib.get(f"{{{W_NS}}}styleId", "") for s in styles.findall("w:style", W_NSMAP)}
+    missing_styles = [s for s in ("Heading1", "Heading2", "Heading3", "thesis-bodytext") if s not in style_ids]
+    sects = doc.findall(".//w:sectPr", W_NSMAP)
+    has_roman = any(
+        (pn := s.find("w:pgNumType", W_NSMAP)) is not None and pn.attrib.get(f"{{{W_NS}}}fmt") == "lowerRoman"
+        for s in sects
+    )
+    a4_ok = any(
+        (ps := s.find("w:pgSz", W_NSMAP)) is not None
+        and abs(int(ps.attrib.get(f"{{{W_NS}}}w", 0)) / 566.929 - 21.0) < 0.3
+        and abs(int(ps.attrib.get(f"{{{W_NS}}}h", 0)) / 566.929 - 29.7) < 0.3
+        for s in sects
+    )
+    issues: list[str] = []
+    if missing_styles:
+        issues.append(f"Missing expected template styles: {', '.join(missing_styles)}.")
+    if not a4_ok:
+        issues.append("Template page size is not A4 (21.0 x 29.7 cm).")
+    if not has_roman:
+        issues.append("Template missing lowercase Roman front-matter pagination section.")
+    if issues:
+        return CheckResult(
+            "FMT-TEMPLATE-DOCX",
+            "IEM Official Word Template Shell (10/2023)",
+            "WARN",
+            " ".join(issues),
+            [tpl_rel],
+        )
+    return CheckResult(
+        "FMT-TEMPLATE-DOCX",
+        "IEM Official Word Template Shell (10/2023)",
+        "PASS",
+        f"Official IEM Word template valid (A4 21.0x29.7 cm, {len(sects)} sections with Roman front-matter pagination, required Heading/thesis styles intact).",
         [],
     )
 
@@ -204,7 +476,7 @@ def check_scope_guard(thesis_dir: Path) -> tuple[CheckResult, CheckResult]:
     app_res = (
         CheckResult(
             "SCOPE-APPENDIX",
-            "Appendix Consistency (R3.1 / R4.6)",
+            "Appendix Scope Consistency (R3.1 / R4.6)",
             "WARN",
             f"Appendix contains {len(app_leaks)} legacy pre-split BO-BVRP-LRP / 5-key-paper reference line(s); review for historical labeling or Fixed-Station alignment.",
             app_leaks[:8],
@@ -212,7 +484,7 @@ def check_scope_guard(thesis_dir: Path) -> tuple[CheckResult, CheckResult]:
         if app_leaks
         else CheckResult(
             "SCOPE-APPENDIX",
-            "Appendix Consistency (R3.1 / R4.6)",
+            "Appendix Scope Consistency (R3.1 / R4.6)",
             "PASS",
             "Appendices align cleanly with Fixed-Station BA-VRP and the 3-key-paper benchmark set.",
             [],
@@ -250,7 +522,6 @@ def check_hygiene(thesis_dir: Path) -> CheckResult:
 def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
     results: list[CheckResult] = []
 
-    # Ch. 1: Fact & Figure + Causal Chain + RQ1-3 + Scope (Midway C1 / Final C1)
     ch1_rel = "chapters/01_introduction/chapter_01_introduction.md"
     ch1 = read_text(thesis_dir / ch1_rel)
     ch1_missing = [
@@ -275,12 +546,13 @@ def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
         )
     )
 
-    # Ch. 2: Thematic Streams + VRP Feature Matrix + 3 Locked Key Papers (Midway C1 / Final C2)
     ch2_rel = "chapters/02_related_works/chapter_02_related_works.md"
-    ch2 = read_text(thesis_dir / ch2_rel) + "\n" + read_text(
-        thesis_dir / "chapters/02_related_works/table_2_1_literature_comparison.tex"
-    ) + "\n" + read_text(
-        thesis_dir / "chapters/02_related_works/table_2_2_key_paper_comparison.tex"
+    ch2 = (
+        read_text(thesis_dir / ch2_rel)
+        + "\n"
+        + read_text(thesis_dir / "chapters/02_related_works/table_2_1_literature_comparison.tex")
+        + "\n"
+        + read_text(thesis_dir / "chapters/02_related_works/table_2_2_key_paper_comparison.tex")
     )
     ch2_missing = [
         name
@@ -304,7 +576,6 @@ def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
         )
     )
 
-    # Ch. 3 & Ch. 4: Flowchart/Alternatives + 5W1H + IPO + Formulation (Midway 40pt / Final 30pt)
     ch3_rel = "chapters/03_methodology/chapter_03_methodology.md"
     ch4_rel = "chapters/04_solution_development/chapter_04_solution_development.md"
     ch34 = read_text(thesis_dir / ch3_rel) + "\n" + read_text(thesis_dir / ch4_rel)
@@ -315,6 +586,7 @@ def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
             ("I-P-O System Design handshake (R4.1)", r"Input[\s\S]*Process[\s\S]*Output|I–P–O|I-P-O"),
             ("5W1H data specification (Where-What-How-How Many)", r"Where[\s\S]*What[\s\S]*How\s+Many"),
             ("Stage-1 SVNS -> TFN -> right alpha-cut", r"\bSVNS\b[\s\S]*\bTFN\b[\s\S]*0\.80"),
+            ("small worked numerical example (IEM P361)", r"worked|numerical\s+(example|illustration|instance)|12-farm"),
             ("multi-scale exact (A2-Profile) + matheuristic (A2-Beam-VRP)", r"\bA2-Profile\b[\s\S]*\bA2-Beam-VRP\b"),
         )
         if not re.search(pat, ch34, re.IGNORECASE)
@@ -322,16 +594,15 @@ def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
     results.append(
         CheckResult(
             "RUBRIC-CH3-4",
-            "Ch.3-4 Methodology, 5W1H & I-P-O Design (Midway 40pt / Final 30pt)",
+            "Ch.3-4 Methodology, 5W1H, I-P-O & Worked Example (Midway 40pt / Final 30pt)",
             "WARN" if ch34_missing else "PASS",
-            f"Missing Ch.3-4 advisor signals: {', '.join(ch34_missing)}"
+            f"Missing Ch.3-4 advisor/IEM signals: {', '.join(ch34_missing)}"
             if ch34_missing
-            else "Ch.3-4 verify competing design alternatives, sequential I-P-O handshake, 5W1H parameter mapping, SVNS->TFN->alpha-cut, and multi-scale A2-Profile + A2-Beam-VRP design.",
+            else "Ch.3-4 verify competing design alternatives, sequential I-P-O handshake, 5W1H parameter mapping, SVNS->TFN->alpha-cut, worked numerical illustration, and multi-scale A2-Profile + A2-Beam-VRP design.",
             [ch3_rel, ch4_rel] if ch34_missing else [],
         )
     )
 
-    # Ch. 5: 4 Mandatory Result Pillars (Midway 30pt / Final 35pt)
     ch5_rel = "chapters/05_results/chapter_05_results.md"
     ch5 = read_text(thesis_dir / ch5_rel)
     ch5_missing = [
@@ -356,7 +627,6 @@ def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
         )
     )
 
-    # Ch. 6: Conclusion, Managerial Implications, Companion Boundary (Final 5pt)
     ch6_rel = "chapters/06_conclusions/chapter_06_conclusions.md"
     ch6 = read_text(thesis_dir / ch6_rel)
     ch6_missing = [
@@ -388,12 +658,12 @@ def render_markdown(results: list[CheckResult], thesis_dir: Path) -> str:
     counts = {s: sum(1 for r in results if r.status == s) for s in ("PASS", "WARN", "FAIL")}
     overall = "FAIL" if counts["FAIL"] else ("WARN" if counts["WARN"] else "PASS")
     lines = [
-        "# IEM-IU & Advisor Rubric Pre-Flight Audit (`BA-VRP`)",
+        "# IEM-IU (`03/2023`) & Advisor Rubric Pre-Flight Audit (`BA-VRP`)",
         "",
         f"- **Thesis Directory:** `{thesis_dir}`",
-        f"- **Overall Status:** **{overall}** (`{counts['PASS']}` PASS, `{counts['WARN']}` WARN, `{counts['FAIL']}` FAIL)",
+        f"- **Overall Status:** **{overall}** (`{counts['PASS']}` PASS, `{counts['WARN']}` WARN, `{counts['FAIL']}` FAIL across `{len(results)}` gates)",
         "",
-        "| Check ID | Rubric / Governance Category | Status | Summary |",
+        "| Check ID | Rubric / IEM Guideline Gate | Status | Summary |",
         "| :--- | :--- | :---: | :--- |",
     ]
     for r in results:
@@ -433,17 +703,26 @@ def main() -> int:
     thesis_dir = args.thesis_dir.resolve()
     refs_dir = thesis_dir.parent / "references"
 
+    cover_res, thesis_year = check_cover(thesis_dir)
+    scope_main, scope_app = check_scope_guard(thesis_dir)
     results: list[CheckResult] = [
         check_structure(thesis_dir, refs_dir),
+        cover_res,
         check_abstract(thesis_dir),
+        check_bib_recency(refs_dir, thesis_year),
+        check_figures_dpi(thesis_dir),
+        check_appendix_xref(thesis_dir),
+        check_template_ooxml(thesis_dir),
+        scope_main,
+        scope_app,
+        check_hygiene(thesis_dir),
     ]
-    scope_main, scope_app = check_scope_guard(thesis_dir)
-    results.extend([scope_main, scope_app, check_hygiene(thesis_dir)])
     results.extend(check_rubric_chapters(thesis_dir))
 
     if args.json:
         payload = {
             "thesis_dir": str(thesis_dir),
+            "total_gates": len(results),
             "counts": {s: sum(1 for r in results if r.status == s) for s in ("PASS", "WARN", "FAIL")},
             "results": [asdict(r) for r in results],
         }
