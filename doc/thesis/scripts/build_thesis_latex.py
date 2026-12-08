@@ -60,7 +60,7 @@ LATEX_HEADER = r"""
 \usepackage{etoolbox}
 \AtBeginEnvironment{longtable}{\scriptsize\setlength{\tabcolsep}{2.5pt}}
 \AtBeginEnvironment{tabular}{\scriptsize\setlength{\tabcolsep}{2.5pt}}
-\graphicspath{{./}{figures/}{chapters/03_methodology/}{chapters/04_solution_development/}}
+\graphicspath{{./}{figures/}{chapters/03_methodology/}{chapters/04_solution_development/}{chapters/05_results/}}
 \setkeys{Gin}{width=\linewidth,keepaspectratio}
 """.strip()
 
@@ -219,6 +219,7 @@ def resource_paths() -> str:
         ROOT / "figures",
         ROOT / "chapters" / "03_methodology",
         ROOT / "chapters" / "04_solution_development",
+        ROOT / "chapters" / "05_results",
         ROOT.parent / "references",
     ]
     return ":".join(str(d) for d in dirs)
