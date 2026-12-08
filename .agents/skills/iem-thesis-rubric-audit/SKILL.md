@@ -7,10 +7,12 @@ description: >-
   official IEM-IU Thesis Guidelines (Updated-03/2023) & Template (10/2023) regulations
   (A1/A2/A3 20-20-60 weights, 300-500-word Abstract, max 5 keywords, >=50% 5-year
   reference recency, >300 dpi figures, Appendix cross-references, Outcomes-not-Tasks
-  objectives), Fixed-Station BA-VRP scope guard (y_w = y_bar), and 100-point Midway
-  (20-40-30-10) & Final Defense (10-10-30-35-5-10) rubrics. Use when reviewing, scoring,
-  revising, or pre-flight auditing thesis chapters before opening a PR or submitting
-  drafts to the advisor, reviewer, or defense committee.
+  objectives), Fixed-Station BA-VRP scope guard (y_w = y_bar), 100-point Midway
+  (20-40-30-10) & Final Defense (10-10-30-35-5-10) rubrics, end-to-end claim-to-data
+  consistency checks, and the 83-form IEM-IU Defense Committee Q&A red-flag audit
+  (G1-G7). Use when reviewing, scoring, revising, or pre-flight auditing thesis chapters
+  or repository claims before opening a PR or submitting drafts to the advisor, reviewer,
+  or defense committee.
 ---
 
 # IEM-IU & Advisor Thesis Rubric & Guidelines Audit Skill (`BA-VRP`)
@@ -21,6 +23,7 @@ Executes a deterministic + qualitative academic audit of `doc/thesis/` against *
 
 - **[references/iem_advisor_rubric.md](references/iem_advisor_rubric.md)** — Sanitized SSOT for Midway (`20–40–30–10`) & Final Defense (`10–10–30–35–5–10`) 100-point rubrics, the Advisor's 14-column VRP paper-summary schema mapped to `Table 2.1`/`Table 2.2`, and `Fact & Figure` / `5W1H` / `I–P–O` blueprints.
 - **[references/iem_format_and_chapter_guidelines.md](references/iem_format_and_chapter_guidelines.md)** — Official `IEM-IU Thesis Guidelines (03/2023)` + 18 Margin Comments + `Thesis_format_template.docx (10/2023)` authoring directives, `A1/A2/A3 (20%–20%–60%)` assessment scheme, 14-part binding sequence (`Appendices A–M`), typography reconciliation (`13 pt / 14 pt` TNR vs. template shell), and chapter-level writing rules.
+- **[references/iem_defense_committee_questions.md](references/iem_defense_committee_questions.md)** — Standardized 83-file IEM-IU Defense Committee Q&A & Critique Bank (`01/2026–11/2026` real `Form IS-THE03` / `IS-THE05` / `IS07` evaluations categorized into **Groups `G1`–`G7`**, Top 12 high-frequency defense traps, pre-defense checklist, and `BA-VRP` SSOT verification mapping).
 
 ## Audit & Scoring Workflow
 
@@ -37,10 +40,11 @@ python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --
 python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis --strict
 ```
 
-Also verify build & bibliography sync gates when `doc/thesis/` or `doc/references/` changed:
+Also verify build, end-to-end claim-to-data consistency, and bibliography sync gates when `doc/thesis/`, `doc/references/`, `README.md`, or `experiments/` changed:
 
 ```bash
 make -C doc/thesis check
+python3 scripts/verify_consistency.py   # add --require-rendered after `make -C doc/thesis all`
 python3 scripts/audit_references/build_ref_views.py doc/references --check
 ```
 
@@ -66,7 +70,15 @@ Inspect the target chapter(s) against the official IEM-IU directives and the Adv
    - Confirm all figures are `> 300 dpi` non-JPEG with proper copyright clearance; centered captions (`Table` above, `Figure` below, bold label).
    - Confirm every `Appendix A, B...` is cross-referenced from `Ch. 1–6`, opens with explanatory prose, has zero `XXX` placeholders, and carries zero unlabelled legacy `BO-BVRP-LRP` ($y_w \in \{0,1\}$) tables.
 
-### Step 3 — Emit Standardized Scorecard Report
+### Step 2B — Empirical IEM-IU Defense Committee Red-Flag Audit (`G1`–`G7`)
+
+After scoring against the advisor & IEM format rubric, stress-test the draft against the real IEM-IU defense committee patterns cataloged in **[references/iem_defense_committee_questions.md](references/iem_defense_committee_questions.md)**:
+
+1. Screen the manuscript against the **Top 12 High-Frequency Committee Traps** (Section 3) and **Section 6 (`BA-VRP` Mapping)** across **`G1`–`G7`**.
+2. Flag any mismatch in: *(G1)* Title/Objective/Scope vs. model equations, *(G2)* Key-paper matrix & 5-year Q1/Q2 depth, *(G3)* `5W1H` data provenance & train/test hygiene, *(G4)* MILP/ESPPRC/SVNS formula-to-code fidelity & full Pareto coverage, *(G5)* head-to-head baselines (`A0`/`A1`), multi-seed statistical testing (`n=35,55` Friedman), and controlled sensitivity, *(G6)* non-inflated *Price of Biosecurity* & 3-pillar TBL impacts, and *(G7)* cross-artifact numeric identity.
+3. For each triggered red flag, formulate the likely **Committee Examiner Question** and verify that the thesis text + Ch. 5/6 evidence already contains a concrete, defensible answer.
+
+### Step 3 — Emit Standardized Scorecard & Defense-Readiness Report
 
 Present audit results using this template (selecting **Midway**, **Final Defense**, or **Both** as requested):
 
@@ -74,7 +86,8 @@ Present audit results using this template (selecting **Midway**, **Final Defense
 ## IEM-IU & Advisor Rubric Audit Report (`BA-VRP`)
 
 - **Target Scope:** [Full Manuscript / Chapter X]
-- **Pre-Flight Script Status:** [PASS / WARN / FAIL] (`X` passed, `Y` warnings, `Z` failures across 20 gates)
+- **Pre-Flight Rubric Status:** [PASS / WARN / FAIL] (`X` passed, `Y` warnings, `Z` failures across 20 gates)
+- **Claim-to-Data Consistency (`verify_consistency.py`):** [PASS / WARN / FAIL] (`X` passed, `Y` warnings, `Z` failures)
 - **Fixed-Station `BA-VRP` Scope Guard ($y_w = \bar{y}$):** [CLEAN / LEAKAGE DETECTED]
 - **IEM Assessment Context:** [A2 Midway (>50% pass) / A3 Final (20% Advisor + 20% Reviewer + 60% Committee)]
 
@@ -84,8 +97,14 @@ Present audit results using this template (selecting **Midway**, **Final Defense
 | ... | ... | ... | Cite exact `file:line` evidence and any missing rubric/guideline element |
 | **Total** | **100** | **XX / 100** | |
 
-### Actionable Findings (Ordered by Severity)
+### Defense Committee Red-Flag Matrix (`G1`–`G7`)
+| Group | Status | Verified Defense Evidence / Triggered Risk (`file:line`) |
+| :---: | :---: | :--- |
+| `G1`–`G7` | PASS / WARN / FAIL | Concise check against `iem_defense_committee_questions.md` Section 6 |
+
+### Actionable Findings & Anticipated Committee Questions
 - **[CRITICAL / FAIL]** `path:line` — Issue & exact fix required before PR/submission.
 - **[ADVISORY / WARN]** `path:line` — Rubric, IEM 03/2023 guideline, or formatting refinement recommended.
-- **[VERIFIED]** Key advisor & IEM-IU requirements confirmed intact.
+- **[DEFENSE Q&A PREP]** Likely examiner question & pointer to exact prepared defense evidence.
+- **[VERIFIED]** Key advisor, IEM-IU, & committee requirements confirmed intact.
 ```
