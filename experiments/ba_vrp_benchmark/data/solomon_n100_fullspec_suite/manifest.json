@@ -1,0 +1,73 @@
+{
+  "suite": "Full Solomon n=100 9-Constraint Fixed-Station BA-VRP (G1-G9)",
+  "generator_version": "1.0.0",
+  "n_instances": 6,
+  "instances": [
+    {
+      "instance_id": "sol_c1_n100_fullspec",
+      "source_file": "C101.txt",
+      "n_farms": 100,
+      "n_ws_active": 8,
+      "n_ws_inactive": 2,
+      "n_v_small": 20,
+      "hor": 1236,
+      "dep_due_original": 1236,
+      "sha256": "ce0500e0ced672696a5ef3c288451151ec2a9069cacbb26b1233eabf1e6a9362"
+    },
+    {
+      "instance_id": "sol_c2_n100_fullspec",
+      "source_file": "C201.txt",
+      "n_farms": 100,
+      "n_ws_active": 8,
+      "n_ws_inactive": 2,
+      "n_v_small": 20,
+      "hor": 3390,
+      "dep_due_original": 3390,
+      "sha256": "0539047bdcd3015a4a724899747432ef51d3478014b83ce96906240372448a7a"
+    },
+    {
+      "instance_id": "sol_r1_n100_fullspec",
+      "source_file": "R101.txt",
+      "n_farms": 100,
+      "n_ws_active": 8,
+      "n_ws_inactive": 2,
+      "n_v_small": 20,
+      "hor": 241,
+      "dep_due_original": 230,
+      "sha256": "f2221e7add1b8cd0443c90ab66aefab732e2257730d9002e947bcd677befbcd4"
+    },
+    {
+      "instance_id": "sol_r2_n100_fullspec",
+      "source_file": "R201.txt",
+      "n_farms": 100,
+      "n_ws_active": 8,
+      "n_ws_inactive": 2,
+      "n_v_small": 20,
+      "hor": 1000,
+      "dep_due_original": 1000,
+      "sha256": "d8db5e24591d0e26633c8a4e767167e7004e7c54887f816586489d92524f6015"
+    },
+    {
+      "instance_id": "sol_rc1_n100_fullspec",
+      "source_file": "RC101.txt",
+      "n_farms": 100,
+      "n_ws_active": 8,
+      "n_ws_inactive": 2,
+      "n_v_small": 20,
+      "hor": 259,
+      "dep_due_original": 240,
+      "sha256": "b81330ab73b1487e6453a2c9c233d348fc8965c4d6f75e2aca5d1c92a1453ad4"
+    },
+    {
+      "instance_id": "sol_rc2_n100_fullspec",
+      "source_file": "RC201.txt",
+      "n_farms": 100,
+      "n_ws_active": 8,
+      "n_ws_inactive": 2,
+      "n_v_small": 20,
+      "hor": 960,
+      "dep_due_original": 960,
+      "sha256": "f39e03206c68b5276c939451553972b4ff8350d1497970d0dac1273258293529"
+    }
+  ]
+}

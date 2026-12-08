@@ -3,9 +3,9 @@ CXXFLAGS ?= -O3 -std=c++17 -Wall -Wextra -Werror
 PYTHON ?= python3
 WORKERS_FLAG := $(if $(WORKERS),--workers $(WORKERS),)
 
-BINS := bavrp_profile_bin join_only_bin libch4srprice.so bavrp_profile_gen_bin join_only_gen_bin libbavrpsrprice_gen.so libbavrpbeam.so
+BINS := bavrp_profile_bin join_only_bin libch4srprice.so bavrp_profile_gen_bin join_only_gen_bin libbavrpsrprice_gen.so libbavrpbeam.so libbavrpfullspec.so
 
-.PHONY: all build test exp2 exp4 scaling-gen scaling exact-verify large-n55 sensitivity clean
+.PHONY: all build test test-fullspec exp2 exp4 scaling-gen scaling exact-verify large-n55 fullspec-n100 sensitivity clean
 
 all: build
 
@@ -32,8 +32,17 @@ libbavrpsrprice_gen.so: bavrp_sr_price_gen.cpp
 libbavrpbeam.so: bavrp_vrp_beam_price.cpp
 	$(CXX) $(CXXFLAGS) -shared -fPIC $< -o $@
 
+libbavrpfullspec.so: bavrp_fullspec_beam_price.cpp
+	$(CXX) $(CXXFLAGS) -shared -fPIC $< -o $@
+
 test: build
 	$(PYTHON) test_validator_fault_injection.py
+	$(PYTHON) generate_solomon_n100_fullspec.py
+	$(PYTHON) validate_fullspec_n100.py
+
+test-fullspec: libbavrpfullspec.so
+	$(PYTHON) generate_solomon_n100_fullspec.py
+	$(PYTHON) validate_fullspec_n100.py
 
 exp2: build
 	$(PYTHON) run_exp2_clean.py $(WORKERS_FLAG)
@@ -54,6 +63,11 @@ exact-verify: build scaling-gen
 large-n55: build scaling-gen
 	$(PYTHON) generate_vrp_large_n55_instances.py
 	$(PYTHON) run_vrp_large_n55_benchmark.py $(WORKERS_FLAG)
+
+fullspec-n100: libbavrpfullspec.so
+	$(PYTHON) generate_solomon_n100_fullspec.py
+	$(PYTHON) validate_fullspec_n100.py
+	$(PYTHON) run_solomon_n100_fullspec_benchmark.py
 
 sensitivity: build scaling-gen
 	$(PYTHON) run_vrp_sensitivity_suite.py $(WORKERS_FLAG)
