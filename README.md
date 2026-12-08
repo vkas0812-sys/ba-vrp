@@ -25,6 +25,39 @@ Animal-feed trucks serving livestock farms form an indirect contact network capa
 
 ---
 
+## Advisor & Committee Review Tracking
+
+Evolution of feedback from **Dr. Hà Thị Xuân Chi** (Thesis Advisor) and the **IEM Proposal Defense Committee** (Assoc. Prof. Dr. Hồ Thị Thu Hòa, Assoc. Prof. Dr. Phan Nguyễn Kỳ Phúc, Dr. Phạm Huỳnh Trâm), traced from initial review notebooks (`4. Code`: `SEP_2026/OR_Formulas_Chapter4.ipynb`, `20261001_OR_Formulas_Chapter4.ipynb`) through the latest audio-transcribed review (`04/11/2026`).
+
+### 1. Historical Review Log (`12/08/2026` – `07/10/2026`)
+
+| Round & Source | ID | Review Comment / Question | Status | Resolution in `ba-vrp` |
+| :--- | :---: | :--- | :---: | :--- |
+| **12/08/2026**<br>*(Whiteboard Q1–Q8)* | `R1.1` | Literature positioning matrix against key papers (`Q1`). | Resolved | Q1 LaTeX `Table 2.1` (14 studies) & `Table 2.2` (3-key-paper comparison). |
+| **12/08/2026** | `R1.2` | How biosecurity risk is defined and embedded in the VRP (`Q2–Q3`). | Resolved | Continuous contamination memory $\rho \in [0,1]$, arc risk $R_{ij}(r)$, peak-risk $\Omega = \max_r \omega_r x_r$, dirty-depot flag $z$ (Ch. 4). |
+| **12/08/2026** | `R1.3` | Justification of Fuzzy/Neutrosophic modeling (`Q4`), bi-objective conflict (`Q5`), and constraint grouping (`Q6`). | Resolved | SVNS $(T,I,F) \to \text{TFN} \to U_\alpha$; min cost vs. min-max $\Omega$; operational constraint groups `(G1)–(G9)` (Ch. 4). |
+| **22/09 & 28/09/2026**<br>*(Dr. Chi Meeting, Zalo & Audio Q1–Q8)* | `R2.1` | Homogeneous single-trip fleet is unrealistic; VN mills run heterogeneous trucks (e.g., 5/10/15 t) with road-access limits and 2–3 trips/day (`Q1–Q2`). | Resolved | Heterogeneous multi-compartment fleet with road-access limits and multi-trip operation (Ch. 4, `Exp 4`, sensitivity sweep). |
+| **22/09 & 28/09/2026** | `R2.2` | Single-mill focus risks suboptimality vs. multi-depot inter-mill coordination (`Q3`). | Resolved | Multi-depot master formulation ($|D| \ge 1$, single mill as special case) with depot-home dispatch rules (Ch. 1 & 4). |
+| **22/09 & 28/09/2026** | `R2.3` | Why Fuzzy–Neutrosophic, and how to aggregate conflicting expert assessments instead of passing raw numbers unchanged (`Q5`). | Resolved | Multi-source SVNS max-Indeterminacy aggregation verified in Lean 4 (`Theorem 12`) across 5 NLI/expert scenarios. |
+| **22/09 & 28/09/2026** | `R2.4` | Do not stop at small-size exact Branch-and-Bound; must handle both small exact and large-scale instances (`Q8`). | Resolved | Two-tier solver suite: exact zero-MILP **`A2-Profile`** ($n \le 18$) + 64-bit matheuristic **`A2-Beam-VRP`** ($n \in \{35, 55\}$). |
+| **07/10/2026**<br>*(IEM Defense Committee C1–C6)* | `R3.1` | Narrow key references from 5 papers down to 1–3 closest benchmarks (`C1`). | Resolved | Locked to **3 pure-VRP key papers**: Raba et al. (2022), Wang et al. (2023), and Ghosh & Roy (2023) (`doc/paper1/`, `Table 2.2`). |
+| **07/10/2026** | `R3.2` | Fix Chapter 3 numbering (`3.1`, `3.2`…), compare pros/cons of prior methods, and justify chosen method (`C2–C4`). | Resolved | Restructured Ch. 3 with IEM numbering, `Table 3.1` (`A0` vs. `A1` vs. `A2-Profile`), and method justification. |
+| **07/10/2026** | `R3.3` | Align Ch. 4 Modeling / Ch. 5 Results / Ch. 6 Conclusions and remove proposal timeline from thesis body (`C5–C6`). | Resolved | Full Ch. 1–6 aligned to IEM guidelines; proposal Gantt timeline replaced by RQ1–RQ3 conclusions & managerial insights (Ch. 6). |
+
+### 2. Latest Advisor Review (`04/11/2026` — Dr. Hà Thị Xuân Chi, 36-min Audio Transcript)
+
+| ID | Timestamp | Advisor Review Point (`04/11/2026`) | Status | Resolution & Verification in `ba-vrp` |
+| :---: | :---: | :--- | :---: | :--- |
+| `R4.1` | `00:00–12:20` | Sharpen Problem Statement (*why solve it*), explicit I–P–O System Design answering *where / what / how / how many* from the model, and phase-to-phase linkage. | Resolved | Updated Ch. 1.2 + Ch. 3 I–P–O handshake & `Table 3.2` (`Where–What–How–How Many` symbol/constraint mapping, PR #5). |
+| `R4.2` | `12:00–18:30` | Make the ASF catastrophe chain explicit ($\rho > 0 \to \text{ASF} \to 100\%$ culling $\to$ loss) and separate transport constraints (fleet, capacity, demand, TW) from biosecurity constraints (arc risk, controlled red-farm supply, C&D detours). | Resolved | Added causal chain in Ch. 1.1 and explicit constraint groups `(G1)–(G9)` in Ch. 4 alongside 22 Lean 4 theorems (`0 sorry`). |
+| `R4.3` | `18:30–23:40` | Justify right $\alpha$-cut (upper-tail worst-case risk) and $\alpha$ selection on Low–Medium–High tiers; **warning (`22:48–23:26`)**: pre-defuzzifying inputs before the model can lose fuzzy interval information. | Audited / Monitor | Formalized `Table 4.4` + Lean 4 Thms 9–11 & 19 + `Section 5.6.2 / Table 5.7` ex-post 3-point TFN spread audit $[\Omega_L, \Omega_M, \Omega_R]$ across $\alpha \in [0, 1]$ *(note: Stage 2 still consumes crisp $U_\alpha$; defense justification prepared)*. |
+| `R4.4` | `24:18–25:31` | Clarify publishable optimization contribution vs. purely simulation-based veterinary biosecurity studies. | Resolved | Sharp contrast against scenario-simulation literature (Galvis et al., 2025; Martinez et al., 2025) in Ch. 1 & 2. |
+| `R4.5` | `26:06–30:20` | Establish strong contribution by benchmarking head-to-head against a standard key-paper method, exposing its limitations, modifying/improving it, and re-running on identical instances. | Resolved | Direct head-to-head vs. Wang et al. (2023) `A0`/`A1` (`Exp 2A/2B`, `M = 55` scaling, 3-layer exact verification: Brute-Force Oracle, Arc-MILP, SP-MILP). |
+| `R4.6` | `30:30–32:41` | **Separate C&D station opening/closing (LRP)** from the current VRP thesis (*"opening/closing is a separate problem"*). | Resolved | Removed endogenous $y_w \in \{0,1\}$ from Ch. 4 (`ba-vrp` locked to Fixed-Station $y_w = \bar{y}$); endogenous LRP maintained separately in Companion Paper 2 (`vkas0812-sys/ba-lrp`). |
+| `R4.7` | `33:54–34:14` | Introduce a scalable heuristic/matheuristic and fair comparison protocol as instance size grows. | Resolved | Added 64-bit matheuristic **`A2-Beam-VRP`** benchmarked against `Wang2023-A4`, `Wang2023-A3`, and `NSGA2-VRP` on Solomon $n \in \{35, 55\}$ (Friedman HV $p = 7.35 \times 10^{-7}$). |
+
+---
+
 ## Repository Structure
 
 ```text
