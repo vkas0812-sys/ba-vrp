@@ -17,7 +17,7 @@
 \addlinespace[2pt]
 Oppen et al.\ (2010) & Livestock coll. & -- & \checkmark & -- & \checkmark & Cost & -- & Herd separation & Det. & Exact (Column Gen.) \\
 Guiti\'{a}n de Frutos \& Casas-M\'{e}ndez (2019) & Coop.\ feed & -- & \checkmark & -- & \checkmark & Vol., Dist. & -- & -- & Det. & MILP + Heur. \\
-Raba et al.\ (2022) & Animal feed & \checkmark & \checkmark & -- & \checkmark & Cost & -- & Visit-order rule & Stoch.\ / IoT & Simheuristic (BR) \\
+Raba et al.\ (2022) & Animal feed & \checkmark & \checkmark & -- & \checkmark & Cost & -- & Visit-order rule & IoT / Det. & BR-MS Heuristic \\
 G\'{a}mez-Alb\'{a}n et al.\ (2024) & Agri-food & -- & \checkmark & -- & -- & Cost & -- & -- & Det. & Exact (MILP) \\
 Sessomboon et al.\ (2025) & Animal feed & \checkmark & \checkmark & -- & \checkmark & Cost & -- & -- & Det. & MILP + Metaheur. \\
 \midrule
@@ -29,23 +29,23 @@ Foroutan et al.\ (2025) & Livestock GIS & -- & -- & -- & -- & Dist., Exp. & Spat
 \midrule
 \multicolumn{11}{@{}l}{\textit{Stream 3: Infectious-Risk, Hazmat VRP, and $\varepsilon$-Constraint Methods}} \\
 \addlinespace[2pt]
-Wang et al.\ (2023) & Med.\ waste VRP & \checkmark & -- & -- & -- & Cost, Risk & \textbf{Max (S--I)} & -- & Det. & Exact ($\varepsilon$-C \texttt{A1}) + Heur. \\
+Wang et al.\ (2023) & Med.\ waste VRP & -- & -- & -- & -- & Cost, Risk & \textbf{Max (S--I)} & -- & Det. & Exact ($\varepsilon$-C \texttt{A1}) + \texttt{A2/A3/A5} \\
 Zhang et al.\ (2024) & Epidemic VRPTW & -- & -- & \checkmark & -- & Cost, Unmet & Sum (epid.) & -- & Det.\ / Multi-per. & Metaheur. \\
 Wang et al.\ (2026) & Hazmat VRP & -- & -- & -- & -- & Cost, Risk & Dyn.\ arc risk & -- & Dyn.\ / Real-time & Dynamic routing opt. \\
 \midrule
 \multicolumn{11}{@{}l}{\textit{Stream 4: Fuzzy and Neutrosophic VRP / Routing}} \\
 \addlinespace[2pt]
 Cao \& Lai (2010) & Fuzzy OVRP & -- & -- & -- & -- & Cost & -- & -- & Fuzzy (Cred.) & Fuzzy cred.\ + DE \\
-Ghosh \& Roy (2023) & Waste VRP & \checkmark & -- & -- & -- & Cost, Risk, Em. & Sum & -- & Neutros.\ Hesit. & Neutrosophic GP \\
+Ghosh \& Roy (2023) & Waste VRP/TW & \checkmark & -- & -- & -- & Profit, Work., CO$_2$ & -- & -- & TNHFN (Rank.) & NHFP / NLP / GCM + TOPSIS \\
 Simi\'{c} et al.\ (2023) & Hazmat routing & -- & -- & -- & -- & Multi-crit.\ risk & Agg.\ score & -- & Type-2 Neutros. & Neutros.\ MCDM \\
 \midrule
-\textbf{This study (BA-VRP)} & \textbf{Animal feed VRP} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{Cost, Risk} & \textbf{Max ($\Omega = \max \omega_r$)} & \textbf{Memory $\rho$ ($\oplus$, $\delta_h$, $z$)} & \textbf{SVNS $\to$ TFN ($U_\alpha$)} & \textbf{Exact (\texttt{A2-Profile}, 0 MILPs)} \\
+\textbf{This study (BA-VRP)} & \textbf{Animal feed VRP} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{Cost, Risk} & \textbf{Max ($\Omega = \max \omega_r$)} & \textbf{Memory $\rho$ ($\oplus$, $\delta_h$, $z$)} & \textbf{SVNS $\to$ TFN ($U_\alpha$)} & \textbf{Exact (\texttt{A2-Profile}, 0 MILPs) + \texttt{A2-Beam-VRP}} \\
 \bottomrule
 \end{tabular}%
 }
 \par\smallskip
 \begin{minipage}{\textwidth}
 \footnotesize\raggedright
-\textit{Notes:} MD: multi-depot or multi-site; HF: heterogeneous fleet; MT: multi-trip; MC/Acc.: multi-compartment or road-access restrictions; Det.: deterministic; Stoch.\ Sim.: stochastic simulation; BR: biased randomisation; Cred.: credibility; SVNS: single-valued neutrosophic set; TFN: triangular fuzzy number; TBR: time-based risk; $\varepsilon$-C: $\varepsilon$-constraint; GP: goal programming; MCDM: multi-criteria decision making; \texttt{A2-Profile}: one-pass bitmask Pareto-profile cover join.
+\textit{Notes:} MD: multi-depot (Wang et al., 2023 use a single depot $v_0$ with multiple fixed disposal centres $V_D$; Ghosh \& Roy, 2023 use multiple sources and fixed transfer stations); HF: heterogeneous fleet; MT: multi-trip; MC/Acc.: multi-compartment or road-access restrictions; Det.: deterministic; Stoch.\ Sim.: stochastic simulation; BR-MS: biased-randomised multi-start savings; Cred.: credibility; SVNS: single-valued neutrosophic set; TFN: triangular fuzzy number; TNHFN: triangular neutrosophic hesitant fuzzy number; TBR: time-based risk; $\varepsilon$-C: $\varepsilon$-constraint; NHFP: neutrosophic hesitant fuzzy programming; NLP: neutrosophic linear programming; GCM: global criterion method; MCDM: multi-criteria decision making; \texttt{A2-Profile}: one-pass bitmask Pareto-profile cover join.
 \end{minipage}
 \end{table*}
