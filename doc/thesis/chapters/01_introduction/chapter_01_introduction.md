@@ -8,7 +8,12 @@ African swine fever (ASF) remains endemic across parts of Asia-Pacific and is fa
 
 Under strict veterinary regulations, a single African swine fever (ASF) incursion into a farm triggers **mandatory 100% herd culling**, halting production and inflicting severe financial losses across the integrated feed-and-swine chain:
 
-$$\text{Contaminated Feed Truck } (\rho > 0) \;\longrightarrow\; \text{Cross-Farm ASF Transmission} \;\longrightarrow\; \text{100\% Herd Culling} \;\longrightarrow\; \text{Catastrophic Economic Loss}$$
+$$
+\begin{aligned}
+&\text{Contaminated Feed Truck } (\rho > 0) \;\longrightarrow\; \text{Cross-Farm ASF Transmission} \\
+&\quad \longrightarrow\; \text{100\% Herd Culling} \;\longrightarrow\; \text{Catastrophic Economic Loss}
+\end{aligned}
+$$
 
 Consequently, a minimum-cost route that allows a truck to travel from a high-risk ("red") farm into a clean breeding farm without intermediate C&D—or return directly to a feed mill while contaminated—is operationally unacceptable. Conversely, infected or suspect zones are rarely depopulated instantaneously across an entire province and still require controlled feed deliveries, while every detour through an active C&D wash station adds travel distance, washing fees, and turn-around time. That direct operational conflict between **daily logistics expenditure** and **catastrophe-avoiding biosecurity exposure** motivates a **Biosecurity-Aware Vehicle Routing Problem (BA-VRP)** over a fixed set of active C&D wash stations ($y_w = \bar{y}$), paralleling how infectious-risk routing studies establish exact bi-objective fixed-facility routing foundations before separate location-routing extensions (Wang et al., 2023).
 
@@ -24,7 +29,7 @@ Conventional animal-feed VRPs minimise transport cost under capacity, compartmen
 
 - **RQ1 — Biosecurity-aware routing and contamination memory:** How should path-dependent contamination accumulation ($\rho \oplus s = s + (1-s)\rho$), natural distance decay ($e^{-\lambda d_{ij}}$), controlled red-farm service, imperfect C&D washing ($\delta_h \rho$), and hard dirty-depot blocking ($z$) be embedded inside an operational arc-flow specification and an equivalent Set-Partitioning / ESPPRC route model?
 - **RQ2 — Epistemic uncertainty reduction and information trade-off:** How can uncertain, incomplete farm and C&D assessments be modelled via Single-Valued Neutrosophic Sets (SVNS) $(T,I,F)$ and triangular fuzzy numbers (TFNs), conservatively crispified via the right $\alpha$-cut $U_\alpha(\tilde{z}) = z^R - \alpha(z^R - z^M)$ ($\alpha = 0.80$), and audited rigorously for pre-MIP defuzzification information compression?
-- **RQ3 — Multi-scale bi-objective solution architecture:** How can we overcome the MILP bottleneck and $\theta$-distortion of standard/weighted $\varepsilon$-constraint (`A0`/`A1` in Wang et al., 2023) via exact zero-MILP **`A2-Profile`** on small-to-medium instances ($n \le 18$) and **`A2-Beam-VRP`** beam-priced Set-Partitioning on large instances ($n \in \{35, 55\}$)?
+- **RQ3 — Multi-scale bi-objective solution architecture:** How can we overcome the MILP bottleneck and $\theta$-distortion of standard/weighted $\varepsilon$-constraint (`A0`/`A1` in Wang et al., 2023) via exact zero-MILP **`A2-Profile`** on small-to-medium instances ($n \le 16$, tested up to $n = 20$) and **`A2-Beam-VRP`** beam-priced Set-Partitioning on large instances ($n \in \{35, 55\}$)?
 
 ## 1.3 Objectives and Contributions of the Study
 
@@ -45,7 +50,7 @@ Conventional animal-feed VRPs minimise transport cost under capacity, compartmen
 
 ## 1.4 Scope and Limitations
 
-**Inclusion.** One animal-feed company operating inside a Vietnamese provincial service zone on one planning day over **exogenously fixed active C&D wash stations** ($y_w = \bar{y}$), covering multi-depot dispatch, fleet size and multi-compartment capacities, farm demands and time windows, road-access limits, continuous contamination memory $\rho \in [0,1]$, SVNS-to-TFN right $\alpha$-cut scoring, exact `A2-Profile` ($n \le 20$), and large-scale `A2-Beam-VRP` ($n \in \{35, 55\}$).
+**Inclusion.** One animal-feed company operating inside a Vietnamese provincial service zone on one planning day over **exogenously fixed active C&D wash stations** ($y_w = \bar{y}$), covering multi-depot dispatch, fleet size and multi-compartment capacities, farm demands and time windows, road-access limits, continuous contamination memory $\rho \in [0,1]$, SVNS-to-TFN right $\alpha$-cut scoring, exact `A2-Profile` ($n \le 16$, tested up to $n = 20$), and large-scale `A2-Beam-VRP` ($n \in \{35, 55\}$).
 
 **Exclusion (and Companion Paper 2 Boundary).** Endogenous binary opening/closing of candidate C&D wash stations with fixed activation charges ($y_w \in \{0,1\}, \sum f_w y_w$—the structurally distinct **Biosecurity-Aware Location-Routing Problem, `BA-LRP`**, which breaks bitmask cover separability and requires cut-and-price `A2-CG-SR`) is explicitly excluded from this VRP thesis and maintained as a dedicated companion Paper 2 extension (`vkas0812-sys/ba-lrp`). Multi-day epidemiological S–I transmission simulation and physical construction of new wash facilities also lie outside scope.
 

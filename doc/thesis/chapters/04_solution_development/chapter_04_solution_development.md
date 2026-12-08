@@ -15,7 +15,12 @@ Two conflicting operational objectives govern daily dispatch:
 - **Objective I — Total Daily Logistics Cost ($Z_{\text{cost}}$):** Minimises total transport distance cost, on-route C&D wash service fees ($c_{\text{wash}}$), and outsourced vehicle dispatch charges ($F_{\text{out}}$).
 - **Objective II — Catastrophe-Avoiding Peak Arc Biosecurity Risk ($\Omega$):** Minimises the maximum biosecurity transmission risk across every traversed route leg:
 
-$$\text{Tighter Peak Risk Ceiling } \varepsilon \downarrow \;\implies\; \text{Mandatory Intermediate C\&D Wash Detours} \;\implies\; \text{Logistics Cost } Z_{\text{cost}} \uparrow$$
+$$
+\begin{aligned}
+\text{Tighter Peak Risk Ceiling } \varepsilon \downarrow &\;\implies\; \text{Mandatory Intermediate C\&D Wash Detours} \\
+&\;\implies\; \text{Logistics Cost } Z_{\text{cost}} \uparrow
+\end{aligned}
+$$
 
 ### 4.1.2 Sequential 3-Phase Input–Process–Output (I–P–O) Pipeline
 
@@ -30,7 +35,7 @@ Each phase consumes the exact mathematical output of its predecessor:
    - *Process:* Exact label-setting ESPPRC propagation tracking continuous truck contamination $\rho \in [0,1]$, dirty-depot flag $z \in \{0,1\}$, load, time, visited-farm bitmask $M_r$, and per-station wash counts $W_r$.
    - *Output:* Non-dominated route skyline pool $\mathcal{R}_{\text{sky}}$ carrying exact tuple $(M_r, W_r, c_r, \omega_r)$ for every elementary biosecure route $r$.
 3. **Phase 3 — Multi-Scale Bi-Objective Frontier Computation (Route Pool $\to$ Verified Pareto Front):**
-   - *Small-to-Medium Scale ($n \le 18$):* **`A2-Profile`** executes a symmetry-broken bitmask Pareto-profile cover join over $\mathcal{R}_{\text{sky}}$ (`0` MILPs) to enumerate **100% of the exact non-dominated frontier**.
+   - *Small-to-Medium Scale ($n \le 16$, tested up to $n = 20$):* **`A2-Profile`** executes a symmetry-broken bitmask Pareto-profile cover join over $\mathcal{R}_{\text{sky}}$ (`0` MILPs) to enumerate **100% of the exact non-dominated frontier**.
    - *Large Scale ($n \in \{35, 55\}$):* **`A2-Beam-VRP`** couples multi-start biosecure split harvesting, 64-bit beam ESPPRC pricing with zero-state 3-farm Subset-Row cuts, and a pure 0–1 Fixed-Station Set-Partitioning Cover IP.
    - *Output:* Complete Pareto frontier $\{(Z_{\text{cost}}^*, \Omega^*)\}$ independently certified by `independent_validator.py`.
 
@@ -108,7 +113,12 @@ Along any route $r = (v_0, v_1, \dots, v_L)$ with $v_0, v_L \in V_{\text{depot}}
 3. **Arc Biosecurity Exposure Entering Farm $j \in V_{\text{farm}}$ and Depot Return Risk:**
    $$R_{uj}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to j) \cdot g_j \cdot \text{Sus}_j, \qquad R_{u,d}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to d) \tag{4.3}$$
 4. **Bounded Algebraic-Sum Contamination Accumulation at Visited Farm $j \in V_{\text{farm}}$ (Lean 4 Theorem 13):**
-   $$\rho_j = \rho_{\text{arr}}(u \to j) \oplus s_j = s_j + \bigl(1 - s_j\bigr)\rho_{\text{arr}}(u \to j) \in [0, 1], \qquad z_j = \max\!\bigl(z_u, \mathbb{I}[j \in V_{\text{high}}]\bigr) \tag{4.4}$$
+   $$
+   \begin{aligned}
+   \rho_j &= \rho_{\text{arr}}(u \to j) \oplus s_j = s_j + \bigl(1 - s_j\bigr)\rho_{\text{arr}}(u \to j) \in [0, 1], \\
+   z_j &= \max\!\bigl(z_u, \mathbb{I}[j \in V_{\text{high}}]\bigr)
+   \end{aligned} \tag{4.4}
+   $$
 5. **Imperfect C&D Wash Attenuation at Active Station $w \in \bar{W}$ (Lean 4 Theorem 14):**
    $$\rho_w = \delta_w \cdot \rho_{\text{arr}}(u \to w) < \rho_{\text{arr}}(u \to w), \qquad z_w = 0, \qquad R_{uw}(\rho_u) = 0 \tag{4.5}$$
 
@@ -126,7 +136,13 @@ For controlled ablation (`Exp 2A`), a memoryless **static pairwise matrix** $R_{
 
 To verify that every logistics and veterinary rule is stated unambiguously, the operational **Fixed-Station BA-VRP** is specified across two objectives and nine constraint groups over exogenous active stations $\bar{y}_w \in \{0, 1\}$:
 
-$$\min \quad Z_{\text{cost}}(x) = \sum_{m \in M_{\text{veh}}} \sum_{(i,j) \in E} c_{ij} x_{ij}^m + \sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} \sum_{w \in \bar{W}} c_{\text{wash}} x_{iw}^m + \sum_{m \in M_{\text{veh}}:\,\text{out}(m)=1} F_{\text{out}} \sum_{j \in N_{\text{virt}}} x_{\text{start}(m), j}^m \tag{4.6}$$
+$$
+\begin{aligned}
+\min \quad Z_{\text{cost}}(x) &= \sum_{m \in M_{\text{veh}}} \sum_{(i,j) \in E} c_{ij} x_{ij}^m
++ \sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} \sum_{w \in \bar{W}} c_{\text{wash}} x_{iw}^m \\
+&\quad + \sum_{m \in M_{\text{veh}}:\,\text{out}(m)=1} F_{\text{out}} \sum_{j \in N_{\text{virt}}} x_{\text{start}(m), j}^m
+\end{aligned} \tag{4.6}
+$$
 
 $$\min \quad \Omega(x) = \max_{m \in M_{\text{veh}},\, (i,j) \in E:\, x_{ij}^m = 1} R_{ij}(\rho_i^m) \tag{4.7}$$
 
@@ -135,10 +151,20 @@ subject to:
 1. **Group 1 — Fixed Active C&D Station Access & Slot Capacity ($\bar{y}_w$ Exogenous):** Vehicles may only visit pre-activated wash stations ($\bar{y}_w = 1$), and total daily visits at each active station $w \in \bar{W}$ cannot exceed $\text{ws\_cap}$:
    $$\sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} x_{iw}^m \le \text{ws\_cap} \cdot \bar{y}_w \qquad \forall w \in W \tag{4.8}$$
 2. **Group 2 — Peak Arc Biosecurity Risk Ceiling ($\Omega \le \varepsilon$) & Controlled Red-Farm Service:** High-risk ("red") farms $V_{\text{high}}$ are not instantaneously depopulated across an entire province and still require feed delivery, but every inbound and outbound leg must obey the risk cap $\varepsilon$:
-   $$R_{ij}(\rho_i^m) \cdot x_{ij}^m \le \varepsilon \le \Omega_{\max}, \qquad \Omega \ge R_{ij}(\rho_i^m) \cdot x_{ij}^m \qquad \forall (i,j) \in E,\, m \in M_{\text{veh}} \tag{4.9}$$
+   $$
+   \begin{aligned}
+   R_{ij}(\rho_i^m) \cdot x_{ij}^m &\le \varepsilon \le \Omega_{\max}, \qquad \Omega \ge R_{ij}(\rho_i^m) \cdot x_{ij}^m \\
+   &\forall (i,j) \in E,\; m \in M_{\text{veh}}
+   \end{aligned} \tag{4.9}
+   $$
 3. **Group 3 — Mandatory Intermediate C&D Wash & Dirty-Depot Protection:** Visiting any red farm $i \in V_{\text{high}}$ sets $z_i^m = 1$; direct unwashed return to any depot $d \in V_{\text{depot}}$ while $z_u^m = 1$ is strictly forbidden ($x_{ud}^m = 0$ if $z_u^m = 1$, and in particular $x_{id}^m = 0\ \forall i \in V_{\text{high}}, d \in V_{\text{depot}}$), forcing the truck through an active wash station $w \in \bar{W}$ ($z_w^m \leftarrow 0$, $\rho_w^m = \delta_w \rho_{\text{arr}}$) before returning to a mill or entering a sensitive farm whose susceptibility would breach $\varepsilon$.
 4. **Group 4 — Multi-Compartment & Total Vehicle Payload Capacities:**
-   $$u_{i,m}^c \le Q_m^c \quad (c \in \{\text{piglet}, \text{adult}\}), \qquad \sum_{c} u_{i,m}^c \le Q_m^{\text{total}}, \qquad u_{j,m}^c \ge u_{i,m}^c + q_j^c - M_{\text{big}}(1 - x_{ij}^m) \tag{4.10}$$
+   $$
+   \begin{aligned}
+   u_{i,m}^c &\le Q_m^c \quad (c \in \{\text{piglet}, \text{adult}\}), \qquad \sum_{c} u_{i,m}^c \le Q_m^{\text{total}}, \\
+   u_{j,m}^c &\ge u_{i,m}^c + q_j^c - M_{\text{big}}(1 - x_{ij}^m)
+   \end{aligned} \tag{4.10}
+   $$
 5. **Group 5 — Service Time Windows, Wash Duration, and Shift Horizon:**
    $$t_j^m \ge t_i^m + \tau_i + t_{ij} - M_{\text{big}}(1 - x_{ij}^m), \qquad a_i \le t_i^m \le b_i, \qquad t_{\text{end}(m)}^m \le H \tag{4.11}$$
    where stop duration $\tau_i = t_{\text{service}}$ at farms and $\tau_w = t_{\text{wash}} = 20\text{ min}$ at active C&D stations.
@@ -146,7 +172,12 @@ subject to:
 7. **Group 7 — Farm Road-Access & Truck-Class Compatibility:** $x_{ij}^m = 0$ for all $j \in V_{\text{small}}$ whenever $\text{type}(m) \notin \text{AllowedTypes}(j)$.
 8. **Group 8 — Fleet Size Limit ($|K|$) & Inter-Trip Reload Buffer:** Active routes cannot exceed available fleet trips, and consecutive trips of physical truck $k \in K$ satisfy $t_{\text{start}}^{k,t+1} \ge t_{\text{end}}^{k,t} + t_{\text{reload}}$ ($t_{\text{reload}} = 30\text{ min}$).
 9. **Group 9 — Exact Farm Demand Coverage & Flow Conservation:**
-   $$\sum_{m \in M_{\text{veh}}} \sum_{j \in N_{\text{virt}}} x_{ij}^m = 1 \quad \forall i \in V_{\text{farm}}, \qquad \sum_{i \in N_{\text{virt}}} x_{ij}^m = \sum_{l \in N_{\text{virt}}} x_{jl}^m \quad \forall j \in N_{\text{virt}},\, m \in M_{\text{veh}} \tag{4.12}$$
+   $$
+   \begin{aligned}
+   \sum_{m \in M_{\text{veh}}} \sum_{j \in N_{\text{virt}}} x_{ij}^m &= 1 \quad \forall i \in V_{\text{farm}}, \\
+   \sum_{i \in N_{\text{virt}}} x_{ij}^m &= \sum_{l \in N_{\text{virt}}} x_{jl}^m \quad \forall j \in N_{\text{virt}},\, m \in M_{\text{veh}}
+   \end{aligned} \tag{4.12}
+   $$
 
 ---
 
@@ -158,13 +189,18 @@ Because continuous contamination $\rho_j = s_j + (1 - s_j)\rho_i e^{-\lambda d_{
 
 $$\min_{x_r \in \{0,1\}} \quad Z_{\text{cost}}(x) = \sum_{r \in \mathcal{R}} c_r x_r \qquad \text{and} \qquad \min_{x_r \in \{0,1\}} \quad \Omega(x) = \max_{r \in \mathcal{R}:\, x_r = 1} \omega_r \tag{4.13}$$
 
-$$\text{subject to:} \quad \sum_{r \in \mathcal{R}} a_{ir} x_r = 1 \;\;\forall i \in V_{\text{farm}}, \qquad \sum_{r \in \mathcal{R}} w_{hr} x_r \le \text{ws\_cap} \;\;\forall h \in \bar{W}, \qquad \sum_{r \in \mathcal{R}} x_r \le |M_{\text{veh}}| \tag{4.14}$$
+$$
+\begin{aligned}
+\text{subject to:} \quad &\sum_{r \in \mathcal{R}} a_{ir} x_r = 1 \;\;\forall i \in V_{\text{farm}}, \\
+&\sum_{r \in \mathcal{R}} w_{hr} x_r \le \text{ws\_cap} \;\;\forall h \in \bar{W}, \qquad \sum_{r \in \mathcal{R}} x_r \le |M_{\text{veh}}|
+\end{aligned} \tag{4.14}
+$$
 
 where $a_{ir} \in \{0,1\}$ indicates whether route $r$ serves farm $i$, $w_{hr} \in \{0,1,2\}$ counts wash visits of route $r$ at active station $h \in \bar{W}$, $c_r$ is the exact route cost, and $\omega_r = \max_{(u,v) \in r} R_{uv}(\rho_u)$ is its exact peak arc biosecurity risk.
 
 ### 4.5.2 Exact Zero-MILP Solver for Small-to-Medium Instances (`A2-Profile`)
 
-For $n \le 18$ farms (`bavrp_profile_engine.cpp`, `bavrp_profile_gen.cpp`), **`A2-Profile`** computes **100% of the exact non-dominated Pareto frontier** in one pass with **`0` MILP calls**:
+For $n \le 16$ farms (tested up to $n = 20$; `bavrp_profile_engine.cpp`, `bavrp_profile_gen.cpp`), **`A2-Profile`** computes **100% of the exact non-dominated Pareto frontier** in one pass with **`0` MILP calls**:
 
 1. **One-Pass Contamination-Memory ESPPRC & Route Skyline Pruning (Lean 4 Theorem 18):** Labels $L = (\text{node}, M, W, \text{load}, t_{\text{eff}}, \rho, \omega, z, c)$ are extended with exact load-based completion-slack time clamping ($t_{\text{eff}} = 0$ whenever remaining horizon guarantees completion). Completed depot-returning routes ($z = 0$) sharing identical $(M_r, W_r)$ retain only their strict $(c_r, \omega_r)$ Pareto skyline $\mathcal{R}_{\text{sky}}$, which is provably sufficient for *every* risk ceiling $\varepsilon \ge 0$.
 2. **Symmetry-Broken Bitmask Pareto-Profile Cover Join (Theorems 18, 26):** Layering subsets $S \subseteq \{1, \dots, n\}$ by cardinality $|S|$ and anchoring transitions on the lowest-index uncovered farm $\text{lsb}(\bar{S})$ eliminates all $k!$ route-permutation duplicates. At $S_{\text{full}} = 2^n - 1$, strict dominance filtering returns every exact Pareto-optimal dispatch plan $(Z_{\text{cost}}^*, \Omega^*)$ simultaneously without $\theta$-perturbation weights or iterative MILP restarts.
@@ -181,7 +217,7 @@ When $n \ge 20$ exceeds the $O(2^n)$ bitmask cover-join memory/time envelope, **
 
 ## 4.6 Canonical Benchmark Dataset Tables
 
-Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json` and physical GIS layout) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55` suites in Chapter 5.
+Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json` and physical GIS layout) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55` suites in Chapter 5. For head-to-head solver benchmarking in Chapter 5 (`Exp 2` and `Track 1A/1B`), the canonical instance uses the single-mill reduction ($|D| = 1$, capacity $Q = 40$ or $Q = 100$ on `ba_n12_s01`), while multi-depot coordination and heterogeneous fleet capacities (`2 t / 4 t / 6 t`) are evaluated directly in `Exp 4`, Section 5.6, and `independent_validator.py`.
 
 Table 4.1. Physical network node layout, biosecurity risk tiers, and rural road-access rules.
 

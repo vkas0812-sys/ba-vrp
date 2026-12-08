@@ -33,7 +33,7 @@ Requires \textbf{4 anchor MIPs} for Ideal $(f_1^I, f_2^I)$ \& Nadir $(f_1^N, f_2
 \textbf{Subproblems per Frontier Point} &
 \textbf{2 MIPs per step:} \texttt{P1} ($\min f_2$ s.t.\ $f_1 \le \varepsilon$) + \texttt{P2} ($\min f_1$ s.t.\ $f_2 = f_2(x_1^*)$) &
 \textbf{1 weighted MIP (\texttt{P3}) per step:} $\min f_3 = f_2(x) + \theta \max I_{ij}(T)$ s.t.\ $\max I_{ij}(T) \le \varepsilon$ (cold-started) &
-\textbf{\texttt{0} MILPs:} 1-pass C++17 route-skyline filter + symmetry-broken $2^{12}$ bitmask Pareto-profile cover join enumerating ALL Pareto points simultaneously \\
+\textbf{\texttt{0} MILPs:} 1-pass C++17 route-skyline filter + symmetry-broken $2^n$ ($n \le 16$) bitmask Pareto-profile cover join enumerating ALL Pareto points simultaneously \\
 \addlinespace[1.5pt]
 \textbf{Risk Coupling \& Exact Pruning} &
 Epigraph $f_1(x) \le \varepsilon$ weakens LP bound; coarse fixed grid skips intermediate Pareto knees &
@@ -67,7 +67,7 @@ Fixed disposal centres only; memoryless traffic-incident S--I risk, no C\&D wash
 \addlinespace[1.5pt]
 \textbf{Formal Proofs \& Validation} &
 Textbook baseline &
-Numerical tests + $O(mn^4)$ Christofides split heuristic (\texttt{A2}/\texttt{A3}: 4\%--25\% gap) &
+Numerical tests + $O(mn^4)$ Christofides split heuristic (\texttt{A2}/\texttt{A3}: 18.8\% risk / 16.3\% cost avg.\ gap, 4.3\%--26.6\%) &
 \textbf{22 machine-checked Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + independent validator (6/6 fault-injection tests) + automated CI} \\
 \bottomrule
 \end{tabularx}
