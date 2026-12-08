@@ -15,7 +15,7 @@ These rules apply whenever reading, drafting, revising, or auditing thesis files
 - **Never Hand-Edit Generated Artifacts:**
   - `doc/thesis/output/*` (`.docx`, `.pdf`, `.tex`) is built solely by `make -C doc/thesis all`.
   - `doc/references/references.md` is generated solely from `doc/references/references.bib` via `python3 scripts/audit_references/build_ref_views.py doc/references`.
-- **Mandatory Build & 20-Gate Audit Check:** After any change in `doc/thesis/`, run `make -C doc/thesis check`, `make -C doc/thesis all` (when Pandoc + XeLaTeX are installed), and `python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis` (also wired into `.github/workflows/build-thesis.yml`).
+- **Mandatory Build, 20-Gate Rubric & End-to-End Consistency Check:** After any change in `doc/thesis/`, run `make -C doc/thesis check`, `make -C doc/thesis all` (when Pandoc + XeLaTeX are installed), `python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis --strict`, and `python3 scripts/verify_consistency.py` (or `--require-rendered` after building) — all enforced automatically in `.github/workflows/build-thesis.yml`.
 
 ## 2. Strict Fixed-Station `BA-VRP` Scope Boundary (`R4.6`)
 
@@ -44,6 +44,6 @@ These rules apply whenever reading, drafting, revising, or auditing thesis files
    - **Captions & Figures:** **Table captions ABOVE tables**, **Figure captions BELOW figures**, center-aligned with bold `Table X.Y` / `Figure X.Y`; figures must be **`> 300 dpi`** lossless PNG/vector (avoid `.jpeg`; never copy copyrighted Ch. 1–2 figures without permission).
    - **Appendices:** Every `Appendix A, B...` must replace `XXX` placeholders, **open with an explanatory paragraph**, use Appendix-prefixed numbering (`Eq. (A.1)`, `Table A.1`), and be **explicitly cross-referenced from Chapters 1–6**.
 
-## 4. On-Demand Rubric & Guidelines Audit
+## 4. On-Demand Rubric, Guidelines & Defense Committee Audit
 
-When asked to review, score, or pre-flight check any chapter or full manuscript draft for **Midway** or **Final Defense (`20% Advisor + 20% Reviewer + 60% Committee`)**, load [`.agents/skills/iem-thesis-rubric-audit/SKILL.md`](../../.agents/skills/iem-thesis-rubric-audit/SKILL.md) and run `scripts/audit_thesis_rubric.py`.
+When asked to review, score, or pre-flight check any chapter or full manuscript draft for **Midway** or **Final Defense (`20% Advisor + 20% Reviewer + 60% Committee`)**, load [`.agents/skills/iem-thesis-rubric-audit/SKILL.md`](../../.agents/skills/iem-thesis-rubric-audit/SKILL.md), execute both `scripts/audit_thesis_rubric.py --strict` and `scripts/verify_consistency.py`, and run the **83-Form IEM-IU Defense Committee Red-Flag Audit (`G1`–`G7`)** documented in [`.agents/skills/iem-thesis-rubric-audit/references/iem_defense_committee_questions.md`](../../.agents/skills/iem-thesis-rubric-audit/references/iem_defense_committee_questions.md).

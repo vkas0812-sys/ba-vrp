@@ -102,8 +102,8 @@ ba-vrp/
 │   └── BaVrpProofs.lean            # 22 machine-checked Lean 4 (v4.36.0) VRP theorems (0 sorry)
 ├── scripts/
 │   └── audit_references/           # 3-layer Crossref/DOI, SSOT sync & PDF verification toolkit
-├── .agents/                        # Workspace agent skills (IEM-IU & Advisor rubric pre-flight auditor)
-├── AGENTS.md                       # Repository PR-only trunk-based workflow & Fixed-Station scope rules
+├── .agents/                        # Workspace agent skills (20-gate IEM-IU/Advisor rubric + 83-form Defense Committee Q&A protocol)
+├── AGENTS.md                       # Repository PR-only trunk-based workflow, Fixed-Station scope & 3-layer AI audit protocol
 ├── AI_POLICY.md                    # Transparent AI usage, 3-tier disclosure & human-merge-only governance (adapted from QOBLIB)
 └── .github/                        # Automated CI workflows & PR template with mandatory AI disclosure
 ```
@@ -123,6 +123,10 @@ python3 scripts/audit_references/audit_local_pdfs_and_sync.py doc/references --s
 
 # 4. Render Master's Thesis to Word (.docx) & XeLaTeX PDF (.pdf)
 make -C doc/thesis all
+
+# 5. Run 20-gate IEM-IU rubric audit & end-to-end claim-to-data consistency verification
+python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis --strict
+python3 scripts/verify_consistency.py
 ```
 
 ## AI Policy & Disclosure
