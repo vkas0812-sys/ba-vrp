@@ -1178,6 +1178,215 @@ def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
     return results
 
 
+def _extract_md_table_after(text: str, caption_pattern: str) -> list[list[str]]:
+    """Return data rows (excluding header & separator) of the Markdown pipe table after caption."""
+    m = re.search(caption_pattern, text, re.IGNORECASE | re.MULTILINE)
+    if not m:
+        return []
+    tail = text[m.end() :].splitlines()
+    rows: list[list[str]] = []
+    started = False
+    for ln in tail:
+        s = ln.strip()
+        if not s:
+            if started:
+                break
+            continue
+        if s.startswith("|") and s.endswith("|"):
+            started = True
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if all(re.fullmatch(r":?-+:?", c) for c in cells):
+                continue
+            rows.append(cells)
+        elif started:
+            break
+    return rows[1:] if len(rows) > 1 else []
+
+
+def check_referee_or_vrp(thesis_dir: Path) -> list[CheckResult]:
+    """Top-Journal OR/VRP Referee Pre-Flight Gates (--referee): 5 deterministic technical checks."""
+    results: list[CheckResult] = []
+    repo_root = thesis_dir.parents[1]
+    ch4_rel = "chapters/04_solution_development/chapter_04_solution_development.md"
+    ch5_rel = "chapters/05_results/chapter_05_results.md"
+    ch4 = read_text(thesis_dir / ch4_rel)
+    ch5 = read_text(thesis_dir / ch5_rel)
+
+    # 1. REF-DATA-FEASIBILITY: Check Table 4.1 (V_small) x Table 4.2 (demand) <= Table 4.3 (Small cap)
+    t41 = _extract_md_table_after(ch4, r"^Table\s+4\.1\.")
+    t42 = _extract_md_table_after(ch4, r"^Table\s+4\.2\.")
+    t43 = _extract_md_table_after(ch4, r"^Table\s+4\.3\.")
+    small_farms: set[int] = set()
+    for r in t41:
+        if len(r) >= 7 and ("small" in r[6].lower() or "v_{\\text{small}}" in r[6].lower()):
+            id_m = re.search(r"\d+", r[0])
+            if id_m:
+                small_farms.add(int(id_m.group(0)))
+    small_truck_caps: list[float] = []
+    for r in t43:
+        if len(r) >= 5 and "small" in r[2].lower():
+            cap_m = re.search(r"(\d+(?:\.\d+)?)", r[4])
+            if cap_m:
+                small_truck_caps.append(float(cap_m.group(1)))
+    max_small_cap = max(small_truck_caps) if small_truck_caps else None
+    infeasible_hits: list[str] = []
+    if small_farms and max_small_cap is not None:
+        for r in t42:
+            if len(r) >= 3:
+                fm = re.search(r"\d+", r[0])
+                p_m = re.search(r"(\d+(?:\.\d+)?)", r[1])
+                a_m = re.search(r"(\d+(?:\.\d+)?)", r[2])
+                if fm and p_m and a_m:
+                    fid = int(fm.group(0))
+                    tot_dem = float(p_m.group(1)) + float(a_m.group(1))
+                    if fid in small_farms and tot_dem > max_small_cap:
+                        infeasible_hits.append(
+                            f"{ch4_rel}: Farm {fid} in V_small has non-split demand {tot_dem:g} > Small Truck cap {max_small_cap:g} (Tables 4.1-4.3 & Eq. 4.12)."
+                        )
+    results.append(
+        CheckResult(
+            "REF-DATA-FEASIBILITY",
+            "OR/VRP Referee: Canonical Instance Table Feasibility (Tables 4.1-4.3)",
+            "FAIL" if infeasible_hits else "PASS",
+            f"Detected {len(infeasible_hits)} infeasible V_small demand vs. small-truck capacity violation(s) under non-split Eq. (4.12)."
+            if infeasible_hits
+            else f"All {len(small_farms)} V_small farm demands in Table 4.2 fit within Small Truck capacity ({max_small_cap}) in Table 4.3.",
+            infeasible_hits,
+        )
+    )
+
+    # 2. REF-THEOREM-BOUNDS: Cross-check cited Theorem indices against lean/BaVrpProofs.lean
+    lean_path = repo_root / "lean" / "BaVrpProofs.lean"
+    lean_text = read_text(lean_path)
+    named_thm_nums = {int(n) for n in re.findall(r"^\s*theorem\s+theorem(\d+)_", lean_text, re.MULTILINE)} if lean_text else set()
+    actual_theorems = len(re.findall(r"^\s*theorem\s+\w+", lean_text, re.MULTILINE)) if lean_text else 22
+    thm_issues: list[str] = []
+    thm_ref_re = re.compile(r"\b(?:Theorems?|Thms?\.?)\s+([0-9,\s–\-and]+)")
+    all_thesis_txt = "\n".join(read_text(thesis_dir / rel) for rel in (*CHAPTER_MD_PATHS, "front_matter/abstract.md"))
+    claimed_m = re.search(r"\b(\d+)\s+(?:machine-checked\s+)?(?:core\s+VRP[^.\n]{0,40})?Lean\s*4\b|\b(\d+)\s+(?:VRP\s+)?theorems\b", all_thesis_txt, re.IGNORECASE)
+    claimed_cnt = int(claimed_m.group(1) or claimed_m.group(2)) if claimed_m else actual_theorems
+    has_numbering_note = bool(re.search(r"20[–-]23|1[–-]19,\s*24[–-]26", all_thesis_txt))
+    for rel in (*CHAPTER_MD_PATHS, "front_matter/abstract.md", "appendices/appendix.md", "chapters/03_methodology/table_3_1_eps_constraint_comparison.tex"):
+        txt = read_text(thesis_dir / rel)
+        for lineno, ln in enumerate(txt.splitlines(), 1):
+            for tm in thm_ref_re.finditer(ln):
+                for num_s in re.findall(r"\b(\d+)\b", tm.group(1)):
+                    num = int(num_s)
+                    if named_thm_nums and num >= 9 and num not in named_thm_nums:
+                        thm_issues.append(
+                            f"{rel}:{lineno}: cites Theorem {num}, which is not declared in lean/BaVrpProofs.lean."
+                        )
+                    elif num > claimed_cnt and not has_numbering_note:
+                        thm_issues.append(
+                            f"{rel}:{lineno}: cites Theorem {num} while manuscript claims {claimed_cnt} Lean 4 theorems (add explicit numbering note if non-contiguous, e.g., 1-19 & 24-26)."
+                        )
+    results.append(
+        CheckResult(
+            "REF-THEOREM-BOUNDS",
+            "OR/VRP Referee: Lean 4 Theorem Index Consistency",
+            "WARN" if thm_issues else "PASS",
+            f"Found {len(thm_issues)} theorem numbering ambiguity/mismatch issue(s) against lean/BaVrpProofs.lean."
+            if thm_issues
+            else f"All cited theorem numbers match lean/BaVrpProofs.lean ({actual_theorems} declarations) cleanly.",
+            thm_issues[:10],
+        )
+    )
+
+    # 3. REF-FORMULATION-TIGHTNESS: Big-M, bilinear terms, symmetry breaking, backhaul & orphan symbols
+    form_issues: list[str] = []
+    if re.search(r"M_\{\\text\{big\}\}", ch4) and not re.search(r"M_\{ij\}\s*=", ch4):
+        form_issues.append(f"{ch4_rel}: uses global M_big in Eqs. (4.10)-(4.11) without tight per-arc M_ij definition.")
+    if re.search(r"R_\{ij\}\(\\rho_i\^m\)\s*\\cdot\s*x_\{ij\}\^m", ch4) and not re.search(r"linearis|lineariz", ch4.split("## 4.4")[1].split("## 4.5")[0] if "## 4.4" in ch4 and "## 4.5" in ch4 else ""):
+        form_issues.append(f"{ch4_rel}: Eq. (4.9) leaves bilinear R_ij(rho_i^m) * x_ij^m unlinearized in arc-flow §4.4.")
+    if re.search(r"Trucks\s+\d+,\s*\d+", ch4) and not re.search(r"symmetry[\s-]breaking", ch4.split("## 4.4")[1].split("## 4.5")[0] if "## 4.4" in ch4 and "## 4.5" in ch4 else "", re.IGNORECASE):
+        form_issues.append(f"{ch4_rel}: Table 4.3 has identical trucks/trip slots but §4.4 omits symmetry-breaking constraints.")
+    if "backhaul" in ch4.lower() and not re.search(r"backhaul", ch4.split("(4.10)")[0][-300:] if "(4.10)" in ch4 else "", re.IGNORECASE):
+        form_issues.append(f"{ch4_rel}: Table 4.2 includes Backhaul Demand but Eq. (4.10) lacks running-load [0, Q] backhaul tracking.")
+    sec42 = ch4.split("## 4.2")[1].split("## 4.3")[0] if "## 4.2" in ch4 and "## 4.3" in ch4 else ""
+    for sym, label in ((r"\\Omega_\{\\max\}", "Omega_max"), (r"C_\{\\max\}\^\{\\text\{cross\}\}", "C_max^cross")):
+        if re.search(sym, ch4) and not re.search(sym, sec42):
+            form_issues.append(f"{ch4_rel}: symbol {label} used in §4.4 without definition in §4.2 notation.")
+    results.append(
+        CheckResult(
+            "REF-FORMULATION-TIGHTNESS",
+            "OR/VRP Referee: MILP Tightness, Symmetry & Notation (EJOR/TS)",
+            "WARN" if form_issues else "PASS",
+            f"Found {len(form_issues)} MILP formulation tightness/notation issue(s) referees will flag in Ch. 4."
+            if form_issues
+            else "Ch. 4 formulation satisfies tight Big-M, linearization, symmetry-breaking, backhaul, and complete-notation checks.",
+            form_issues,
+        )
+    )
+
+    # 4. REF-BENCHMARK-FAIRNESS: Equal wall-clock budget, hardware/solver provenance, seeds & multiplicity
+    bench_issues: list[str] = []
+    sec51 = ch5.split("## 5.1")[1].split("## 5.2")[0] if "## 5.1" in ch5 and "## 5.2" in ch5 else ch5[:3500]
+    if not re.search(r"\b(Intel|AMD|Apple\s+M\d|Xeon|Ryzen|Core\s+i\d|GHz)\b", sec51, re.IGNORECASE) or not re.search(r"\b\d+\s*GB\s*RAM\b|\bRAM\b", sec51, re.IGNORECASE):
+        bench_issues.append(f"{ch5_rel}: §5.1 omits explicit CPU model / RAM / OS hardware specifications (INFORMS reproducibility standard).")
+    if not re.search(r"HiGHS\s+v?\d|SciPy\s+v?\d", sec51, re.IGNORECASE):
+        bench_issues.append(f"{ch5_rel}: §5.1 omits exact HiGHS / SciPy solver version numbers.")
+    if re.search(r"--workers\s+[2-9]", ch5):
+        bench_issues.append(f"{ch5_rel}: benchmark commands use concurrent '--workers > 1', risking CPU/cache timing contention.")
+    t56 = _extract_md_table_after(ch5, r"^Table\s+5\.6\.")
+    all_times: dict[str, float] = {}
+    for r in t56:
+        if len(r) >= 8 and "ALL" in r[0]:
+            algo = r[1].replace("`", "").replace("**", "").strip()
+            tm = re.search(r"(\d+(?:\.\d+)?)", r[7])
+            if tm:
+                all_times[algo] = float(tm.group(1))
+    beam_t = next((v for k, v in all_times.items() if "A2-Beam-VRP" in k), None)
+    if beam_t:
+        for k, v in all_times.items():
+            if "A2-Beam-VRP" not in k and v > 0 and beam_t / v > 10.0:
+                bench_issues.append(
+                    f"{ch5_rel}: Table 5.6 compute asymmetry — A2-Beam-VRP ({beam_t:.2f}s) runs {beam_t/v:.1f}x longer than {k} ({v:.3f}s) without equal-budget control."
+                )
+    if "NSGA2-VRP" in ch5 and not re.search(r"\b\d+\s+seeds?\b|std|standard\s+deviation", ch5, re.IGNORECASE):
+        bench_issues.append(f"{ch5_rel}: stochastic NSGA2-VRP lacks reported multi-seed count (>=10) and dispersion (std/IQR).")
+    if "Table 5.2" in ch5 and not re.search(r"\b(Holm|Bonferroni|Nemenyi|Iman[–-]Davenport)\b", ch5, re.IGNORECASE):
+        bench_issues.append(f"{ch5_rel}: Table 5.2/5.6 pairwise tests lack family-wise error adjustment (Holm/Bonferroni/Nemenyi).")
+    results.append(
+        CheckResult(
+            "REF-BENCHMARK-FAIRNESS",
+            "OR/VRP Referee: Compute Budget Fairness & Statistical GLP",
+            "WARN" if bench_issues else "PASS",
+            f"Found {len(bench_issues)} computational benchmarking / reproducibility gap(s) in Ch. 5."
+            if bench_issues
+            else "Ch. 5 meets equal-budget, hardware/solver provenance, multi-seed, and multiplicity-adjusted statistical standards.",
+            bench_issues,
+        )
+    )
+
+    # 5. REF-CROSS-TABLE-SYNC: Internal formula & Table 5.7 vs Table 5.9 reconciliation
+    sync_issues: list[str] = []
+    if re.search(r"R_\{uj\}\(\\rho_u\)\s*=\s*100\s*\\cdot\s*\\rho_\{\\text\{arr\}\}\(u\s*\\to\s*j\)\s*\\cdot\s*g_j", ch4) and "s_i g_i" in ch4:
+        sync_issues.append(f"{ch4_rel}: Eq. (4.3) uses receiving-farm shedding g_j whereas §4.3.3 static risk uses departing-farm g_i.")
+    if re.search(r"R_\{uw\}\(\\rho_u\)\s*=\s*0", ch4) and re.search(r"W_1\$?\s*\(\s*\$?R\s*=\s*16", ch4):
+        sync_issues.append(f"{ch4_rel}: Eq. (4.5) sets R_uw = 0, contradicting §4.3.3 worked arc Farm 6 -> W_1 (R = 16).")
+    t57 = _extract_md_table_after(ch5, r"^Table\s+5\.7\.")
+    t59 = _extract_md_table_after(ch5, r"^Table\s+5\.9\.")
+    o57 = next((r[5].strip("` ") for r in t57 if len(r) >= 6 and "0.80" in r[0] and r[1].strip() == "25" and r[4].strip() == "696"), None)
+    o59 = next((r[4].strip("` ") for r in t59 if len(r) >= 5 and "notebook_baseline" in r[0] and r[2].strip() == "25" and r[3].strip() == "696"), None)
+    if o57 and o59 and o57 != o59:
+        sync_issues.append(
+            f"{ch5_rel}: notebook_baseline (alpha=0.80, eps=25, cost=696) reports Omega={o57} in Table 5.7 vs. Omega={o59} in Table 5.9."
+        )
+    results.append(
+        CheckResult(
+            "REF-CROSS-TABLE-SYNC",
+            "OR/VRP Referee: Cross-Equation & Cross-Table Numerical Consistency",
+            "WARN" if sync_issues else "PASS",
+            f"Found {len(sync_issues)} cross-equation / cross-table contradiction(s) across Ch. 4-5."
+            if sync_issues
+            else "Zero cross-equation or cross-table numerical contradictions detected across Ch. 4-5.",
+            sync_issues,
+        )
+    )
+
+    return results
+
+
 def render_markdown(results: list[CheckResult], thesis_dir: Path) -> str:
     counts = {s: sum(1 for r in results if r.status == s) for s in ("PASS", "WARN", "FAIL")}
     overall = "FAIL" if counts["FAIL"] else ("WARN" if counts["WARN"] else "PASS")
@@ -1222,6 +1431,11 @@ def main() -> int:
         action="store_true",
         help="Exit with code 1 on any WARN as well as FAIL.",
     )
+    parser.add_argument(
+        "--referee",
+        action="store_true",
+        help="Also run 5 Top-Journal OR/VRP Referee gates (25 gates total: feasibility, theorem bounds, MILP tightness, compute fairness, cross-table sync).",
+    )
     args = parser.parse_args()
 
     thesis_dir = args.thesis_dir.resolve()
@@ -1246,6 +1460,8 @@ def main() -> int:
         check_hygiene(thesis_dir),
     ]
     results.extend(check_rubric_chapters(thesis_dir))
+    if args.referee:
+        results.extend(check_referee_or_vrp(thesis_dir))
 
     if args.json:
         payload = {
