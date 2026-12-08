@@ -1,4 +1,4 @@
-name: Build Thesis (Word DOCX & XeLaTeX PDF)
+name: Build Thesis & Verify Claim-to-Data Consistency (DOCX / PDF / TeX)
 
 on:
   push:
@@ -6,15 +6,27 @@ on:
       - main
     paths:
       - "doc/thesis/**"
+      - "doc/paper1/**"
       - "doc/references/references.md"
       - "doc/references/references.bib"
+      - "doc/references/literature_matrix.csv"
+      - "experiments/ba_vrp_benchmark/results/**"
+      - "lean/BaVrpProofs.lean"
+      - "README.md"
+      - "scripts/verify_consistency.py"
       - ".agents/skills/iem-thesis-rubric-audit/**"
       - ".github/workflows/build-thesis.yml"
   pull_request:
     paths:
       - "doc/thesis/**"
+      - "doc/paper1/**"
       - "doc/references/references.md"
       - "doc/references/references.bib"
+      - "doc/references/literature_matrix.csv"
+      - "experiments/ba_vrp_benchmark/results/**"
+      - "lean/BaVrpProofs.lean"
+      - "README.md"
+      - "scripts/verify_consistency.py"
       - ".agents/skills/iem-thesis-rubric-audit/**"
       - ".github/workflows/build-thesis.yml"
   workflow_dispatch:
@@ -39,12 +51,14 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
-          cache-dependency-path: doc/thesis/scripts/requirements.txt
+          cache-dependency-path: |
+            doc/thesis/scripts/requirements.txt
+            scripts/audit_references/requirements.txt
 
-      - name: Install Python DOCX dependencies
+      - name: Install Python DOCX & PDF inspection dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r doc/thesis/scripts/requirements.txt
+          pip install -r doc/thesis/scripts/requirements.txt -r scripts/audit_references/requirements.txt
 
       - name: Install Pandoc & XeLaTeX toolchain
         run: |
@@ -60,7 +74,11 @@ jobs:
         run: make -C doc/thesis all
 
       - name: Run 20-Gate IEM-IU (03/2023) & Advisor Rubric Audit
-        run: python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis
+        run: |
+          python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py \
+            --thesis-dir doc/thesis | tee /tmp/iem_rubric_report.md
+          cat /tmp/iem_rubric_report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify Standalone Q1 LaTeX Tables (Tables 2.1, 2.2 & 3.1)
         run: |
@@ -94,7 +112,16 @@ jobs:
           TEX
           xelatex -interaction=nonstopmode -halt-on-error -output-directory /tmp /tmp/check_table_3_1.tex
 
-      - name: Upload Rendered Thesis Outputs (DOCX, PDF, TeX, Tables)
+      - name: Verify End-to-End Claim-to-Data Consistency (.md / .tex / .docx / .pdf)
+        run: |
+          python3 scripts/verify_consistency.py \
+            --require-rendered \
+            --markdown-out /tmp/consistency_report.md \
+            --json-out /tmp/consistency_report.json
+          cat /tmp/consistency_report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Rendered Thesis Outputs & Audit Reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ba-vrp-thesis-rendered
@@ -105,3 +132,6 @@ jobs:
             /tmp/check_table_2_1.pdf
             /tmp/check_table_2_2.pdf
             /tmp/check_table_3_1.pdf
+            /tmp/iem_rubric_report.md
+            /tmp/consistency_report.md
+            /tmp/consistency_report.json
