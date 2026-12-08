@@ -4,7 +4,7 @@ This repository contains the **Fixed-Station Biosecurity-Aware Vehicle Routing P
 
 ## Mandatory Git & Pull Request Workflow (Human Merge Only)
 
-1. **PR-Only Changes:** Never push commits directly to `main` or `paper/ba-vrp`, and never update those refs directly via `git push` or GitHub API.
+1. **PR-Only Trunk-Based Workflow:** Never push commits directly to `main`, and never update `main` directly via `git push` or GitHub API.
 2. **Human Merge Only:** Agents are **strictly forbidden** from merging Pull Requests (`gh pr merge`, GitHub merge API, or local merge-and-push to `main`). Only the repository owner (`vkas0812-sys`) merges PRs.
 3. **Required Workflow:**
    - Create a descriptive feature branch (e.g., `feat/...`, `fix/...`, `docs/...`, `chore/...`) from `main`.

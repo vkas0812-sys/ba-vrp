@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - "paper/**"
     paths:
       - "doc/thesis/**"
       - "doc/references/references.md"

@@ -101,6 +101,8 @@ ba-vrp/
 │   └── BaVrpProofs.lean            # 22 machine-checked Lean 4 (v4.36.0) VRP theorems (0 sorry)
 ├── scripts/
 │   └── audit_references/           # 3-layer Crossref/DOI, SSOT sync & PDF verification toolkit
+├── .agents/                        # Workspace agent skills (IEM-IU & Advisor rubric pre-flight auditor)
+├── AGENTS.md                       # Repository PR-only trunk-based workflow & Fixed-Station scope rules
 ├── AI_POLICY.md                    # Transparent AI usage, 3-tier disclosure & human-merge-only governance (adapted from QOBLIB)
 └── .github/                        # Automated CI workflows & PR template with mandatory AI disclosure
 ```
@@ -129,7 +131,6 @@ This repository enforces transparent AI usage, uniform verification standards, a
 - **Repository disclosure:** `assisted` — research design, mathematical modeling, academic responsibility, and final PR merges are owned by **Vương Khả Anh Sơn** (`MLSIU24033`), with AI coding, Lean 4 formalization, and editing assistance independently verified via `lean` (`0 sorry`), C++17 brute-force/MILP checks, and 3-layer DOI audits.
 - **Methodological AI components:** Stage-1 NLI/NLP risk-scoring scenarios (`deberta_ft`, `bart_mnli`, `laya`, `ensemble`) are documented separately as methodological components in Chapters 3–5.
 
-## Branches
+## Branching & PR Workflow
 
-- `main`: Verified release baseline for Paper 1 / Master's Thesis (`BA-VRP`).
-- `paper/ba-vrp`: Active Paper 1 / Thesis manuscript development branch.
+- `main`: Single canonical trunk for Paper 1 & Master's Thesis (`BA-VRP`). All changes land via short-lived feature branches (`feat/*`, `fix/*`, `docs/*`, `chore/*`) and human-merged Pull Requests (with automatic head-branch cleanup on merge).
