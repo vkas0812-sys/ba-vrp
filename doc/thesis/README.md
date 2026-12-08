@@ -8,6 +8,7 @@ Edit **only Markdown** (`front_matter/`, `chapters/`, `appendices/`), then rende
 
 ```text
 doc/thesis/
+├── AGENTS.md                             # Directory-scoped IEM-IU & Advisor (Dr. Hà Thị Xuân Chi) authoring rules
 ├── Makefile                              # make check | make docx | make pdf | make all | make clean
 ├── front_matter/
 │   ├── cover.yaml                        # BA-VRP Master's Thesis cover metadata
@@ -34,9 +35,12 @@ doc/thesis/
 └── output/                               # Generated .docx / .tex / .pdf (gitignored)
 ```
 
-## One-Command Build
+## One-Command Build & Advisor Rubric Audit
 
 ```bash
 make -C doc/thesis check
 make -C doc/thesis all   # -> doc/thesis/output/BA_VRP_IEM_Proposal.{docx,pdf}
+
+# Run IEM-IU & Advisor (Midway 100-pt / Final 100-pt) pre-flight rubric & scope audit
+python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis
 ```
