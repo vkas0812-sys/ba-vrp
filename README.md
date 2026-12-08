@@ -11,6 +11,20 @@
 
 ---
 
+## Problem Statement
+
+Animal-feed trucks serving livestock farms form an indirect contact network capable of spreading African swine fever (ASF), where a single farm incursion triggers mandatory 100% herd culling. Conventional feed VRPs minimize transport cost without pathogen states, and even biosecurity-aware feed routing (Raba et al., 2022) relies on static visit-order heuristics without on-route cleaning and disinfection (C&D). Meanwhile, infectious-risk VRP (Wang et al., 2023) and neutrosophic-fuzzy waste VRP (Ghosh & Roy, 2023) do not capture continuous path-dependent contamination memory $\rho \in [0,1]$, imperfect C&D attenuation, or zero-MILP exact Pareto enumeration.
+
+> **Core Problem Statement:** Given a provincial network of feed depots ($|D| \ge 1$), risk-stratified livestock farms (including controlled high-risk zones requiring feed supply), and **pre-activated C&D wash stations ($y_w = \bar{y}$)** under epistemic ASF uncertainty, determine daily heterogeneous, multi-compartment, time-windowed vehicle routes and intermediate C&D wash detours that simultaneously minimize **total logistics cost** and **peak arc biosecurity risk** $\Omega = \max_r \omega_r x_r$—solved to provable Pareto optimality on small-to-medium networks (**exact `A2-Profile`**) and scaled via beam-guided column generation on large networks (**matheuristic `A2-Beam-VRP`**).
+
+### Research Questions
+
+- **RQ1 (Biosecurity Routing & Contamination Memory):** How should continuous contamination accumulation ($\rho \oplus s = s + (1-s)\rho$), arc distance decay ($e^{-\lambda d_{ij}}$), imperfect C&D washing ($\delta_h \rho$), and hard dirty-depot blocking ($z$) be formulated consistently in both arc-flow and Set-Partitioning / ESPPRC route models?
+- **RQ2 (Epistemic Uncertainty & Pre-Defuzzification Audit):** How can incomplete, conflicting farm and C&D assessments be modeled via SVNS $(T,I,F) \to \text{TFN} \to \text{right }\alpha\text{-cut } U_\alpha$ ($\alpha = 0.80$) while transparently auditing ex-post TFN interval spread $[\Omega_L, \Omega_M, \Omega_R]$ across $\alpha \in [0, 1]$?
+- **RQ3 (Multi-Scale Exact vs. Matheuristic Architecture):** How can we eliminate the MILP bottleneck and $\theta$-distortion of standard/weighted $\varepsilon$-constraint (`A0`/`A1`) via zero-MILP exact **`A2-Profile`** ($n \le 18$) and scale to regional Solomon networks ($n \in \{35, 55\}$) via **`A2-Beam-VRP`**?
+
+---
+
 ## Repository Structure
 
 ```text
