@@ -641,6 +641,29 @@ theorem theorem26_two_stage_lexicographic_strictly_pareto_optimal
   have hs_oge : omega s_star ≤ omega s := h_stage2 s hs_eps hs_cle
   omega
 
+/-- **Theorem 27 (Strict Bi-Objective Conflict & Non-Existence of a Simultaneous Utopia):**
+For any direct route `(c_d, om_d)` and washed C&D detour route `(c_d + detour + c_wash, om_w)`
+with positive wash/detour cost (`0 < detour + c_wash`) and strict C&D risk reduction (`om_w < om_d`,
+established by Theorem 14):
+(a) Strict trade-off: `c_d < c_d + detour + c_wash` while `om_w < om_d`.
+(b) Mutual Pareto non-dominance: neither route strictly dominates the other.
+(c) Non-existence of a single utopia in `{r_direct, r_wash}` achieving both minimum cost and
+    minimum peak risk simultaneously (proving a non-singleton Pareto front). -/
+theorem theorem27_strict_biobjective_conflict
+    (c_d detour c_wash om_d om_w : Int)
+    (h_cost_inc : 0 < detour + c_wash)
+    (h_risk_dec : om_w < om_d) :
+    (c_d < c_d + detour + c_wash ∧ om_w < om_d) ∧
+    (¬ strictlyDominates c_d om_d (c_d + detour + c_wash) om_w ∧
+     ¬ strictlyDominates (c_d + detour + c_wash) om_w c_d om_d) ∧
+    ¬ (∃ c_u om_u : Int,
+        ((c_u = c_d ∧ om_u = om_d) ∨ (c_u = c_d + detour + c_wash ∧ om_u = om_w)) ∧
+        c_u ≤ c_d ∧ c_u ≤ c_d + detour + c_wash ∧ om_u ≤ om_d ∧ om_u ≤ om_w) := by
+  unfold strictlyDominates
+  refine ⟨by omega, ⟨by omega, by omega⟩, ?_⟩
+  intro ⟨c_u, om_u, hmem, h1, _h2, _h3, h4⟩
+  rcases hmem with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+
 #check loophole1_memo_eq5_rejects_safe_route
 #check repair1_degree_aggregated_epigraph_exact
 #check loophole2_ch4_eq414_allows_dirty_depot_laundering
@@ -663,5 +686,6 @@ theorem theorem26_two_stage_lexicographic_strictly_pareto_optimal
 #check theorem24_price_of_biosecurity_nonnegative_and_suboptimality_detector
 #check theorem25_appendix_eq430_load_accumulation_soundness
 #check theorem26_two_stage_lexicographic_strictly_pareto_optimal
+#check theorem27_strict_biobjective_conflict
 
 end BaVrpProofs
