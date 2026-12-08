@@ -93,7 +93,7 @@ Evolution of feedback from **Dr. Hà Thị Xuân Chi** (Thesis Advisor) and the 
 ba-vrp/
 ├── doc/
 │   ├── paper1/                     # Paper 1 scope & standalone 3-Key-Paper VRP comparison (Raba 2022, Wang 2023, Ghosh & Roy 2023)
-│   ├── references/                 # SSOT bibliography (40 Q1/Q2 VRP/Biosecurity/Fuzzy/ε-C entries, 20 <citekey>.pdf files, 100% Q1/Q2)
+│   ├── references/                 # SSOT bibliography (40 Q1/Q2 VRP/Biosecurity/Fuzzy/ε-C entries, 24 <citekey>.pdf files, 100% Q1/Q2)
 │   └── thesis/                     # Complete 6-Chapter Master's Thesis (Markdown -> IEM Word .docx & XeLaTeX .pdf)
 ├── experiments/
 │   └── ba_vrp_benchmark/           # C++17 A2-Profile (Static + exact mode=1 Memory) & A2-Beam-VRP engines, Exp 2/4, Scaling, Solomon n=55, 3-Layer Exact & Sensitivity
