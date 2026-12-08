@@ -45,6 +45,8 @@ To evaluate generalisation beyond a single topology, `run_scaling_benchmark.py -
 
 ### Track 1A — Fixed-Station Static Arc-Risk (`n = 12, 16, 20`; 30 Paired Instances & `M = 55` Confirmation)
 
+Table 5.1 summarises multi-size Static Arc-Risk scaling performance across `n = 12, 16, 20`, and Table 5.2 reports the corresponding paired nonparametric Wilcoxon signed-rank tests (`A2-Profile` vs. `A0` and `A1`).
+
 Table 5.1. Multi-size Static Arc-Risk scaling performance (`results/scaling_fixed_runs.csv`).
 
 | Cohort | Algorithm | Complete | Verified | Median Time (s) | IQR (s) | SGM Time (s) | Mean Pareto Pts | Mean Recall | Timeouts |
@@ -80,6 +82,8 @@ Table 5.2. Track 1A paired nonparametric Wilcoxon signed-rank tests (`A2-Profile
 **Expanded `M = 55` Static Suite Robustness Confirmation (`results/vrp_scaling_summary.csv`).** Expanding Track 1A from `30` to `55` instances (`18` `n = 12`, `17` `n = 16`, `20` `n = 20`) confirms identical dominance at higher statistical power: **`A2-Profile`** completes **`18/18` (`100.0%` recall)** on `n = 12` in median **`0.128 s`** (`125.29×` faster than `A1`, Wilcoxon $p = 7.63 \times 10^{-6}$, $r = -1.000$, vs. `1.5%` recall for `A1` and `1.4%` for `A0`) and **`16/17` (`94.1%` recall)** on `n = 16` in median **`8.497 s`** (`mean 12.71` exact Pareto points vs. `4.2%` recall for `A1` and `1.7%` for `A0`; $p = 7.12 \times 10^{-5}$, $r = -0.987$). Across all `55` instances, `A2-Profile` achieves `34/55` completions (`SGM 4.924 s`, `61.8%` overall recall, Wilcoxon recall $p = 5.66 \times 10^{-6}$ vs. `A1`'s `16.2%` and `401` timeouts), while `0/20` completions on `n = 20` reproduce the exact same $2^{20}$ bitmask horizon.
 
 ### Track 1B — Fixed-Station Contamination-Memory (`laya`, Exact `mode=1`; `n = 12, 16`)
+
+Table 5.3 reports multi-size exact `mode=1` continuous contamination-memory scaling performance across the `20` Track 1B instances (`n = 12, 16`).
 
 Table 5.3. Multi-size Exact `mode=1` Contamination-Memory scaling performance (`results/scaling_memory_runs.csv`).
 
@@ -124,7 +128,7 @@ Directly mirroring Section 6 of **Wang et al. (2023)** under **Fixed-Station Con
 
 ### 5.5.1 Part A — Exact Optimality-Gap Calibration Against `A2-Profile` ($n = 12$, `20` Proven Optima)
 
-Evaluating all four scalable methods on `ba_n12_s01..s10` at $\varepsilon \in \{50, 20\}$ (`20` targets whose `0.00%` global optima are certified by exact `A2-Profile`) confirms that **`A2-Beam-VRP`** recovers **`17/20` (`85%`) exact `0.00%` global optima** with **`0.28%` mean gap** (`0.00%` median gap, max `3.07%`, `0.236 s`), whereas `NSGA2-VRP` (`5.07%` mean gap, `0/20` exact), `Wang2023-A3` (`7.97%` mean gap, `0/20` exact), and `Wang2023-A4` (`17.49%` mean gap, `0/20` exact) leave substantial optimality gaps even at $n = 12$.
+Evaluating all four scalable methods on `ba_n12_s01..s10` at $\varepsilon \in \{50, 20\}$ (`20` targets whose `0.00%` global optima are certified by exact `A2-Profile`; Table 5.5) confirms that **`A2-Beam-VRP`** recovers **`17/20` (`85%`) exact `0.00%` global optima** with **`0.28%` mean gap** (`0.00%` median gap, max `3.07%`, `0.236 s`), whereas `NSGA2-VRP` (`5.07%` mean gap, `0/20` exact), `Wang2023-A3` (`7.97%` mean gap, `0/20` exact), and `Wang2023-A4` (`17.49%` mean gap, `0/20` exact) leave substantial optimality gaps even at $n = 12$.
 
 Table 5.5. Optimality-gap calibration on `20` proven `0.00%` exact `A2-Profile` targets ($n = 12$, $\varepsilon \in \{50, 20\}$).
 
@@ -137,7 +141,7 @@ Table 5.5. Optimality-gap calibration on `20` proven `0.00%` exact `A2-Profile` 
 
 ### 5.5.2 Part B — Large-Scale Solomon `BA-VRP` Frontier Comparison ($n = 35$ & $n = 55$, `12` Instances)
 
-Across all 12 Solomon instances spanning clustered (`C101, C201`), random (`R101, R201`), and mixed clustered–random (`RC101, RC201`) geometries at $n = 35$ (`4` active C&D stations) and $n = 55$ (`6` active C&D stations), Friedman omnibus testing on Normalized Hypervolume yields $p = 7.35 \times 10^{-7}$ (Figure 5.3):
+Across all 12 Solomon instances spanning clustered (`C101, C201`), random (`R101, R201`), and mixed clustered–random (`RC101, RC201`) geometries at $n = 35$ (`4` active C&D stations) and $n = 55$ (`6` active C&D stations), Friedman omnibus testing on Normalized Hypervolume yields $p = 7.35 \times 10^{-7}$ (Table 5.6, Figure 5.3):
 
 - **Hypervolume Dominance:** **`A2-Beam-VRP`** achieves the highest mean Normalized Hypervolume on both `n35` (`0.8280`) and `n55` (`0.8361`; overall **`0.8320`**, Friedman rank `1.08`), winning **`12/0/0`** vs. `Wang2023-A4` ($p = 0.0005$, $r = -1.000$), **`12/0/0`** vs. `Wang2023-A3` ($p = 0.0005$, $r = -1.000$), and **`11/0/1`** vs. `NSGA2-VRP` ($p = 0.0010$, $r = -0.974$; the sole narrow HV tie-break exception occurs on `sol_rc1_n35` where `NSGA2-VRP` generates 23 dense intermediate points at `0.830` vs. `0.827`, yet `A2-Beam-VRP` strictly improves both best cost [`862` vs. `877`] and minimum risk [`10.89` vs. `13.90`]).
 - **Best Cost & Deep Biosecurity Tail Reach Across Topologies:** **`A2-Beam-VRP`** achieves **`0.00%` best-cost gap across all `12/12` instances** (`0` losses, notably cutting cost on clustered `sol_c2_n35` from `654` down to `613` [`-6.3%`] and mixed `sol_rc2_n55` from `1,129` down to `1,116`) and drives minimum achievable peak risk down to **$\Omega = 10.89$** (`12/0/0` wins, $p = 0.0005$ against all three baselines: `13.33` for `NSGA2-VRP`, `14.81` for `Wang2023-A3`, `14.32` for `Wang2023-A4`), because 64-bit ESPPRC label propagation discovers multi-wash low-contamination detours that giant-tour split heuristics and permutation crossovers structurally overlook. Its median wall-clock runtime (`18.09 s` at $n = 35$, `28.45 s` at $n = 55$) remains comfortably within operational morning dispatch planning windows.

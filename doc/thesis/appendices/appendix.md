@@ -12,6 +12,8 @@ The mathematical formulation of the **Fixed-Station Biosecurity-Aware Vehicle Ro
 - **Path-based Set-Partitioning / ESPPRC reformulation:** Eqs. `(4.13)`–`(4.14)`, solved exactly with `0` MILPs by **`A2-Profile`** ($n \le 18$) and scaled via 64-bit beam ESPPRC pricing + Subset-Row cuts by **`A2-Beam-VRP`** ($n \in \{35, 55\}$).
 - **Companion boundary exclusion:** Endogenous daily C&D facility opening ($y_w \in \{0, 1\}$ with fixed activation cost $f_w y_w$) is strictly excluded from this thesis and reserved for Companion Paper 2 (`BA-LRP`, `vkas0812-sys/ba-lrp`, Section 6.4).
 
+Table A.1 summarises the benchmark suites, exact verification layers, and Lean 4 proofs supporting Chapter 5.
+
 Table A.1. Summary of benchmark suites, exact verification layers, and formal proofs supporting Chapter 5.
 
 | Evaluation Suite / Artifact | Instance Scale & Scope | Active C&D Setup | Primary Purpose in Chapter 5 | Verification / Statistical Anchor |
@@ -24,7 +26,7 @@ Table A.1. Summary of benchmark suites, exact verification layers, and formal pr
 
 ## Appendix B Extended Comparison Matrices of the Three Core Fixed-Station VRP Key Papers
 
-The concise literature synthesis and head-to-head positioning matrices appear in Chapter 2 as Table 2.1 and Table 2.2, and the complete Fixed-Station `BA-VRP` formulation appears in Chapter 4. The extended matrices below retain the full operational, biosecurity, algorithmic, and verification rows for the **three locked fixed-facility VRP key papers**—**Raba et al. (2022)**, **Wang et al. (2023)**, and **Ghosh & Roy (2023)**—together with the **two empirical veterinary C&D calibrators** (**Galvis, Corzo, & Machado, 2025**; **Martinez et al., 2025**).
+The concise literature synthesis and head-to-head positioning matrices appear in Chapter 2 as Table 2.1 and Table 2.2, and the complete Fixed-Station `BA-VRP` formulation appears in Chapter 4. Table B.1 retains the full operational, biosecurity, algorithmic, and verification evidence rows for the **three locked fixed-facility VRP key papers**—**Raba et al. (2022)**, **Wang et al. (2023)**, and **Ghosh & Roy (2023)**—together with the **two empirical veterinary C&D calibrators** (**Galvis, Corzo, & Machado, 2025**; **Martinez et al., 2025**), while Table B.2 presents the extended head-to-head positioning matrix against **`This Thesis (BA-VRP)`**.
 
 Table B.1. Extended evidence map of the three locked fixed-facility VRP key papers (Raba et al., 2022; Wang et al., 2023; Ghosh & Roy, 2023) and the two empirical veterinary C&D calibrators (Galvis, Corzo, & Machado, 2025; Martinez et al., 2025).
 

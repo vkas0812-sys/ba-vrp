@@ -30,6 +30,8 @@ LATEX_OUTPUT = OUTPUT / "latex"
 STEM = "BA_VRP_IEM_Proposal"
 COVER_YAML = ROOT / "front_matter" / "cover.yaml"
 ABSTRACT = ROOT / "front_matter" / "abstract.md"
+ABBREVIATIONS = ROOT / "front_matter" / "abbreviations.md"
+SYMBOLS = ROOT / "front_matter" / "symbols.md"
 CHAPTERS = (
     ROOT / "chapters" / "01_introduction" / "chapter_01_introduction.md",
     ROOT / "chapters" / "02_related_works" / "chapter_02_related_works.md",
@@ -41,7 +43,8 @@ CHAPTERS = (
 # SSOT references.md generated from doc/references/references.bib via build_ref_views.py
 REFERENCES = ROOT.parent / "references" / "references.md"
 APPENDIX = ROOT / "appendices" / "appendix.md"
-SOURCES = (ABSTRACT,) + CHAPTERS + (REFERENCES, APPENDIX)
+FRONT_EXTRA = tuple(p for p in (ABBREVIATIONS, SYMBOLS) if p.is_file())
+SOURCES = (ABSTRACT,) + FRONT_EXTRA + CHAPTERS + (REFERENCES, APPENDIX)
 
 WORD_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 ET.register_namespace("w", WORD_NS)
@@ -58,9 +61,10 @@ LATEX_HEADER = r"""
 \usepackage{xcolor}
 \usepackage{microtype}
 \usepackage{etoolbox}
+\IfFileExists{fontsize.sty}{\usepackage[fontsize=13pt]{fontsize}}{}
 \AtBeginEnvironment{longtable}{\scriptsize\setlength{\tabcolsep}{2.5pt}}
 \AtBeginEnvironment{tabular}{\scriptsize\setlength{\tabcolsep}{2.5pt}}
-\graphicspath{{./}{figures/}{chapters/03_methodology/}{chapters/04_solution_development/}{chapters/05_results/}}
+\graphicspath{{./}{figures/}{chapters/03_methodology/}{chapters/03_methodology/figures/}{chapters/04_solution_development/}{chapters/05_results/}}
 \setkeys{Gin}{width=\linewidth,keepaspectratio}
 """.strip()
 
@@ -292,7 +296,7 @@ def main() -> int:
                 "-V",
                 f"mainfont={serif_font}",
                 "-V",
-                "linestretch=1.25",
+                "linestretch=1.5",
                 "-M",
                 f"title={cover.get('title', 'BA-VRP Thesis')}",
                 "-M",
