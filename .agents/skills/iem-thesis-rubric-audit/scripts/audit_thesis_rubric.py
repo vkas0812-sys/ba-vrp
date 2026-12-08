@@ -834,11 +834,34 @@ def check_output_docx(thesis_dir: Path) -> CheckResult:
     if "LIST OF SYMBOLS" not in all_text:
         issues.append("DOCX missing LIST OF SYMBOLS (Appendix I2).")
 
-    # Check cover ALL CAPS title/advisor against cover.yaml
+    # Check cover ALL CAPS title/dean and guard against leftover IU template placeholders
     cover = parse_cover_yaml(thesis_dir / "front_matter/cover.yaml")
     cover_title = cover.get("title", "")
     if cover_title and cover_title.upper() not in all_text:
         issues.append("DOCX Front Cover title is not rendered in ALL CAPS (Appendix A).")
+    cover_dean = cover.get("dean", "")
+    if cover_dean and cover_dean.upper() not in all_text:
+        issues.append("DOCX Approval Letter missing Dean name from cover.yaml (ALL CAPS).")
+    leaked_placeholders = [
+        tok
+        for tok in (
+            "Bachelor/Master",
+            "Student full name",
+            "Advisor full name",
+            "Dean of IEM School\u2019s Full name",
+            "Dean of IEM School's Full name",
+            "[THESIS TOPIC]",
+            "STUDENT FULLNAME",
+            "ADVISOR FULLNAME",
+            "STUDENT ID",
+            "MONTH YEAR",
+        )
+        if tok in all_text
+    ]
+    if leaked_placeholders:
+        issues.append(
+            f"DOCX retains leftover IU template placeholder(s): {', '.join(leaked_placeholders)}."
+        )
 
     # Check margins (IEM 03/2023: Top 2.5, Bottom 2.5, Left 3.0, Right 2.0 cm)
     sects = doc.findall(".//w:sectPr", W_NSMAP)

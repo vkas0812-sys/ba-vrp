@@ -62,11 +62,21 @@ LATEX_HEADER = r"""
 \usepackage{microtype}
 \usepackage{etoolbox}
 \IfFileExists{fontsize.sty}{\usepackage[fontsize=13pt]{fontsize}}{}
-\AtBeginEnvironment{longtable}{\scriptsize\setlength{\tabcolsep}{2.5pt}}
-\AtBeginEnvironment{tabular}{\scriptsize\setlength{\tabcolsep}{2.5pt}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{}
+\IfFileExists{hyphenat.sty}{\usepackage[htt]{hyphenat}}{}
+\sloppy
+\emergencystretch=3em
+\AtBeginEnvironment{longtable}{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{0.86}}
+\AtBeginEnvironment{tabular}{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{0.88}}
+\pretocmd{\tableofcontents}{\pagenumbering{roman}}{}{}
+\apptocmd{\tableofcontents}{\clearpage\listoftables\clearpage\listoffigures}{}{}
 \graphicspath{{./}{figures/}{chapters/03_methodology/}{chapters/03_methodology/figures/}{chapters/04_solution_development/}{chapters/05_results/}}
 \setkeys{Gin}{width=\linewidth,keepaspectratio}
 """.strip()
+
+TABLE_CAP_RE = re.compile(r"^\*{0,2}(Table\s+[A-Za-z0-9]+\.[0-9]+\.)\*{0,2}\s+(.+)$")
+FIGURE_CAP_RE = re.compile(r"^\*{0,2}(Figure\s+[A-Za-z0-9]+\.[0-9]+\.)\*{0,2}\s+(.+)$")
+MD_IMAGE_LINE_RE = re.compile(r"^!\[([^\]]*)\]\(([^)]+)\)$")
 
 
 def parse_args() -> argparse.Namespace:
@@ -165,11 +175,25 @@ def remove_template_heading_numbering(docx_path: Path) -> None:
     temporary_path.replace(docx_path)
 
 
+def latex_toc_escape(text: str) -> str:
+    """Produce a LaTeX-safe label for \\addcontentsline{lot/lof}."""
+    cleaned = text.replace("**", "").replace("`", "")
+    # Split out inline math spans so math syntax stays valid while prose specials escape.
+    parts = re.split(r"(\$[^$\n]+\$)", cleaned)
+    for i in range(0, len(parts), 2):
+        seg = parts[i]
+        seg = seg.replace("\\", r"\textbackslash{}")
+        for ch, esc in (("&", r"\&"), ("%", r"\%"), ("_", r"\_"), ("#", r"\#"), ("~", r"\textasciitilde{}")):
+            seg = seg.replace(ch, esc)
+        parts[i] = seg
+    return re.sub(r"\s+", " ", "".join(parts)).strip()
+
+
 def prepare_latex_sources(destination: Path) -> list[Path]:
-    """Normalize Unicode symbols (e.g., ✓, ≥, ≤, ×, ±) so XeLaTeX compiles cleanly across all serif fonts."""
+    """Normalize Unicode symbols, populate LoT/LoF entries, and switch front/main pagination."""
     destination.mkdir(parents=True, exist_ok=True)
     copied: list[Path] = []
-    replacements = (
+    prose_replacements = (
         ("✓", r"$\checkmark$"),
         ("✔", r"$\checkmark$"),
         ("≤", r"$\le$"),
@@ -187,20 +211,95 @@ def prepare_latex_sources(destination: Path) -> list[Path]:
         ("δ", r"$\delta$"),
         ("Ω", r"$\Omega$"),
         ("ρ", r"$\rho$"),
-        ("≥", r"$\ge$"),
     )
+    code_replacements = (
+        ("×", "x"),
+        ("≤", "<="),
+        ("≥", ">="),
+        ("≠", "!="),
+        ("→", "->"),
+        ("↔", "<->"),
+        ("≈", "~"),
+        ("±", "+/-"),
+        ("∈", "in"),
+        ("∞", "inf"),
+        ("α", "alpha"),
+        ("ε", "eps"),
+        ("δ", "delta"),
+        ("Ω", "Omega"),
+        ("ρ", "rho"),
+        ("✓", "ok"),
+        ("✔", "ok"),
+    )
+    token_re = re.compile(r"(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|```[\s\S]*?```|`[^`\n]+`)")
+
     for index, source in enumerate(SOURCES, start=1):
         content = source.read_text(encoding="utf-8")
-        # Only replace outside $...$ math spans? Simple safe replacement for checkmark/arrows/operators:
-        # Preserve math blocks untouched to avoid double-$ nesting.
-        parts = re.split(r"(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)", content)
-        for i in range(0, len(parts), 2):
-            seg = parts[i]
-            for old, new in replacements:
-                seg = seg.replace(old, new)
-            parts[i] = seg
+        parts = token_re.split(content)
+        for i, seg in enumerate(parts):
+            if i % 2 == 0:
+                for old, new in prose_replacements:
+                    seg = seg.replace(old, new)
+                parts[i] = seg
+            elif seg.startswith("`"):
+                for old, new in code_replacements:
+                    seg = seg.replace(old, new)
+                parts[i] = seg
+        normalized = "".join(parts)
+
+        # Inject LoT / LoF entries and keep images centered with their caption
+        transformed_lines: list[str] = []
+        for line in normalized.splitlines():
+            stripped = line.strip()
+            img_match = MD_IMAGE_LINE_RE.match(stripped)
+            if img_match:
+                img_path = img_match.group(2).strip()
+                transformed_lines.append(
+                    f"\n```{{=latex}}\n\\begin{{center}}\n"
+                    f"\\includegraphics[width=0.92\\linewidth,height=0.68\\textheight,keepaspectratio]{{{img_path}}}\n"
+                    f"\\end{{center}}\\nopagebreak\n```\n"
+                )
+                continue
+            tab_match = TABLE_CAP_RE.match(stripped)
+            if tab_match:
+                label = latex_toc_escape(f"{tab_match.group(1)} {tab_match.group(2)}")
+                transformed_lines.append(
+                    f"```{{=latex}}\n\\addcontentsline{{lot}}{{table}}{{{label}}}\n```\n"
+                    f"{line}"
+                )
+                continue
+            fig_match = FIGURE_CAP_RE.match(stripped)
+            if fig_match:
+                label = latex_toc_escape(f"{fig_match.group(1)} {fig_match.group(2)}")
+                transformed_lines.append(
+                    f"```{{=latex}}\n\\addcontentsline{{lof}}{{figure}}{{{label}}}\n```\n"
+                    f"{line}"
+                )
+                continue
+            transformed_lines.append(line)
+        final_text = "\n".join(transformed_lines) + "\n"
+
+        # Keep List of Abbreviations & List of Symbols compact (1-page Abbreviations target)
+        if source in (ABBREVIATIONS, SYMBOLS):
+            lines = final_text.splitlines()
+            heading = lines[0] if lines else ""
+            body = "\n".join(lines[1:])
+            final_text = (
+                f"{heading}\n\n"
+                "```{=latex}\n\\begingroup\\setstretch{1.02}\\setlength{\\parskip}{2pt}\\vspace{-1.2em}\n```\n"
+                f"{body}\n"
+                "```{=latex}\n\\endgroup\n```\n"
+            )
+
+        # Switch from lowercase Roman front matter to Arabic page 1 at Chapter 1
+        if source == CHAPTERS[0]:
+            final_text = (
+                "```{=latex}\n\\clearpage\\pagenumbering{arabic}\\setcounter{page}{1}\n```\n\n"
+                + final_text
+            )
+
         out_path = destination / f"{index:02d}_{source.name}"
-        out_path.write_text("".join(parts), encoding="utf-8")
+        out_path.write_text(final_text, encoding="utf-8")
         copied.append(out_path)
     return copied
 
@@ -233,7 +332,7 @@ def pandoc_base(pandoc: str) -> list[str]:
     return [
         pandoc,
         "--from",
-        "markdown+tex_math_dollars+tex_math_single_backslash+raw_tex+pipe_tables",
+        "markdown+tex_math_dollars+tex_math_single_backslash+raw_tex+pipe_tables-implicit_figures",
         "--standalone",
         "--top-level-division=chapter",
         "--toc",
@@ -349,7 +448,7 @@ def main() -> int:
     remove_template_heading_numbering(docx_path)
 
     if not args.keep_tex_work:
-        for suffix in (".aux", ".log", ".out", ".toc"):
+        for suffix in (".aux", ".log", ".out", ".toc", ".lot", ".lof"):
             (LATEX_OUTPUT / f"{STEM}{suffix}").unlink(missing_ok=True)
 
     print(f"Built TeX: {tex_path}")

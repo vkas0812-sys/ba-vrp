@@ -73,6 +73,7 @@ class Metadata:
     student: str
     student_id: str
     advisor: str
+    dean: str
     degree: str
     place_and_date: str
 
@@ -106,6 +107,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--student", default=cover.get("student", "STUDENT FULLNAME"))
     parser.add_argument("--student-id", default=cover.get("student_id", ""))
     parser.add_argument("--advisor", default=cover.get("advisor", ""))
+    parser.add_argument(
+        "--dean",
+        default=cover.get("dean", "Assoc. Prof. Dr. Nguyen Van Hop"),
+    )
     parser.add_argument(
         "--degree",
         default=cover.get(
@@ -223,17 +228,31 @@ def remove_paragraph(paragraph) -> None:
     element.getparent().remove(element)
 
 
-def replace_template_text(document: Document, needle: str, replacement: str) -> None:
-    """Replace a template placeholder while retaining its paragraph geometry."""
+def replace_template_text(
+    document: Document,
+    needle: str,
+    replacement: str,
+    *,
+    exact: bool = False,
+    bold: bool | None = None,
+) -> None:
+    """Replace all occurrences of a template placeholder while keeping surrounding text."""
     if not replacement:
         return
+    is_bold = bold if bold is not None else ("[" in needle or needle == "TOPIC")
     for paragraph in document.paragraphs:
-        if needle not in paragraph.text:
-            continue
+        text = paragraph.text
+        if exact:
+            if text.strip() != needle:
+                continue
+            new_text = replacement
+        else:
+            if needle not in text:
+                continue
+            new_text = text.replace(needle, replacement)
         paragraph.clear()
-        run = paragraph.add_run(replacement)
-        set_font(run, size=13, bold="[" in needle or needle == "TOPIC")
-        return
+        run = paragraph.add_run(new_text)
+        set_font(run, size=13, bold=is_bold)
 
 
 def add_page_break_before(anchor) -> None:
@@ -486,16 +505,35 @@ def prepare_iu_template(
     chapter_anchor = next(p for p in paragraphs if p.text.strip() == "INTRODUCTION")
     main_section_anchor = paragraphs[100]
 
-    # Appendix A requires ALL CAPS Title, Student Name, and Advisor Name on Covers
-    replace_template_text(document, "[THESIS TOPIC]", meta.title.upper())
-    replace_template_text(document, "TOPIC", meta.title.upper())
-    replace_template_text(document, "STUDENT FULLNAME", meta.student.upper())
-    replace_template_text(document, "Student full name", meta.student.upper())
-    replace_template_text(document, "STUDENT ID", meta.student_id)
-    replace_template_text(document, "ADVISOR FULLNAME", meta.advisor.upper())
-    replace_template_text(document, "Advisor full name", meta.advisor.upper())
-    replace_template_text(document, "MONTH YEAR", meta.place_and_date.split("\n")[-1])
-    replace_template_text(document, "Month Year", meta.place_and_date.split("\n")[-1])
+    # Appendix A requires ALL CAPS Title, Student Name, Advisor Name, and Dean Name on Covers/Approval
+    date_line = meta.place_and_date.split("\n")[-1].strip()
+    replace_template_text(document, "[THESIS TOPIC]", meta.title.upper(), bold=True)
+    replace_template_text(document, "TOPIC", meta.title.upper(), exact=True, bold=True)
+    replace_template_text(
+        document,
+        "Bachelor/Master of Engineering in Logistics and Supply Chain Management/Industrial System Engineering",
+        meta.degree,
+        bold=False,
+    )
+    replace_template_text(document, "STUDENT FULLNAME", meta.student.upper(), bold=False)
+    replace_template_text(document, "Student full name", meta.student.upper(), bold=False)
+    replace_template_text(document, "STUDENT ID", meta.student_id, bold=False)
+    replace_template_text(document, "ADVISOR FULLNAME", meta.advisor.upper(), bold=False)
+    replace_template_text(document, "Advisor full name", meta.advisor.upper(), bold=False)
+    replace_template_text(
+        document,
+        "Dean of IEM School\u2019s Full name",
+        meta.dean.upper(),
+        bold=False,
+    )
+    replace_template_text(
+        document,
+        "Dean of IEM School's Full name",
+        meta.dean.upper(),
+        bold=False,
+    )
+    replace_template_text(document, "MONTH YEAR", date_line.upper(), bold=False)
+    replace_template_text(document, "Month Year", date_line, bold=False)
 
     # Refresh paragraph wrappers after placeholder edits, then drop sample
     # Abstract onward while retaining the blank paragraph carrying the
@@ -1205,6 +1243,7 @@ def main() -> int:
         student=args.student,
         student_id=args.student_id,
         advisor=args.advisor,
+        dean=args.dean,
         degree=args.degree,
         place_and_date=args.place_and_date,
     )
