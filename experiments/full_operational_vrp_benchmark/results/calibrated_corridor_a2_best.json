@@ -1,0 +1,57 @@
+{
+  "champion_name": "Corridor-A2-LNS-9C",
+  "selected_from": "Corr-K28-Hybrid",
+  "calibration_wall_time_s": 267.1106330420007,
+  "config": {
+    "name": "Corridor-A2-LNS-9C",
+    "k_sub": 28,
+    "corridor_mode": "hybrid_bottleneck_spatial",
+    "beam_width": 24,
+    "cg_rounds": 2,
+    "sp_milp_cap_s": 0.2,
+    "warmup_frac": 0.16,
+    "use_vnd_polish": true
+  },
+  "val_leaderboard": [
+    {
+      "name": "Corr-K28-Hybrid",
+      "hv": 0.18250258036139722,
+      "best_cost": 7111.3,
+      "min_om": 18.676709440322288,
+      "n_pts": 24,
+      "out_trips": 0,
+      "milps": 102.5,
+      "time_s": 6.560739104298409
+    },
+    {
+      "name": "Corr-K28-Spatial",
+      "hv": 0.1816837942401134,
+      "best_cost": 7027.2,
+      "min_om": 18.751887294184318,
+      "n_pts": 20.7,
+      "out_trips": 0,
+      "milps": 90.6,
+      "time_s": 6.539622345502721
+    },
+    {
+      "name": "Corr-K48-Hybrid",
+      "hv": 0.17575929593514625,
+      "best_cost": 7074.9,
+      "min_om": 19.182892370751606,
+      "n_pts": 15.2,
+      "out_trips": 0,
+      "milps": 49,
+      "time_s": 6.573975212706136
+    },
+    {
+      "name": "Corr-K38-Hybrid",
+      "hv": 0.17216834205632242,
+      "best_cost": 7104.8,
+      "min_om": 18.99985140129023,
+      "n_pts": 16.8,
+      "out_trips": 0,
+      "milps": 59.2,
+      "time_s": 6.584129908398609
+    }
+  ]
+}
