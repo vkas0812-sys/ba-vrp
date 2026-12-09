@@ -79,19 +79,19 @@ None (biosecurity enforced solely via visit ordering; 4 operational KPIs tracked
 Biased-Randomized Multi-Start 2-Stage Savings Heuristic (\texttt{Algorithms 1--2}, 60\,s pool of 4 KPI-best plans; no exact bound) &
 Weighted $\varepsilon$-constraint MIP (\texttt{A1}, exact \texttt{\#1--\#6}) + $O(mn^4)$ split (\texttt{A2}/\texttt{A3}: 18.8\% risk / 16.3\% cost avg.\ gap; \texttt{A4} w/o TSP) \& \texttt{NSGA-II} (\texttt{A5}) &
 Three scalarization methods --- \texttt{NHFP} (Model 4B), \texttt{NLP}, \texttt{GCM} --- ranked by \textbf{TOPSIS} (1 compromise point per method; misses full non-convex Pareto front) &
-\textbf{Exact \texttt{A2-Profile} (\texttt{0} MILPs; 14/14 Static in 0.176\,s [$223.1\times$], 147/147 Memory [$2.30\times$]) + 64-bit \texttt{A2-Beam-VRP} on Solomon $n \in \{35,55\}$ ($p{=}7.35\times 10^{-7}$)} \\
+\textbf{Tier 1 Exact \texttt{A2-Profile} (\texttt{0} MILPs; 14/14 Static in 0.176\,s [$223.1\times$], 147/147 Memory [$2.30\times$]); Tier 2 \texttt{A2-Beam-VRP} / \texttt{A2-Beam-FullSpec} ($n \in \{35..100\}$); Tier 3 \texttt{0}-MILP \texttt{Evo-HGS-LNS-9C} ($n \in \{100..400\}$)} \\
 \addlinespace[1.2pt]
 \textbf{Case Study \& Verification (\texttt{5W1H})} &
 IoFEED ($\sim$325 target bins; Batall\'{e} 225 sensors / 44-day pilot + Dugdale 50 sensors; $-4.4\%$ km, $-1.1\%$ cost) &
 12 adapted Solomon instances (\texttt{\#1--\#6}: 11--16 vertices / 8--13 hospitals; \texttt{\#7--\#12}: 31--101 vertices / 27--95 hospitals); Wilcoxon 95\% \& HV &
 2 hypothetical numerical examples (\texttt{CAP = 1500} vs.\ \texttt{4500}; 8 sources, 2 TS, 5 plants); TOPSIS ranking (\texttt{NHFP = 1.0}) \& Table 13 benchmark &
-\textbf{VN provincial zone (12 farms, 2 depots, 10 C\&D) + $M{=}55$ ($n \in \{12,16,20\}$) + 12 Solomon ($n \in \{35,55\}$); 22 Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + 3-layer exact oracle ($28.5\times$) + 40-ref SSOT} \\
+\textbf{VN provincial zone (12 farms) + $M{=}55$ ($n{\le}20$) + Solomon $n \in \{35,55,100\}$ + \texttt{TestLarge30} ($n{=}100..400$); 23 Lean 4 theorems (\texttt{0 sorry}) + 3-layer exact oracle ($28.5\times$) + 40-ref SSOT} \\
 \addlinespace[1.2pt]
 \textbf{Sensitivity \& Impact Audit} &
 Operational KPIs (cost, distance, \#routes, utilization; GBP~28k/yr runout \& EUR~30k/yr clearing savings) &
 Cost--risk frontier; vehicle capacity ($0.75Q$) \& disposal-centre capacity ($0.75/1.25\,l_j$) sensitivity &
 Sensitivity on $T_{\max}$, waste supply, plant demand \& conversion factors ($\alpha,\beta,\gamma,\delta$) &
-\textbf{\texttt{Exp\,2/4}, Track 1A/1B, Solomon $n \in \{35,55\}$, \texttt{M0/M2} Price of Biosecurity ($+23.7\%$--$+60.3\%$) \& $\alpha \in [0,1]$ ex-post TFN spread audit $[\Omega_L,\Omega_M,\Omega_R]$} \\
+\textbf{\texttt{Exp\,2/4}, Track 1A/1B, \texttt{M0/M2} Price of Biosecurity ($+23.7\%$--$+60.3\%$), $\alpha \in [0,1]$ TFN audit \& \texttt{A2-Fuzzy-InSolver} under 50k-draw 8-regime MC} \\
 \bottomrule
 \end{tabularx}
 \par\smallskip

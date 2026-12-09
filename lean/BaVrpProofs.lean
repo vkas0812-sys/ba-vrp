@@ -1,34 +1,34 @@
 /-!
-# Formal Logic Audit & Mathematical Proofs for the BA-VRP / BO-BVRP-LRP Master's Thesis
-**"Bi-Objective Biosecurity-Aware Location-Routing for Feed Distribution under Fuzzy Risk"**
+# Formal Logic Audit & Mathematical Proofs for the Fixed-Station BA-VRP Master's Thesis
+**"Bi-Objective Fixed-Station Biosecurity-Aware Vehicle Routing for Feed Distribution under Fuzzy Risk"**
 *Author: Vuong Kha Anh Son (MLSIU24033) — School of Industrial Engineering and Management, HCMIU – VNU-HCM*
 
 Verified with **Lean 4 (`leanprover/lean4:v4.36.0`)** using **zero `sorry`s** and **zero external axioms**
 (no `Mathlib` dependency — compiles from first principles in `< 2 seconds`).
 
-## Structure of This Formal Verification Suite
-- **Part I (Theorems 1–10): Logical Audit of Thesis Drafts (Counterexamples & Repaired Formulations)**
-  Machine-checked counterexamples exposing subtle modeling loopholes in `BA-VRP_Memo_Outline_2026-11-12.pdf`
-  and `chapter_04_BO_BVRP_LRP_2026-10-01.md`, paired with formal soundness proofs of their exact repairs:
+## Structure of This Formal Verification Suite (`23` Core VRP Theorems: `1–19` & `24–27`)
+*(Theorems `20–23` governing endogenous facility location `y_w ∈ {0,1}` reside in Companion Paper 2 `vkas0812-sys/ba-lrp`.)*
+- **Part I (Theorems 1–8, 25): Logical Audit of VRP Formulations (Counterexamples & Repaired Formulations)**
+  Machine-checked counterexamples exposing subtle modeling loopholes paired with formal soundness proofs of their exact repairs:
   1. *Memo Eq. (5) Sum-vs-Max Epigraph Loophole* & Degree-Aggregated Epigraph Tightening.
   2. *Ch.4 Eq. (4.14) "Low-Risk Farm Laundering" Dirty-Depot Loophole* & Inductive Dirty-State Flag Soundness.
   3. *Memo Eq. (13) Loose-`ε` Unwashed Multi-Trip Carry Loophole*.
   4. *Memo Eq. (14) & Eq. (16) MTZ Same-Station Second-Wash Infeasibility* & Virtual-Copy Resolution.
-  5. *Ch.4 Eq. (4.23) + Eq. (4.9) Phantom Fixed-Cost Charge on Idle Outsourced Trips* & `u_{kt}` Gating Fix.
-- **Part II (Theorems 11–16): Fuzzy–Neutrosophic Risk & Contamination-Memory Algebra**
+  5. *Outsourced Trip Gating Fix (`u_{kt}`)* & *Appendix Eq. (4.30) Compartment Load-Accumulation Soundness (`Theorem 25`)*.
+- **Part II (Theorems 9–15): Fuzzy–Neutrosophic Risk & Contamination-Memory Algebra**
   6. *Anti-Conservatism Sign-Inversion Trap* when applying Upper `α`-Cut to Sanitation Effectiveness `1 - U_α(η̃)`,
-     and Exact Duality `1 - L_α(η̃) = U_α(1 - η̃)` + `α`-Monotonicity.
-  7. *Exact Closed-Form Discrepancy Theorem for Lock #5 (`Cách A` vs. TFN Componentwise Product)*:
+     and Exact Duality `1 - L_α(η̃) = U_α(1 - η̃)` + `α`-Monotonicity (`Theorems 9–10`).
+  7. *Exact Closed-Form Discrepancy Theorem for TFN Componentwise Product (`Theorem 11`)*:
      `U_α(ã ⊗ b̃) - U_α(ã) · U_α(b̃) = α(1 - α)(a^R - a^M)(b^R - b^M) ≥ 0`.
-  8. *Advisor Action Item A4 — Disagreement-Sensitive Max-Indeterminacy SVNS Aggregation*:
+  8. *Disagreement-Sensitive Max-Indeterminacy SVNS Aggregation (`Theorem 12`)*:
      Domain closure in `[0, S]³`, unanimity idempotence, and conservatism under expert conflict.
   9. *Contamination-Memory (`⊕_u`, `⊗_u`) Unit-Interval Invariance, Non-Commutativity (Wash-After vs. Wash-Before),
-     and Suffix Monotonicity* (establishing exactness of ESPPRC dominance pruning).
-- **Part III (Theorems 17–25): Improved `ε`-Constraint Algorithms (`A2-Profile` & `A2-CG-SR`)**
-  10. *Weak-Dominance Failure of Standard `A0`* vs. *Exact Scaling Condition & Mis-Scaling Failure of Wang (2023) `A1`*.
-  11. *Route Skyline Sufficiency (Lemma 1)* and *3-Component Fuzzy `ε`-Constraint Reduction to `A2-Profile`*.
-  12. *10-Vehicle 3-Farm Subset-Row Validity*, *Exact Zero-State-Overhead Stepwise Pricing Identity (Lemma 2)*,
-      *1-Station Disjunctive Cut*, *Monotone Cut Inheritance across `ε`*, and *Non-Negativity of Price of Biosecurity*.
+     and Suffix Monotonicity (`Theorems 13–15`)* (establishing exactness of ESPPRC dominance pruning).
+- **Part III (Theorems 16–19, 24, 26–27): Improved `ε`-Constraint Algorithms (`A0`, `A1`, `A2-Profile`) & Bi-Objective Structure**
+  10. *Weak-Dominance Failure of Standard `A0` (`Theorem 16`)* vs. *Exact Scaling Condition & Mis-Scaling Failure of Wang (2023) `A1` (`Theorem 17`)*.
+  11. *Route Skyline Sufficiency for `A2-Profile` (`Theorem 18`)* and *3-Component Fuzzy `ε`-Constraint Reduction (`Theorem 19`)*.
+  12. *Non-Negativity of Price of Biosecurity (`Theorem 24`)*, *Exact Strict Pareto Optimality of Two-Stage Lexicographic `ε`-Constraint (`Theorem 26`)*,
+      and *Strict Bi-Objective Conflict & Non-Existence of a Simultaneous Utopia (`Theorem 27`)*.
 -/
 
 namespace BaVrpProofs
@@ -509,7 +509,7 @@ theorem theorem15_espprc_memory_dominance_monotonicity
 
 /-!
 ====================================================================================================
-## PART III: IMPROVED `ε`-CONSTRAINT ALGORITHMS (`A0` vs. `A1` [Wang 2023] vs. `A2-Profile` & `A2-CG-SR`)
+## PART III: IMPROVED `ε`-CONSTRAINT ALGORITHMS (`A0` vs. `A1` [Wang 2023] vs. `A2-Profile`)
 ====================================================================================================
 -/
 
@@ -560,7 +560,7 @@ theorem theorem17_wang_a1_scaling_exactness_and_failure :
 Suppose route `r1` and route `r2` have identical `(farm_mask, wash_profile)` and satisfy `c_r1 ≤ c_r2` and `om_r1 ≤ om_r2`.
 Then for ANY complementary partial partition `(c_rest, om_rest)`, ANY facility cost `f_fac`, and ANY risk ceiling `ε`:
 1. Whenever `r2 ∪ rest` is `ε`-feasible (`max om_r2 om_rest ≤ eps`), `r1 ∪ rest` is ALSO `ε`-feasible (`max om_r1 om_rest ≤ eps`).
-2. Total LRP objective satisfies `(c_r1 + c_rest + f_fac) ≤ (c_r2 + c_rest + f_fac)` and bottleneck risk
+2. Total route objective with any constant offset `f_fac` satisfies `(c_r1 + c_rest + f_fac) ≤ (c_r2 + c_rest + f_fac)` and bottleneck risk
    `max om_r1 om_rest ≤ max om_r2 om_rest`. Hence `r2` can be pruned ONCE for ALL `ε ≥ 0`! -/
 theorem theorem18_a2_route_skyline_sufficiency
     (c_r1 om_r1 c_r2 om_r2 c_rest om_rest f_fac eps : Int)

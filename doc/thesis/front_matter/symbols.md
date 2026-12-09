@@ -23,5 +23,5 @@
 | $R_{ij}(\rho), \omega_r$ | Path-dependent arc biosecurity exposure risk and peak arc risk of elementary route $r$ |
 | $x_{ij}^m, x_r$ | Binary arc-flow variable for trip $m$ and binary Set-Partitioning route-selection variable for route $r$ |
 | $a_{ir}, w_{hr}, M_r$ | Farm coverage indicator, station-$h$ wash count, and visited-farm bitmask of route $r$ |
-| $Z_{\text{cost}}, \Omega, \varepsilon$ | Total daily logistics cost, peak arc biosecurity risk ($\max_r \omega_r x_r$), and $\varepsilon$-constraint risk ceiling |
+| $Z_{\text{cost}}, \Omega, \varepsilon, \Omega_{\max}$ | Total daily logistics cost, peak arc biosecurity risk ($\max_r \omega_r x_r$), risk ceiling, and maximum veterinary risk bound |
 | $[\Omega_L, \Omega_M, \Omega_R]$ | Ex-post 3-point TFN risk interval auditing pre-MIP defuzzification spread |
