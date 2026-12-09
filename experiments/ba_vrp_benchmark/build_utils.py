@@ -14,6 +14,8 @@ def ensure_native_binaries() -> None:
         (HERE / "join_only_gen.cpp", HERE / "join_only_gen_bin", ["-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror"]),
         (HERE / "bavrp_sr_price_gen.cpp", HERE / "libbavrpsrprice_gen.so", ["-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC"]),
         (HERE / "bavrp_vrp_beam_price.cpp", HERE / "libbavrpbeam.so", ["-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC"]),
+        (HERE / "bavrp_fuzzy_engine.cpp", HERE / "bavrp_fuzzy_engine_bin", ["-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror"]),
+        (HERE / "bavrp_full_ch4_engine.cpp", HERE / "bavrp_full_ch4_bin", ["-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror"]),
     ]
     for src, out, flags in targets:
         if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:

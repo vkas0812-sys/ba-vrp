@@ -1,0 +1,32 @@
+{
+  "n_mc_draws": 5000,
+  "mc_seed": 20261209,
+  "elapsed_s": 46.33,
+  "bio_sensitivity_rows": 42,
+  "op_sensitivity_rows": 70,
+  "mc_n12_rows": 444,
+  "mc_ch4_rows": 45,
+  "wilcoxon_vs_predefuzz_a080": {
+    "A2-Fuzzy-InSolver_a080": {
+      "n_pairs": 90,
+      "mean_viol_delta_pp": -1.693,
+      "viol_wilcoxon_p": 1.1920928955078125e-07,
+      "mean_cvar95_delta": -0.375,
+      "cvar95_wilcoxon_p": 2.384185791015625e-07
+    },
+    "A2-Fuzzy-InSolver_cr090": {
+      "n_pairs": 84,
+      "mean_viol_delta_pp": -42.938,
+      "viol_wilcoxon_p": 5.361703660547482e-15,
+      "mean_cvar95_delta": -9.139,
+      "cvar95_wilcoxon_p": 5.362626265112969e-15
+    },
+    "A2-Fuzzy-InSolver_3cut": {
+      "n_pairs": 90,
+      "mean_viol_delta_pp": -35.0,
+      "viol_wilcoxon_p": 5.460181414946209e-16,
+      "mean_cvar95_delta": -7.059,
+      "cvar95_wilcoxon_p": 5.459774333490905e-16
+    }
+  }
+}
