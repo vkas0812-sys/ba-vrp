@@ -3,12 +3,13 @@
 
 100% synchronized with vkas0812-sys/ba-vrp:
   - Fixed Active C&D Wash Stations (y_w = y_bar_w, c_fac = 0)
-  - 3 Benchmark Tiers: Domain n=12 + IBM/ZIB QOBLIB (XSH n=20, M=55) + SINTEF Solomon (n=35,55 & Full n=100 G1-G9)
-  - 8 Native C++17 Engines (A2-Profile, 64-bit A2-Beam-VRP, 128-bit Full-Spec A2-Beam-FullSpec)
-  - Parallel R4.3 Ex-Post TFN Spread Audit Channel [Omega_L, Omega_M, Omega_R]
+  - 3 Benchmark Tiers: Domain n=12 + IBM/ZIB QOBLIB (XSH n=20, M=55) + Solomon (n=35..100) + TestLarge30 (n=100..400)
+  - Unified Three-Tier Spine (A2-Profile exact, A2-Beam/FullSpec SP, zero-MILP Evo-HGS-LNS-9C)
+  - Parallel R4.3 Ex-Post TFN Spread Audit & In-Solver Fuzzy Propagation + 50k Monte Carlo Stress
   - Zero baked-in 'Figure 3.1.' caption (IEM-IU compliant: caption placed below image in Markdown/LaTeX).
 """
 from pathlib import Path
+import shutil
 import subprocess
 from xml.sax.saxutils import escape
 
@@ -101,7 +102,7 @@ def main() -> None:
         f'<text x="{W/2}" y="70" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" '
         f'font-size="12.2" font-weight="500" fill="#CBD5E1">'
         f'Scope Locked: Fixed Active C&amp;D Wash Stations (y_w = ȳ_w, c_fac = 0)  |  '
-        f'Domain n=12 + IBM/ZIB QOBLIB (XSH n=20) + SINTEF Solomon (n=35, 55 &amp; Full n=100 G1–G9)</text>'
+        f'Domain n=12 + IBM/ZIB QOBLIB (XSH n=20) + Solomon (n=35..100) + TestLarge30 (n=100..400)</text>'
     )
 
     # Left Margin Vertical Role Rail
@@ -132,7 +133,7 @@ def main() -> None:
     elements.append(box(X0 + 14, c_y, c_w, c_h, "#FFFFFF", "#93C5FD", rx=8, sw=1.4))
     elements.append(f'<text x="{X0+25}" y="{c_y+20}" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.1" font-weight="700" fill="#1E3A8A">1. 3-Tier Network &amp; Fixed C&amp;D Sites (y_w = ȳ_w)</text>')
     elements.append(bullets(X0 + 25, c_y + 39, [
-        "• Benchmarks: Domain n=12, QOBLIB XSH n=20, Solomon n=35..100",
+        "• Benchmarks: n=12, QOBLIB XSH n=20, Solomon n=35..100, MD n=400",
         "• Active C&D W̄: Pre-activated sites (|W̄| ∈ {2..8}; ws_cap ∈ {2..8})",
         "• Wash & Decay: c_wash=30, t_wash=20, λ=0.005, 4 bio-zones",
     ], fs=10.6, lh=17.5))
@@ -141,7 +142,7 @@ def main() -> None:
     elements.append(box(x1b, c_y, c_w, c_h, "#FFFFFF", "#93C5FD", rx=8, sw=1.4))
     elements.append(f'<text x="{x1b+11}" y="{c_y+20}" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.1" font-weight="700" fill="#1E3A8A">2. Heterogeneous Fleet, Compartments &amp; SINTEF TW</text>')
     elements.append(bullets(x1b + 11, c_y + 39, [
-        "• Fleet Classes: 2t/4t/6t caps (piglet, adult, total) & V_small bans",
+        "• Fleet Classes: 3t/4t/6t caps (piglet, adult, total) & V_small bans",
         "• Time Windows: Exact SINTEF [a_i, b_i], service_time & horizon H",
         "• Multi-Trip: Up to 5 trips/truck with t_reload = 30 min buffer",
     ], fs=10.6, lh=17.5))
@@ -206,7 +207,7 @@ def main() -> None:
     elements.append(bullets(X0 + 27, s2_y + 40, [
         "• G4 Compartments: load_p ≤ Q_p, load_a ≤ Q_a, tot ≤ Q_tot",
         "• G5 SINTEF TW: a_i ≤ start_i ≤ b_i, t_serv, t_wash, ret ≤ H",
-        "• G7 Road Access: V_small restricted to Class 0 (Small 2t)",
+        "• G7 Road Access: V_small restricted to Class 0 (Small 3t)",
         "• G8–G9 Fleet/Cover: Single visit (=1), |K_t|, 30-min reload",
         "• Acceleration: Nadir cutoff & completion-slack eff_tm",
     ], fs=10.7, lh=16.8))
@@ -240,51 +241,51 @@ def main() -> None:
     elements.append(label_tag(X0 + 602, 445, 355, 24, "Handshake O1→P2: Crisp (S, GS, δ_h, s_clean, R_ij) + Fixed ȳ_w", "#FFFFFF", "#0F766E", "#0F766E", 10.6))
 
     # ==========================================================================
-    # ROW 4: STAGE 3 — 3-TRACK MULTI-SCALE PARETO ENGINES
+    # ROW 4: STAGE 3 — UNIFIED THREE-TIER MULTI-SCALE PARETO ENGINES
     # ==========================================================================
     elements.append(box(X0, 694, MAIN_W, 218, "#EEF2FF", "#4338CA", rx=10, sw=2))
-    elements.append(header_band(X0, 694, MAIN_W, 32, "#4338CA", "STAGE 3 (P3 → O3) — Three-Tier Multi-Scale Bi-Objective Optimization: min Z_cost vs. min Ω = max ω_r x_r", "Zero-MILP Exact (n≤20)  |  64-Bit Core (n=35,55)  |  128-Bit Full-Spec (n=100)"))
+    elements.append(header_band(X0, 694, MAIN_W, 32, "#4338CA", "STAGE 3 (P3 → O3) — Unified Three-Tier Bi-Objective Spine: min Z_cost vs. min Ω = max ω_r x_r", "Tier 1 Exact (n≤20)  |  Tier 2 Beam SP (n=35..100)  |  Tier 3 Zero-MILP HGS-LNS (n=100..400)"))
 
     s3_y, s3_h = 740, 158
     t_w = 372
 
-    # Track A: Exact A2-Profile
+    # Tier 1: Exact A2-Profile & Fuzzy
     elements.append(box(X0 + 14, s3_y, t_w, s3_h, "#FFFFFF", "#4F46E5", rx=8, sw=1.7))
-    elements.append(pill(X0 + 24, s3_y + 9, 136, 21, "#4338CA", "#4338CA", "TRACK A: EXACT", "#FFFFFF", 9.8))
-    elements.append(f'<text x="{X0+168}" y="{s3_y+24}" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#312E81">A2-Profile (n ∈ {{12,16,20}})</text>')
+    elements.append(pill(X0 + 24, s3_y + 9, 126, 21, "#4338CA", "#4338CA", "TIER 1: EXACT", "#FFFFFF", 9.8))
+    elements.append(f'<text x="{X0+158}" y="{s3_y+24}" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.0" font-weight="700" fill="#312E81">A2-Profile &amp; Fuzzy (n ∈ {{12..20}})</text>')
     elements.append(bullets(X0 + 24, s3_y + 47, [
-        "• Engine: bavrp_profile_*.cpp (Static/Memory)",
+        "• Engine: bavrp_profile_*.cpp & bavrp_fuzzy_engine.cpp",
         "• Method: 1-pass skyline + 2^n bitmask join (0 MILPs)",
-        "• Zero θ-distortion (Lean 4 Thms 16–19, 26)",
-        "• Exp2: 14/14 Static 0.176s [223×]; 147/147 laya",
-        "• Scaling M=55 (incl. QOBLIB XSH n=20): 125× n12",
-    ], fs=10.4, lh=18.2))
+        "• Zero θ-distortion (Lean 4 Thms 16–19, 26–27)",
+        "• Exp2: 14/14 Static 0.176s [223×]; 147/147 laya; XSH n=20",
+        "• In-Solver TFN: 3-Cut / Cr≥0.90 (0.06% R1 MC exceed.)",
+    ], fs=10.3, lh=18.2))
 
-    # Track B: Large-Scale Core A2-Beam-VRP
+    # Tier 2: Beam Set-Partitioning (n=35..100)
     tB_x = X0 + 14 + t_w + 14
     elements.append(box(tB_x, s3_y, t_w, s3_h, "#FFFFFF", "#7C3AED", rx=8, sw=1.7))
-    elements.append(pill(tB_x + 10, s3_y + 9, 140, 21, "#6D28D9", "#6D28D9", "TRACK B: WANG CORE", "#FFFFFF", 9.8))
-    elements.append(f'<text x="{tB_x+158}" y="{s3_y+24}" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#4C1D95">A2-Beam-VRP (n=35, 55)</text>')
+    elements.append(pill(tB_x + 10, s3_y + 9, 130, 21, "#6D28D9", "#6D28D9", "TIER 2: BEAM SP", "#FFFFFF", 9.8))
+    elements.append(f'<text x="{tB_x+148}" y="{s3_y+24}" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.9" font-weight="700" fill="#4C1D95">A2-Beam &amp; FullSpec (n=35..100)</text>')
     elements.append(bullets(tB_x + 10, s3_y + 47, [
-        "• Engine: 64-bit libbavrpbeam.so (uint64_t, n ≤ 62)",
-        "• Method: Split harvest + beam CG + 3-farm SR + IP",
-        "• Calibrated on 20 exact n=12 optima (0.28% gap)",
-        "• 12 Solomon n=35,55 vs Wang2023-A3/A4 & NSGA2",
-        "• Top HV=0.8320 (Friedman p=7.35e-7), 12/12 wins",
-    ], fs=10.4, lh=18.2))
+        "• Engines: 64-bit libbavrpbeam & 128-bit libbavrpfullspec",
+        "• Method: Beam CG + 3-farm SR cuts + Cover IP (0.28% gap)",
+        "• Solomon n=35,55: HV=0.8320 (p=7.35e-7), 12/12 Cost wins",
+        "• 10-Seed Eq.-Budget: Deepest risk reach (min Ω = 10.89)",
+        "• Full Solomon n=100 (G1–G9): 6/6 HV (0.8150) & Cost wins",
+    ], fs=10.3, lh=18.2))
 
-    # Track C: Full Solomon n=100 Full-Spec G1-G9
+    # Tier 3: Zero-MILP Evo-HGS-LNS-9C (n=100..400)
     tC_x = tB_x + t_w + 14
     elements.append(box(tC_x, s3_y, t_w, s3_h, "#F5F3FF", "#6D28D9", rx=8, sw=2.0))
-    elements.append(pill(tC_x + 10, s3_y + 9, 146, 21, "#5B21B6", "#5B21B6", "TRACK C: FULL G1–G9", "#FFFFFF", 9.8))
-    elements.append(f'<text x="{tC_x+162}" y="{s3_y+24}" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.0" font-weight="700" fill="#3B0764">A2-Beam-FullSpec (n=100)</text>')
+    elements.append(pill(tC_x + 10, s3_y + 9, 136, 21, "#5B21B6", "#5B21B6", "TIER 3: ZERO-MILP", "#FFFFFF", 9.8))
+    elements.append(f'<text x="{tC_x+154}" y="{s3_y+24}" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.9" font-weight="700" fill="#3B0764">Evo-HGS-LNS-9C (n=100..400)</text>')
     elements.append(bullets(tC_x + 10, s3_y + 47, [
-        "• Engine: 128-bit libbavrpfullspec.so (n ≤ 126)",
-        "• Full G1–G9: 2-comp, SINTEF TW, zones, V_small",
-        "• Master: Heterog. Cover IP + Multi-Trip (30m reload)",
-        "• 6 SINTEF Solomon 100 (C1/C2/R1/R2/RC1/RC2)",
-        "• 6/6 HV (0.8150) & Cost (0.00% gap) wins in 5.86s",
-    ], fs=10.4, lh=18.2))
+        "• Engine: hgs_lns_9c.py + C++17 libvrp9c_fast.so (0 MILPs)",
+        "• Full G1–G9 + Multi-Depot + Late-Defuzzification TFN",
+        "• Operators: V_small-first CW, Regret-2, Cross-Depot VND",
+        "• TestLarge30 (360 eq.-budget runs, n=100–400): 100% valid",
+        "• #1 Best Cost (6066.4), n=400 HV (0.5309), 30/0/0 vs ALNS",
+    ], fs=10.3, lh=18.2))
 
     # Split arrows Stage 2 -> Stage 3 (3 tracks)
     elements.append(path_arrow(f"M {X0+586} 660 V 676 H {X0+200} V 692", "#4338CA", 2.3, marker="arrow-indigo"))
@@ -296,28 +297,28 @@ def main() -> None:
     # ROW 5: STAGE 4 — VERIFICATION, R4.3 TFN AUDIT & DISPATCH OUTPUTS
     # ==========================================================================
     elements.append(box(X0, 946, MAIN_W, 212, "#ECFDF5", "#065F46", rx=10, sw=2))
-    elements.append(header_band(X0, 946, MAIN_W, 32, "#065F46", "STAGE 4 (QA → O4) — Independent Verification, Ex-Post TFN Audit & Operational Decision Outputs", "Zero-Solver-Dependency Audit  |  22 Lean 4 Proofs (1–19, 24–26)  |  R4.3 Spread"))
+    elements.append(header_band(X0, 946, MAIN_W, 32, "#065F46", "STAGE 4 (QA → O4) — Independent Verification, Ex-Post TFN & MC Stress Audit, Decision Outputs", "Zero-Solver Audit  |  23 Lean 4 Proofs (1–19, 24–27)  |  50k × 8-Regime MC"))
 
     s4_y, s4_h, c4_w = 990, 154, 368
     elements.append(box(X0 + 16, s4_y, c4_w, s4_h, "#FFFFFF", "#34D399", rx=8, sw=1.5))
     elements.append(f'<text x="{X0+28}" y="{s4_y+21}" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.3" font-weight="700" fill="#065F46">4A. Independent Validators &amp; Formal Proofs</text>')
     elements.append(bullets(X0 + 28, s4_y + 41, [
-        "• Core Validator: independent_validator.py (6/6 faults)",
-        "• Full-Spec Validator: validate_fullspec_n100.py (10/10)",
-        "  verifies all G1–G9 + multi-trip 30-min reload",
+        "• Validators: core (6/6), n100 (10/10), 9C MD (360/360)",
+        "• Differential Parity: C++/Python 800+ routes (< 1e-9)",
         "• 3-Layer Exact Check: Oracle + Arc-MILP + SP (229/229)",
-        "• Formal Math: 22 Lean 4 theorems (1–19, 24–26; 0 sorry)",
+        "• Formal Math: 23 Lean 4 theorems (1–19, 24–27; 0 sorry)",
+        "• Equal-Budget Control: 10-seed Solomon + TestLarge30",
     ], fs=10.7, lh=18))
 
     x4b = X0 + 16 + c4_w + 18
     elements.append(box(x4b, s4_y, c4_w, s4_h, "#FFFBEB", "#D97706", rx=8, sw=1.8))
-    elements.append(f'<text x="{x4b+12}" y="{s4_y+21}" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.3" font-weight="700" fill="#92400E">4B. Ex-Post TFN Spread Audit (Advisor R4.3)</text>')
+    elements.append(f'<text x="{x4b+12}" y="{s4_y+21}" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.3" font-weight="700" fill="#92400E">4B. Ex-Post TFN &amp; 50k MC Stress (Advisor R4.3)</text>')
     elements.append(bullets(x4b + 12, s4_y + 41, [
         "• Inputs: Verified routes x_r* + retained TFN (L, M, R)",
-        "• Audit: Evaluates routes at lower/modal/upper bounds",
-        "  → exact 3-point risk interval [Ω_L, Ω_M, Ω_R]",
-        "• Checks worst-case safety (Ω_R ≤ ε?) across α ∈ [0,1]",
-        "• Applied identically across n=12..55 and Full n=100",
+        "• Ex-Post Audit: 3-point risk interval [Ω_L, Ω_M, Ω_R]",
+        "• In-Solver Fuzzy: 3-Cut / Cr≥0.90 cuts exceedance",
+        "• 50k × 8-Regime MC: 52.56% → 14.38% (0.06% on R1)",
+        "• Early vs Late Audit: +0.2625 max gap at high conflict",
     ], fs=10.7, lh=18))
 
     x4c = x4b + c4_w + 18
@@ -326,9 +327,9 @@ def main() -> None:
     elements.append(bullets(x4c + 12, s4_y + 41, [
         "• Daily Route & Multi-Trip Roster: x_r* + truck schedules",
         "• C&D Wash Detour Plan: Active station assignments",
-        "• Pareto Cost–Risk Frontier: {(Z_cost*, Ω*)} (n=12..100)",
+        "• Pareto Cost–Risk Frontier: {(Z_cost*, Ω*)} (n=12..400)",
         "• Price of Biosecurity: M0 (cost-only) vs M2 (+23.7–60.3%)",
-        "• Sensitivity Insights: Policy, α-cut, |K| & Q trade-offs",
+        "• Dispatch Policy: 3-regime SOP + Rolling-Horizon rerun",
     ], fs=10.7, lh=18))
 
     # Merge arrows Stage 3 -> Stage 4
@@ -411,11 +412,20 @@ def main() -> None:
 </svg>
 '''
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    SVG_PATH.write_text(svg, encoding="utf-8")
-    subprocess.run(
-        ["rsvg-convert", "-w", "3200", "-f", "png", "-o", str(PNG_PATH), str(SVG_PATH)],
-        check=True,
-    )
+    if shutil.which("rsvg-convert"):
+        SVG_PATH.write_text(svg, encoding="utf-8")
+        subprocess.run(
+            ["rsvg-convert", "-w", "3200", "-f", "png", "-o", str(PNG_PATH), str(SVG_PATH)],
+            check=True,
+        )
+        SVG_PATH.unlink(missing_ok=True)
+    else:
+        import pymupdf
+
+        doc = pymupdf.open(stream=svg.encode("utf-8"), filetype="svg")
+        pix = doc[0].get_pixmap(matrix=pymupdf.Matrix(2.0, 2.0))
+        pix.save(str(PNG_PATH))
+        doc.close()
     print(f"Generated {PNG_PATH} ({PNG_PATH.stat().st_size / 1024:.1f} KB)")
 
 
