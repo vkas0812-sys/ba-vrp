@@ -6,7 +6,7 @@
 | $V_{\text{low}}, V_{\text{med}}, V_{\text{high}}$ | Low (`F1`), Medium (`F2`), and High (`F3`, "red") biosecurity risk farm tiers |
 | $V_{\text{small}}$ | Rural-road farms accessible only by small-class vehicles |
 | $W, \bar{W}, \bar{y}_w$ | Candidate C&D wash-station set, fixed active subset, and exogenous operational indicator ($\bar{y}_w \in \{0, 1\}$) |
-| $N_{\text{virt}}$ | Virtual node set duplicating active C&D wash stations up to $\text{ws\_cap}$ visit slots |
+| $N_{\text{virt}}, \mathcal{W}_w^{\text{slot}}, w^{(s)}$ | Virtual node set duplicating C&D wash stations into indexed visit-slot copies $w^{(s)} \in \mathcal{W}_w^{\text{slot}}$ ($s = 1, \dots, \text{ws\_cap}$) |
 | $K, T, M_{\text{veh}}$ | Physical truck fleet, daily trip slots per truck, and virtual vehicle trips ($K \times T$) |
 | $\mathcal{R}, \mathcal{R}_{\text{sky}}$ | Set of elementary biosecure routes and non-dominated route skyline pool |
 | $d_{ij}, c_{ij}, t_{ij}$ | Distance, travel cost, and travel time along directed arc $(i, j)$ |
