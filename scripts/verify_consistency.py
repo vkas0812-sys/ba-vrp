@@ -11,9 +11,9 @@ Verifies numerical and structural consistency across:
      - doc/thesis/chapters/05_results/chapter_05_results.md
      - README.md, doc/paper1/paper1_scope_and_comparison.md
   3. Final Rendered Deliverables (after `make -C doc/thesis all`):
-     - LaTeX: doc/thesis/output/latex/BA_VRP_IEM_Proposal.tex
-     - Word:  doc/thesis/output/BA_VRP_IEM_Proposal.docx (extracts both w:t prose and m:t OMML math)
-     - PDF:   doc/thesis/output/BA_VRP_IEM_Proposal.pdf (via PyMuPDF/fitz or pdftotext fallback)
+     - LaTeX: doc/thesis/output/latex/BA_VRP_Master_Thesis.tex
+     - Word:  doc/thesis/output/BA_VRP_Master_Thesis.docx (extracts both w:t prose and m:t OMML math)
+     - PDF:   doc/thesis/output/BA_VRP_Master_Thesis.pdf (via PyMuPDF/fitz or pdftotext fallback)
 
 Severity Policy:
   - FAIL (hard CI gate, exit code 1): Ground-truth number mismatch/drop across .md/.tex/.docx/.pdf,
@@ -610,9 +610,9 @@ def check_rendered_artifacts(
 ) -> list[CheckResult]:
     out: list[CheckResult] = []
     out_dir = repo / "doc" / "thesis" / "output"
-    tex_path = out_dir / "latex" / "BA_VRP_IEM_Proposal.tex"
-    docx_path = out_dir / "BA_VRP_IEM_Proposal.docx"
-    pdf_path = out_dir / "BA_VRP_IEM_Proposal.pdf"
+    tex_path = out_dir / "latex" / "BA_VRP_Master_Thesis.tex"
+    docx_path = out_dir / "BA_VRP_Master_Thesis.docx"
+    pdf_path = out_dir / "BA_VRP_Master_Thesis.pdf"
 
     cover = gt["cover"]
     cover_tokens = [

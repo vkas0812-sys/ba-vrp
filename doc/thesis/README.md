@@ -39,8 +39,8 @@ doc/thesis/
 
 ```bash
 make -C doc/thesis check
-make -C doc/thesis all   # -> doc/thesis/output/BA_VRP_IEM_Proposal.{docx,pdf}
+make -C doc/thesis all   # -> doc/thesis/output/BA_VRP_Master_Thesis.{docx,pdf}
 
-# Run IEM-IU & Advisor (Midway 100-pt / Final 100-pt) pre-flight rubric & scope audit
-python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis
+# Run 25-gate IEM-IU & OR/VRP Referee rubric & scope audit
+python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis --referee
 ```

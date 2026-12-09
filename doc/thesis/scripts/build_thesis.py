@@ -40,7 +40,7 @@ from lxml import etree
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TEMPLATE = ROOT / "templates" / "Thesis_format_template.docx"
-DEFAULT_OUTPUT = ROOT / "output" / "BA_VRP_IEM_Proposal.docx"
+DEFAULT_OUTPUT = ROOT / "output" / "BA_VRP_Master_Thesis.docx"
 ABSTRACT = ROOT / "front_matter" / "abstract.md"
 ACKNOWLEDGEMENTS = ROOT / "front_matter" / "acknowledgements.md"
 ABBREVIATIONS = ROOT / "front_matter" / "abbreviations.md"

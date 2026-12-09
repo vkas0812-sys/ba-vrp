@@ -185,12 +185,11 @@ def short_citation(e: dict) -> str:
 
 
 def build_literature_matrix_md(entries: list[dict], rows: list[dict], pdf_dir: pathlib.Path) -> str:
+    del pdf_dir  # Copyrighted publisher PDFs are gitignored; generated views stay 100% deterministic across local & CI.
     by_key = {e["_key"]: (idx, e) for idx, e in enumerate(entries, 1)}
-    local_pdfs = {p.stem: p.name for p in sorted(pdf_dir.glob("*.pdf"))} if pdf_dir.exists() else {}
 
     key_papers = [r for r in rows if r["tier"] == "Key Paper"]
     foundations = [r for r in rows if r["tier"] == "Foundation"]
-    n_pdf = sum(1 for r in rows if r["citekey"] in local_pdfs)
 
     out = [
         "# Master Literature Matrix — BA-VRP Thesis",
@@ -199,7 +198,7 @@ def build_literature_matrix_md(entries: list[dict], rows: list[dict], pdf_dir: p
         "",
         f"**Snapshot:** **{len(entries)}** verified references (`[1]`–`[{len(entries)}]`) | "
         f"**{len(key_papers)}** Core Key Papers | **{len(foundations)}** Mathematical/Methodological Foundations | "
-        f"**{n_pdf}/{len(entries)}** deduplicated local PDFs in [`pdfs/`](pdfs/).",
+        f"Canonical DOI-verified SSOT (copyrighted publisher PDFs gitignored in [`pdfs/`](pdfs/README.md)).",
         "",
         "---",
         "",
@@ -216,12 +215,10 @@ def build_literature_matrix_md(entries: list[dict], rows: list[dict], pdf_dir: p
         doi = (e.get("doi") or "").strip()
         url = f"https://doi.org/{doi}" if doi else (e.get("url") or "").strip()
         access_parts = []
-        if r["citekey"] in local_pdfs:
-            access_parts.append(f"[PDF](pdfs/{local_pdfs[r['citekey']]})")
         if r["notes_file"]:
             access_parts.append(f"[Note]({r['notes_file']})")
         if url:
-            access_parts.append(f"[Link]({url})")
+            access_parts.append(f"[DOI/URL]({url})")
         out.append(
             f"| [{idx}] | {short_citation(e)} | `{r['citekey']}` | **{r['tier']}** | {r['stream']} | {r['chapters']} | {r['role']} | {' · '.join(access_parts)} |"
         )
@@ -256,11 +253,7 @@ def build_literature_matrix_md(entries: list[dict], rows: list[dict], pdf_dir: p
         idx, e = by_key[r["citekey"]]
         doi = (e.get("doi") or "").strip()
         url = f"https://doi.org/{doi}" if doi else (e.get("url") or "").strip()
-        links = []
-        if r["citekey"] in local_pdfs:
-            links.append(f"[PDF](pdfs/{local_pdfs[r['citekey']]})")
-        else:
-            links.append(r["pdf_source"])
+        links = [r["pdf_source"]]
         if r["notes_file"]:
             links.append(f"[Note]({r['notes_file']})")
         if url:

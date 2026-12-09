@@ -85,7 +85,20 @@ Each phase consumes the exact mathematical output of its predecessor:
 
 ### 4.3.1 Epistemic Uncertainty Representation (`SVNS` $\to$ `TFN`) and Three-Tier Farm Stratification
 
-During active ASF waves, farm infection status is rarely binary certainty: suspect farms awaiting PCR confirmation or neighbouring outbreak buffers carry substantial epistemic indeterminacy. Stage 1 represents multi-source assessments (veterinary field audits and NLP/NLI epidemiological evidence across five scenarios: `notebook_baseline`, `deberta_ft`, `bart_mnli`, `laya`, and `ensemble`) as Single-Valued Neutrosophic Sets $(T, I, F) \in [0,1]^3$, aggregates conflicting sources via the disagreement-sensitive max-indeterminacy operator (Lean 4 Theorem 12), and maps them to Triangular Fuzzy Numbers $\tilde{z} = (z^L, z^M, z^R)$ with $0 \le z^L \le z^M \le z^R \le 1$.
+During active ASF waves, farm infection status is rarely binary certainty: suspect farms awaiting PCR confirmation or neighbouring outbreak buffers carry substantial epistemic indeterminacy. Stage 1 represents multi-source assessments (veterinary field audits and NLP/NLI epidemiological evidence across five scenarios: `notebook_baseline`, `deberta_ft`, `bart_mnli`, `laya`, and `ensemble`) as Single-Valued Neutrosophic Sets $(T_k, I_k, F_k) \in [0,1]^3$, where each NLI classifier maps its normalised `(entailment, neutral, contradiction)` probabilities directly to truth, indeterminacy, and falsity $(T_k, I_k, F_k) = (p_{\text{ent}}^{(k)}, p_{\text{neu}}^{(k)}, p_{\text{con}}^{(k)})$. Conflicting sources $k \in \{1, \dots, K_{\text{src}}\}$ are fused via the disagreement-sensitive max-indeterminacy operator (Lean 4 Theorem 12) and mapped deterministically to a Triangular Fuzzy Number $\tilde{z} = (z^L, z^M, z^R)$ with $0 \le z^L \le z^M \le z^R \le 1$:
+
+$$
+\begin{aligned}
+T_{\text{agg}} &= \frac{1}{K_{\text{src}}} \sum_{k=1}^{K_{\text{src}}} T_k, \qquad
+F_{\text{agg}} = \frac{1}{K_{\text{src}}} \sum_{k=1}^{K_{\text{src}}} F_k, \\
+I_{\text{agg}} &= \min\!\Bigl(1,\; \max_{k} I_k + \tfrac{1}{2}\max_{a,b}\bigl(|T_a - T_b| + |F_a - F_b|\bigr)\Bigr), \\
+z^M &= \tfrac{1}{2}\bigl(T_{\text{agg}} + 1 - F_{\text{agg}}\bigr), \qquad
+h = \tfrac{1}{2}\gamma\, I_{\text{agg}}, \\
+\tilde{z} &= \bigl(\max(0,\, z^M - h),\; z^M,\; \min(1,\, z^M + h)\bigr), \qquad \gamma \in (0, 1]
+\end{aligned} \tag{4.1a}
+$$
+
+where spread scaling $\gamma = 0.50$ converts aggregated epistemic indeterminacy $I_{\text{agg}}$ into bounded fuzzy support width (for C&D sanitation effectiveness $\tilde{\eta}_w$, dual complement $\tilde{\delta}_w = (1 - \eta_w^R, 1 - \eta_w^M, 1 - \eta_w^L)$ preserves sign conservatism per Theorem 9).
 
 To preserve veterinary interpretability, farms remain grouped into three operational tiers:
 - **Low Risk (`F1` — Clean / Unconfirmed Baseline):** No clinical signs, but non-zero epistemic uncertainty remains ($s_{\text{low}} = (0.15, 0.25, 0.40)$).
@@ -111,6 +124,7 @@ Along any route $r = (v_0, v_1, \dots, v_L)$ with $v_0, v_L \in V_{\text{depot}}
 1. **Depot Departure:** $\rho_0 = s_{\text{clean}} = 0.150$, $z_0 = 0$.
 2. **Natural Exponential Decay Along Travel Arc $(u, v)$:**
    $$\rho_{\text{arr}}(u \to v) = \rho_u \cdot e^{-\lambda d_{uv}}, \qquad \lambda = 0.005 \tag{4.2}$$
+   *(Under constant average provincial truck speed $\bar{v}$, distance-indexed decay $e^{-\lambda d_{uv}}$ is isomorphic to exposure-time decay $e^{-\tilde{\lambda} t_{uv}}$ with $\tilde{\lambda} = \lambda \bar{v}$; explicit idle/dwell-time inactivation is noted in Section 6.3.)*
 3. **Arc Biosecurity Exposure Entering Farm $j \in V_{\text{farm}}$ and Depot Return Risk:**
    $$R_{uj}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to j) \cdot g_j \cdot \text{Sus}_j, \qquad R_{u,d}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to d) \tag{4.3}$$
    *(In the continuous memory model `(4.3)`, upstream viral load is already carried by $\rho_{\text{arr}}(u \to j)$, so the destination transmission multiplier uses receiving-farm factors $g_j \cdot \text{Sus}_j$—matching `GS_vec[j]` in `independent_validator.py`—whereas the memoryless static ablation below pairs departing-farm shedding $s_i g_i$ with receiving susceptibility $\text{Sus}_j$.)*
@@ -164,7 +178,7 @@ subject to:
 4. **Group 4 — Multi-Compartment, Backhaul & Total Vehicle Payload Capacities:** Using tight compartment-specific bounds $Q_m^c$ and tracking cumulative running load with backhaul pickup $q_j^{\text{backhaul}}$:
    $$
    \begin{aligned}
-   u_{i,m}^c &\le Q_m^c \quad (c \in \{\text{piglet}, \text{adult}\}), \qquad 0 \le u_{i,m}^{\text{tot}} \le Q_m^{\text{total}}, \\
+   q_i^c \le u_{i,m}^c &\le Q_m^c \quad (c \in \{\text{piglet}, \text{adult}\}), \qquad 0 \le u_{i,m}^{\text{tot}} \le Q_m^{\text{total}}, \\
    u_{j,m}^c &\ge u_{i,m}^c + q_j^c - Q_m^c(1 - x_{ij}^m), \\
    u_{j,m}^{\text{tot}} &\ge u_{i,m}^{\text{tot}} + q_j^{\text{backhaul}} - (q_j^{\text{piglet}} + q_j^{\text{adult}}) - Q_m^{\text{total}}(1 - x_{ij}^m)
    \end{aligned} \tag{4.10}
@@ -207,25 +221,25 @@ where $a_{ir} \in \{0,1\}$ indicates whether route $r$ serves farm $i$, $w_{hr} 
 For $n \le 16$ farms (tested up to $n = 20$; `bavrp_profile_engine.cpp`, `bavrp_profile_gen.cpp`), **`A2-Profile`** computes **100% of the exact non-dominated Pareto frontier** in one pass with **`0` MILP calls**:
 
 1. **One-Pass Contamination-Memory ESPPRC & Route Skyline Pruning (Lean 4 Theorem 18):** Labels $L = (\text{node}, M, W, \text{load}, t_{\text{eff}}, \rho, \omega, z, c)$ are extended with exact load-based completion-slack time clamping ($t_{\text{eff}} = 0$ whenever remaining horizon guarantees completion). Completed depot-returning routes ($z = 0$) sharing identical $(M_r, W_r)$ retain only their strict $(c_r, \omega_r)$ Pareto skyline $\mathcal{R}_{\text{sky}}$, which is provably sufficient for *every* risk ceiling $\varepsilon \ge 0$.
-2. **Symmetry-Broken Bitmask Pareto-Profile Cover Join (Theorems 18, 26):** Layering subsets $S \subseteq \{1, \dots, n\}$ by cardinality $|S|$ and anchoring transitions on the lowest-index uncovered farm $\text{lsb}(\bar{S})$ eliminates all $k!$ route-permutation duplicates. At $S_{\text{full}} = 2^n - 1$, strict dominance filtering returns every exact Pareto-optimal dispatch plan $(Z_{\text{cost}}^*, \Omega^*)$ simultaneously without $\theta$-perturbation weights or iterative MILP restarts.
+2. **Symmetry-Broken Bitmask Pareto-Profile Cover Join (Theorem 18; contrasted with two-stage lexicographic $\varepsilon$-constraint in Theorem 26 and strict bi-objective conflict in Theorem 27):** Layering subsets $S \subseteq \{1, \dots, n\}$ by cardinality $|S|$ and anchoring transitions on the lowest-index uncovered farm $\text{lsb}(\bar{S})$ eliminates all $k!$ route-permutation duplicates. At $S_{\text{full}} = 2^n - 1$, strict dominance filtering returns every exact Pareto-optimal dispatch plan $(Z_{\text{cost}}^*, \Omega^*)$ simultaneously without $\theta$-perturbation weights or iterative MILP restarts.
 
 ### 4.5.3 Scalable Column-Guided Matheuristic for Large Instances (`A2-Beam-VRP`, $n \in \{35, 55\}$)
 
 When $n \ge 20$ exceeds the $O(2^n)$ bitmask cover-join memory/time envelope, **`A2-Beam-VRP`** (`bavrp_vrp_beam_price.cpp` / `run_vrp_large_n55_benchmark.py`) scales the same Set-Partitioning formulation `(4.13)`–`(4.14)` to $n = 55$ farms:
 
 1. **Stage 1 — Multi-Start Biosecure Split Column Harvesting:** Generates diverse Nearest-Neighbour + 2-Opt + biosecurity-sorted giant tours and splits them over active stations $\bar{W}$ to seed a feasible monotone column pool across $\varepsilon$.
-2. **Stage 2 — 64-Bit Beam ESPPRC Pricing & Zero-State 3-Farm Subset-Row Cuts:** Solves the LP relaxation of `(4.14)`, extracts duals $(\pi_i, \mu_h, \sigma)$, separates violated 3-farm Subset-Row inequalities $\sum_{r: |M_r \cap T| \ge 2} x_r \le 1$ on fractional columns, and prices negative-reduced-cost routes via a 64-bit `uint64_t` bitmask beam ESPPRC pricer (`n <= 62`) with zero state-space expansion.
+2. **Stage 2 — 64-Bit Beam ESPPRC Pricing & Zero-State 3-Farm Subset-Row Cuts:** Solves the LP relaxation of `(4.14)`, extracts duals $(\pi_i, \mu_h, \sigma)$, separates violated 3-farm Subset-Row inequalities $\sum_{r: |M_r \cap T| \ge 2} x_r \le 1$ on fractional columns, and prices negative-reduced-cost routes via a 64-bit `uint64_t` bitmask beam ESPPRC pricer (`n <= 62`) with zero state-space expansion. Specifically, whereas classic Branch-Cut-and-Price dominance across subset masks $M_1 \subseteq M_2$ requires one parity bit per active 3-SR cut, `bavrp_vrp_beam_price.cpp` buckets dominance strictly among labels sharing an identical farm bitmask $M$; because $|M \cap T|$ is identical for every label pair compared in the same bucket, 3-SR dual penalties apply directly without adding extra state dimensions (and `A2-Beam-FullSpec` extends this exact-mask bucket to 128-bit `uint128` for $n = 100$).
 3. **Stage 3 — Reduced-Cost Filtered Pure 0–1 Set-Partitioning Cover IP:** Solves `(4.13)`–`(4.14)` with lexicographic tie-breaker $c_r + 10^{-5}\omega_r$ over the top reduced-cost columns (retaining Stage-1 primal incumbent columns for guaranteed monotonicity), jumping adaptively $\varepsilon \leftarrow \min(\varepsilon_{\text{next}}, \Omega^* - \delta)$ across the frontier.
 
 ---
 
 ## 4.6 Canonical Benchmark Dataset Tables
 
-Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json` and physical GIS layout) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55` suites in Chapter 5. For head-to-head solver benchmarking in Chapter 5 (`Exp 2` and `Track 1A/1B`), the canonical instance uses the single-mill reduction ($|D| = 1$, capacity $Q = 40$ or $Q = 100$ on `ba_n12_s01`), while multi-depot coordination and heterogeneous fleet capacities (`3 t / 4 t / 6 t`) are evaluated directly in `Exp 4`, Section 5.6, and `independent_validator.py`.
+Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json`, represented on a **calibrated synthetic planar provincial grid** preserving realistic Vietnamese regional distances and East/West biosecurity zoning rather than raw road-network GPS telemetry) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55, 100` suites in Chapter 5. For head-to-head solver benchmarking in Chapter 5 (`Exp 2` and `Track 1A/1B`), the canonical instance uses the single-mill reduction ($|D| = 1$, capacity $Q = 40$ or $Q = 100$ on `ba_n12_s01`), while multi-depot coordination and heterogeneous fleet capacities (`3 t / 4 t / 6 t`) are evaluated directly in `Exp 4`, Section 5.5.3, Section 5.6, and `independent_validator.py`.
 
-Table 4.1. Physical network node layout, biosecurity risk tiers, and rural road-access rules.
+Table 4.1. Calibrated synthetic planar provincial network layout, biosecurity risk tiers, and rural road-access rules.
 
-| Node ID ($p$) | Node Name / Entity | Spatial GIS Coordinates $(X, Y)$ | Node Category | Risk Tier | Regional Zone | Accessibility Restriction |
+| Node ID ($p$) | Node Name / Entity | Calibrated Planar Coordinates $(X, Y)$ | Node Category | Risk Tier | Regional Zone | Accessibility Restriction |
 |:---:|:---|:---:|:---:|:---:|:---:|:---:|
 | **0** | Central Depot South | $(0.0, -0.8)$ | Depot | Neutral | Neutral | All Vehicles |
 | **16** | Central Depot North | $(-1.5, 3.2)$ | Depot | Neutral | Neutral | All Vehicles |
