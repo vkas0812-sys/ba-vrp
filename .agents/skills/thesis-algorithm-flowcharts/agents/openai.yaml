@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lưu đồ thuật toán cho thesis"
+  short_description: "Vẽ lưu đồ thuật toán theo phong cách bài báo"
+  default_prompt: "Dùng $thesis-algorithm-flowcharts để chuyển thuật toán sau thành lưu đồ có công thức và xuất PDF cùng mã nguồn."

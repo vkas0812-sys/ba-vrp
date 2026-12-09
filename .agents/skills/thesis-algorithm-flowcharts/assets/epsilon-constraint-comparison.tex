@@ -1,0 +1,86 @@
+\documentclass[border=2mm]{standalone}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+
+\tikzset{
+  process box/.style={
+    draw, rectangle, minimum width=70mm, minimum height=12mm,
+    text width=65mm, inner xsep=2mm, inner ysep=1.5mm, align=center
+  },
+  decision/.style={
+    draw, diamond, aspect=4.4, minimum width=70mm, minimum height=17mm,
+    inner sep=0.8mm, align=center
+  },
+  flow/.style={-{Stealth[length=2mm,width=1.6mm]}, line width=0.45pt},
+  branch/.style={font=\small, inner sep=1.1mm},
+  panel/.style={anchor=north, align=center, text width=70mm}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,line width=0.45pt]
+  % Panel (a). Edit node text and edges together when adapting the algorithm.
+  \node[process box] (a-form) at (0,0)
+    {Reformulate \(P_0\) as \(P_1\) and \(P_2\).};
+  \node[process box] (a-bounds) at (0,-17)
+    {Solve \(P_4\) and \(P_5\) to find\\
+     ideal \((f_1^{I},f_2^{I})\) and nadir \((f_1^{N},f_2^{N})\) points.};
+  \node[process box] (a-init) at (0,-34)
+    {Initialize \(Y_0=\{(f_1^{N},f_2^{I})\}\) and
+     \(\varepsilon=f_1^{N}-\delta\).};
+  \node[process box] (a-solve-first) at (0,-51)
+    {Solve \(P_1\) to obtain \(x_1^*\).};
+  \node[process box] (a-solve-second) at (0,-68)
+    {Solve \(P_2\) to obtain \(x_2^*\).};
+  \node[process box] (a-add) at (0,-85)
+    {Add \(\bigl(f_1(x_2^*),f_2(x_2^*)\bigr)\) to \(Y_0\).};
+  \node[process box] (a-update) at (0,-102)
+    {Set \(\varepsilon=f_1(x_2^*)-\delta\).};
+  \node[decision] (a-test) at (0,-121)
+    {\(\varepsilon\ge f_1^{I}\)?};
+  \node[process box] (a-output) at (0,-139)
+    {Remove dominated points from \(Y_0\)\\ to obtain the Pareto front \(Y\).};
+
+  \draw[flow] (a-form) -- (a-bounds);
+  \draw[flow] (a-bounds) -- (a-init);
+  \draw[flow] (a-init) -- (a-solve-first);
+  \draw[flow] (a-solve-first) -- (a-solve-second);
+  \draw[flow] (a-solve-second) -- (a-add);
+  \draw[flow] (a-add) -- (a-update);
+  \draw[flow] (a-update) -- (a-test);
+  \draw[flow] (a-test.south) -- node[branch,right] {No} (a-output.north);
+  \draw[flow] (a-test.west) -- node[branch,above,pos=0.68] {Yes} (-42,-121)
+    |- (a-solve-first.west);
+  \node[panel] at (0,-149) {(a) Standard \(\varepsilon\)-constraint method};
+
+  % Panel (b). Use the gap for the exit and the outer edge for the loop.
+  \node[process box] (b-form) at (90,0)
+    {Reformulate \(P_0\) as \(P_3\).};
+  \node[process box] (b-parameters) at (90,-17)
+    {Determine \(\theta\) and \(\delta\).};
+  \node[process box] (b-init) at (90,-34)
+    {Initialize \(Y_0=\varnothing\) and \(\varepsilon=M\).};
+  \node[process box] (b-solve) at (90,-51)
+    {Solve \(P_3\).};
+  \node[decision] (b-test) at (90,-74)
+    {Is \(P_3\) infeasible?};
+  \node[process box] (b-add) at (90,-95)
+    {Obtain \(x_3^*\) and add \(\bigl(f_1(x_3^*),f_2(x_3^*)\bigr)\) to \(Y_0\).};
+  \node[process box] (b-update) at (90,-112)
+    {Set \(\varepsilon=f_1(x_3^*)-\delta\).};
+  \node[process box] (b-output) at (90,-139)
+    {Remove dominated points from \(Y_0\)\\ to obtain the Pareto front \(Y\).};
+
+  \draw[flow] (b-form) -- (b-parameters);
+  \draw[flow] (b-parameters) -- (b-init);
+  \draw[flow] (b-init) -- (b-solve);
+  \draw[flow] (b-solve) -- (b-test);
+  \draw[flow] (b-test.south) -- node[branch,right] {No} (b-add.north);
+  \draw[flow] (b-test.west) -- node[branch,above,pos=0.68] {Yes} (48,-74)
+    |- (b-output.west);
+  \draw[flow] (b-add) -- (b-update);
+  \draw[flow] (b-update.east) -- (132,-112) |- (b-solve.east);
+  \node[panel] at (90,-149) {(b) Weighted \(\varepsilon\)-constraint method};
+\end{tikzpicture}
+\end{document}
