@@ -217,7 +217,7 @@ When $n \ge 20$ exceeds the $O(2^n)$ bitmask cover-join memory/time envelope, **
 
 ## 4.6 Canonical Benchmark Dataset Tables
 
-Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json` and physical GIS layout) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55` suites in Chapter 5. For head-to-head solver benchmarking in Chapter 5 (`Exp 2` and `Track 1A/1B`), the canonical instance uses the single-mill reduction ($|D| = 1$, capacity $Q = 40$ or $Q = 100$ on `ba_n12_s01`), while multi-depot coordination and heterogeneous fleet capacities (`2 t / 4 t / 6 t`) are evaluated directly in `Exp 4`, Section 5.6, and `independent_validator.py`.
+Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json` and physical GIS layout) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55` suites in Chapter 5. For head-to-head solver benchmarking in Chapter 5 (`Exp 2` and `Track 1A/1B`), the canonical instance uses the single-mill reduction ($|D| = 1$, capacity $Q = 40$ or $Q = 100$ on `ba_n12_s01`), while multi-depot coordination and heterogeneous fleet capacities (`3 t / 4 t / 6 t`) are evaluated directly in `Exp 4`, Section 5.6, and `independent_validator.py`.
 
 Table 4.1. Physical network node layout, biosecurity risk tiers, and rural road-access rules.
 
@@ -264,7 +264,7 @@ Table 4.3. Heterogeneous physical truck fleet specifications and multi-trip conf
 
 | Physical Truck ID ($k$) | Fleet Category | Vehicle Class | Home Depot | Total Capacity ($Q_k^{\text{total}}$) | Compartment Cap. ($Q_k^c$) | Outsourced Fee ($F_k^{\text{fixed}}$) | Max Daily Trips ($|T|$) | Reload Buffer ($t_{\text{reload}}$) |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Trucks 0, 3, 8** | Internal Owned | Type 0 (Small) | Depot 0 | 2 tonnes | 2 tonnes | 0 | 5 trips | 30 min |
+| **Trucks 0, 3, 8** | Internal Owned | Type 0 (Small) | Depot 0 | 3 tonnes | 3 tonnes | 0 | 5 trips | 30 min |
 | **Trucks 1, 4, 6, 7** | Internal Owned | Type 1 (Large) | Depot 16 | 4 tonnes | 4 tonnes | 0 | 5 trips | 30 min |
 | **Trucks 2, 9** | Outsourced Fleet | Type 2 (Outsourced) | Depot 16 | 6 tonnes | 6 tonnes | 2000 | 5 trips | 30 min |
 | **Truck 5** | Outsourced Fleet | Type 2 (Outsourced) | Depot 0 | 6 tonnes | 6 tonnes | 2000 | 5 trips | 30 min |
