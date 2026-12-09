@@ -2,6 +2,8 @@
 
 Standardized **56-instance** Pure Fixed-Station BA-VRP benchmark (`y_bar_w` exogenous, **ZERO LRP** `y_w` or `f_w` terms) enforcing **all 9 Chapter 4.4 constraint groups (`G1`–`G9`)**, **Bi-Objective (`Z_cost`, `Omega_defuzz`) Pareto evaluation**, and an end-to-end **Fuzzy-In / Defuzzify-Last** uncertainty pipeline (`SVNS -> TFN propagation -> final-step defuzzification`).
 
+> **Locked Tier-3 Architecture (`Ch. 4 §4.5.4` & `Ch. 5 §5.9.2`):** Within the Master's Thesis unified three-tier solver spine (`n = 12..400`), zero-MILP **`Evo-HGS-LNS-9C`** ([`hgs_lns_9c.py`](hgs_lns_9c.py) + [`vrp9c_fast_core.cpp`](vrp9c_fast_core.cpp)) is the official Tier-3 solver for ultra-large multi-depot instances (`n = 100..400`), while `ALNS-Base-9C`, `A2-Beam-9C`, and `Corridor-A2-LNS-9C` serve as controlled equal-budget comparators/ablations.
+
 ## Files & Architecture
 
 | File | Purpose |
