@@ -3,8 +3,8 @@
 
 Pipeline:
     Markdown sources (doc/thesis/ + SSOT doc/references/references.md)
-      -> output/latex/BA_VRP_IEM_Proposal.tex -> XeLaTeX -> output/BA_VRP_IEM_Proposal.pdf
-      -> output/BA_VRP_IEM_Proposal.docx (optional Pandoc DOCX with OMML equations)
+      -> output/latex/BA_VRP_Master_Thesis.tex -> XeLaTeX -> output/BA_VRP_Master_Thesis.pdf
+      -> output/BA_VRP_Master_Thesis.docx (optional Pandoc DOCX with OMML equations)
 
 Markdown files remain the single editable thesis source. Generated TeX, PDF, and DOCX
 in `doc/thesis/output/` must not be edited by hand.
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "templates" / "Thesis_format_template.docx"
 OUTPUT = ROOT / "output"
 LATEX_OUTPUT = OUTPUT / "latex"
-STEM = "BA_VRP_IEM_Proposal"
+STEM = "BA_VRP_Master_Thesis"
 COVER_YAML = ROOT / "front_matter" / "cover.yaml"
 ABSTRACT = ROOT / "front_matter" / "abstract.md"
 ABBREVIATIONS = ROOT / "front_matter" / "abbreviations.md"

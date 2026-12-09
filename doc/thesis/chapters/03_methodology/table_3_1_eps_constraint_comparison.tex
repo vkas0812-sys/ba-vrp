@@ -1,5 +1,5 @@
 % Standalone publication-grade LaTeX Table 3.1: Comparison of epsilon-Constraint Methods (Fixed-Station BA-VRP)
-% Synchronized with C++17 A2-Profile experiments (Exp 2) and 22 Lean 4 VRP theorems.
+% Synchronized with C++17 A2-Profile experiments (Exp 2) and 23 core Lean 4 VRP theorems.
 % Required packages in preamble: booktabs, tabularx, array, amsmath, amssymb, xcolor, colortbl
 % Usage: \input{chapters/03_methodology/table_3_1_eps_constraint_comparison.tex}
 
@@ -48,7 +48,7 @@ Adaptive step $\varepsilon \leftarrow f_1(x^*) - \delta$ until \texttt{P3} becom
 \textbf{Weak Dominance \& Completeness} &
 Fixed grid misses \textbf{78.6\%--94.3\%} of true Pareto points (Thm.\ 16: single-stage \texttt{A0} admits weakly dominated points) &
 Eliminates weak dominance via $+\theta f_1$, \textbf{but sensitive to $\theta$ scaling} (Thm.\ 17) and suffers timeouts on hard instances &
-\textbf{Provably recovers \texttt{100\%} of the exact non-dominated Pareto front (\texttt{14/14} points)} with \textbf{zero $\theta$ distortion} (Thms.\ 18, 26) \\
+\textbf{Provably recovers \texttt{100\%} of the exact non-dominated Pareto front (\texttt{14/14} points)} with \textbf{zero $\theta$ distortion} (Thm.\ 18; cf.\ two-stage lexicographic Thm.\ 26 \& conflict Thm.\ 27) \\
 \addlinespace[1.5pt]
 \textbf{Fixed-Station Static Benchmark (Exp\,2A)} &
 21.57\,s (13 MILPs, \textbf{3/14} Pareto points on fixed grid) &
@@ -68,7 +68,7 @@ Fixed disposal centres only; memoryless traffic-incident S--I risk, no C\&D wash
 \textbf{Formal Proofs \& Validation} &
 Textbook baseline &
 Numerical tests + $O(mn^4)$ Christofides split heuristic (\texttt{A2}/\texttt{A3}: 18.8\% risk / 16.3\% cost avg.\ gap, 4.3\%--26.6\%) &
-\textbf{22 machine-checked Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + independent validator (6/6 fault-injection tests) + automated CI} \\
+\textbf{23 core machine-checked Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + independent validator (6/6 fault-injection tests) + automated CI} \\
 \bottomrule
 \end{tabularx}
 \par\smallskip

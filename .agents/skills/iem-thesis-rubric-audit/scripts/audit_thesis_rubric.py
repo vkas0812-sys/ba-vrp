@@ -15,7 +15,7 @@ Checks (20 Gates):
   8.  FMT-CAPTIONS-ORDER  Table captions ABOVE tables, Figure captions BELOW images, sequential & cross-referenced.
   9.  FMT-APPENDIX-XREF   Appendices replace 'XXX', open with prose, cited in Ch.1-6 in first-reference order.
   10. FMT-TEMPLATE-DOCX   OOXML verification of templates/Thesis_format_template.docx (A4, Roman, styles).
-  11. FMT-OUTPUT-DOCX     End-to-end OOXML audit of rendered output/BA_VRP_IEM_Proposal.docx (images, order, margins).
+  11. FMT-OUTPUT-DOCX     End-to-end OOXML audit of rendered output/BA_VRP_Master_Thesis.docx (images, order, margins).
   12. SCOPE-MAIN          Fixed-Station BA-VRP guard (y_w = y_bar; zero endogenous BA-LRP leakage in Ch.1-5).
   13. SCOPE-APPENDIX      Flags legacy pre-split BO-BVRP-LRP / 5-key-paper residue in Appendices.
   14. FMT-HYGIENE         Zero unresolved placeholders (#ERROR!/TODO/TBD/FIXME/???) & zero proposal Gantt headings.
@@ -783,7 +783,7 @@ def check_template_ooxml(thesis_dir: Path) -> CheckResult:
 
 
 def check_output_docx(thesis_dir: Path) -> CheckResult:
-    out_rel = "output/BA_VRP_IEM_Proposal.docx"
+    out_rel = "output/BA_VRP_Master_Thesis.docx"
     out_path = thesis_dir / out_rel
     if not out_path.is_file():
         return CheckResult(

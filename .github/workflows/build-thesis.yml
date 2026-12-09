@@ -73,10 +73,10 @@ jobs:
       - name: Build IEM Word (.docx) & Canonical XeLaTeX (.tex / .pdf)
         run: make -C doc/thesis all
 
-      - name: Run 20-Gate IEM-IU (03/2023) & Advisor Rubric Audit
+      - name: Run 25-Gate IEM-IU (03/2023) & OR/VRP Referee Rubric Audit
         run: |
           python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py \
-            --thesis-dir doc/thesis | tee /tmp/iem_rubric_report.md
+            --thesis-dir doc/thesis --referee | tee /tmp/iem_rubric_report.md
           cat /tmp/iem_rubric_report.md >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
 
@@ -126,9 +126,9 @@ jobs:
         with:
           name: ba-vrp-thesis-rendered
           path: |
-            doc/thesis/output/BA_VRP_IEM_Proposal.docx
-            doc/thesis/output/BA_VRP_IEM_Proposal.pdf
-            doc/thesis/output/latex/BA_VRP_IEM_Proposal.tex
+            doc/thesis/output/BA_VRP_Master_Thesis.docx
+            doc/thesis/output/BA_VRP_Master_Thesis.pdf
+            doc/thesis/output/latex/BA_VRP_Master_Thesis.tex
             /tmp/check_table_2_1.pdf
             /tmp/check_table_2_2.pdf
             /tmp/check_table_3_1.pdf

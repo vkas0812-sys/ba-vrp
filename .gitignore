@@ -24,6 +24,9 @@ build/
 doc/thesis/output/*
 !doc/thesis/output/.gitkeep
 
+# Copyrighted publisher full-text PDFs (kept locally only; all 40 refs verified via DOI SSOT)
+doc/references/pdfs/*.pdf
+
 # OS / Editor files
 .DS_Store
 ._*
