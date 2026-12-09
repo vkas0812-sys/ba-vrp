@@ -10,6 +10,8 @@ Fixed-station Biosecurity-Aware Vehicle Routing Problem (**BA-VRP**, Paper 1 & M
 | `join_only.cpp`, `join_only_gen.cpp` | Standalone C++17 symmetry-broken bitmask Pareto cover join for fixed-station route pools |
 | `ch4_sr_price.cpp`, `bavrp_sr_price_gen.cpp` | Native C++17 ESPPRC pricing kernels (invoked with 0 SR cuts in fixed-station VRP mode) |
 | `bavrp_vrp_beam_price.cpp` | 64-bit C++17 ESPPRC contamination-memory beam pricer (`libbavrpbeam.so`, $n \le 62$) over fixed active stations ($y_w = \bar{y}$) |
+| `bavrp_fullspec_beam_price.cpp` | 128-bit C++17 Full-Spec ESPPRC beam pricer (`libbavrpfullspec.so`, $n \le 126$) enforcing all 9 Chapter 4.4 constraint groups (`G1–G9`: 2-compartment, exact SINTEF TW, zones, `V_small`, 3-farm SR cuts) |
+| `generate_solomon_n100_fullspec.py`, `validate_fullspec_n100.py`, `run_solomon_n100_fullspec_benchmark.py` | **Full Solomon `n = 100` 9-Constraint (`G1–G9`) Suite:** All 6 SINTEF Solomon 100 families (`C101..RC201`), `10/10` fault-injection validator, heterogeneous 3-class fleet + multi-trip 30-min reload scheduler (`A2-Beam-FullSpec` vs. `Wang2023-A3/A4-FullSpec`) -> [`results/SOLOMON_N100_FULLSPEC_REPORT.md`](results/SOLOMON_N100_FULLSPEC_REPORT.md) |
 | `run_exp2_clean.py` | **Exp 2 — Canonical 12-Farm VRP Benchmark:** `A0` vs. `A1` (Wang et al., 2023) vs. `A2-Profile` (`14/14` Static in `0.176 s` [`223.1×` over `A1`]; `90/90` `notebook_baseline` & `147/147` `laya` Memory [`2.30×` over `A1`]) |
 | `exp4_asymmetric_fleet_demo.py` | **Exp 4 — Tight & Heterogeneous Fleet Sensitivity:** Asymmetric vs. equal compartment upgrades |
 | `generate_scaling_instances.py`, `run_scaling_benchmark.py`, `run_vrp_scaling_benchmark.py`, `summarize_scaling_stats.py`, `summarize_vrp_scaling_stats.py` | **Multi-Size Scaling (`n = 12, 16, 20` incl. CVRPLIB `XSH`)** across Track 1A Static (`30` instances), Track 1B exact `mode=1` Memory (`20` instances), and `M = 55` suite + Wilcoxon / Friedman statistics -> [`results/SCALING_BENCHMARK_REPORT.md`](results/SCALING_BENCHMARK_REPORT.md) |
@@ -22,13 +24,14 @@ Fixed-station Biosecurity-Aware Vehicle Routing Problem (**BA-VRP**, Paper 1 & M
 
 ```bash
 pip install -r requirements.txt
-make build          # Compile all 7 native C++17 fixed-station engines (-O3 -Wall -Wextra -Werror)
-make test           # 6/6 fault-injection + 14/14 differential engine + n=6 brute-force VRP oracle
+make build          # Compile all 8 native C++17 fixed-station engines (-O3 -Wall -Wextra -Werror)
+make test           # 6/6 core + 10/10 Full-Spec G1-G9 fault-injection + 14/14 differential + n=6 oracle
 make exp2           # Canonical Ch.4 A0 / A1 / A2-Profile benchmark (Static + exact mode=1 Memory)
 make exp4           # Tight-fleet asymmetric capacity allocation demo
 make scaling        # Multi-size scaling (Track 1A Static + Track 1B mode=1 Memory) + Wilcoxon stats
 make exact-verify   # 3-layer independent VRP verification (oracle, arc, sp)
 make large-n55      # Run Solomon n = 35, 55 fixed-station benchmark (A2-Beam-VRP vs Wang2023-A3/A4 & NSGA2-VRP)
+make fullspec-n100  # Run Full Solomon n = 100 9-constraint (G1-G9) benchmark (128-bit A2-Beam-FullSpec)
 make sensitivity    # Run policy M0/M2, right alpha-cut TFN spread audit, and fleet/capacity sensitivity
 ```
 

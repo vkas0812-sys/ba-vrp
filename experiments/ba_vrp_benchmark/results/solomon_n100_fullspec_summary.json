@@ -1,0 +1,1459 @@
+{
+  "summary": [
+    {
+      "algorithm": "Wang2023-A4-FullSpec",
+      "instances_verified": "6/6",
+      "mean_hv": 0.4954,
+      "mean_best_cost": 3428.7,
+      "mean_cost_gap_pct": 22.59,
+      "mean_min_omega": 19.64,
+      "mean_pareto_pts": 4.0,
+      "mean_runtime_s": 0.1,
+      "wins_best_cost": 0
+    },
+    {
+      "algorithm": "Wang2023-A3-FullSpec",
+      "instances_verified": "6/6",
+      "mean_hv": 0.7611,
+      "mean_best_cost": 2913.5,
+      "mean_cost_gap_pct": 3.74,
+      "mean_min_omega": 18.51,
+      "mean_pareto_pts": 4.33,
+      "mean_runtime_s": 1.97,
+      "wins_best_cost": 1
+    },
+    {
+      "algorithm": "A2-Beam-FullSpec",
+      "instances_verified": "6/6",
+      "mean_hv": 0.815,
+      "mean_best_cost": 2804.5,
+      "mean_cost_gap_pct": 0.0,
+      "mean_min_omega": 19.65,
+      "mean_pareto_pts": 4.33,
+      "mean_runtime_s": 5.86,
+      "wins_best_cost": 6
+    }
+  ],
+  "runs": [
+    {
+      "instance_id": "sol_c1_n100_fullspec",
+      "algorithm": "Wang2023-A4-FullSpec",
+      "pareto_pts": 6,
+      "hv": 0.5567,
+      "best_cost": 3565,
+      "cost_gap_pct": 28.61,
+      "min_omega": 13.95,
+      "routes_at_best": 22,
+      "trucks_at_best": 18,
+      "multi_trip_trucks": 4,
+      "washes_at_best": 15,
+      "tfn_spread_at_best": "[45.07, 68.31, 89.70]",
+      "runtime_s": 0.077,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_c1_n100_fullspec",
+      "algorithm": "Wang2023-A3-FullSpec",
+      "pareto_pts": 6,
+      "hv": 0.8116,
+      "best_cost": 2976,
+      "cost_gap_pct": 7.36,
+      "min_omega": 13.93,
+      "routes_at_best": 21,
+      "trucks_at_best": 18,
+      "multi_trip_trucks": 3,
+      "washes_at_best": 17,
+      "tfn_spread_at_best": "[43.67, 67.04, 89.55]",
+      "runtime_s": 1.534,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_c1_n100_fullspec",
+      "algorithm": "A2-Beam-FullSpec",
+      "pareto_pts": 5,
+      "hv": 0.849,
+      "best_cost": 2772,
+      "cost_gap_pct": 0.0,
+      "min_omega": 17.56,
+      "routes_at_best": 23,
+      "trucks_at_best": 17,
+      "multi_trip_trucks": 5,
+      "washes_at_best": 15,
+      "tfn_spread_at_best": "[48.05, 70.09, 89.55]",
+      "runtime_s": 8.211,
+      "avg_pool_cols": 2129,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_c2_n100_fullspec",
+      "algorithm": "Wang2023-A4-FullSpec",
+      "pareto_pts": 5,
+      "hv": 0.6514,
+      "best_cost": 2797,
+      "cost_gap_pct": 28.78,
+      "min_omega": 13.99,
+      "routes_at_best": 15,
+      "trucks_at_best": 8,
+      "multi_trip_trucks": 5,
+      "washes_at_best": 14,
+      "tfn_spread_at_best": "[51.64, 72.09, 89.39]",
+      "runtime_s": 0.103,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_c2_n100_fullspec",
+      "algorithm": "Wang2023-A3-FullSpec",
+      "pareto_pts": 5,
+      "hv": 0.8456,
+      "best_cost": 2172,
+      "cost_gap_pct": 0.0,
+      "min_omega": 13.96,
+      "routes_at_best": 15,
+      "trucks_at_best": 11,
+      "multi_trip_trucks": 4,
+      "washes_at_best": 14,
+      "tfn_spread_at_best": "[51.86, 72.16, 90.32]",
+      "runtime_s": 2.085,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_c2_n100_fullspec",
+      "algorithm": "A2-Beam-FullSpec",
+      "pareto_pts": 5,
+      "hv": 0.848,
+      "best_cost": 2172,
+      "cost_gap_pct": 0.0,
+      "min_omega": 13.96,
+      "routes_at_best": 15,
+      "trucks_at_best": 12,
+      "multi_trip_trucks": 3,
+      "washes_at_best": 14,
+      "tfn_spread_at_best": "[51.86, 72.16, 90.32]",
+      "runtime_s": 2.333,
+      "avg_pool_cols": 823,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_r1_n100_fullspec",
+      "algorithm": "Wang2023-A4-FullSpec",
+      "pareto_pts": 2,
+      "hv": 0.0468,
+      "best_cost": 3202,
+      "cost_gap_pct": 8.21,
+      "min_omega": 44.42,
+      "routes_at_best": 26,
+      "trucks_at_best": 26,
+      "multi_trip_trucks": 0,
+      "washes_at_best": 18,
+      "tfn_spread_at_best": "[47.75, 67.91, 86.42]",
+      "runtime_s": 0.119,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_r1_n100_fullspec",
+      "algorithm": "Wang2023-A3-FullSpec",
+      "pareto_pts": 2,
+      "hv": 0.4183,
+      "best_cost": 3124,
+      "cost_gap_pct": 5.58,
+      "min_omega": 41.39,
+      "routes_at_best": 28,
+      "trucks_at_best": 28,
+      "multi_trip_trucks": 0,
+      "washes_at_best": 20,
+      "tfn_spread_at_best": "[44.95, 66.14, 86.97]",
+      "runtime_s": 2.197,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_r1_n100_fullspec",
+      "algorithm": "A2-Beam-FullSpec",
+      "pareto_pts": 2,
+      "hv": 0.5437,
+      "best_cost": 2959,
+      "cost_gap_pct": 0.0,
+      "min_omega": 44.42,
+      "routes_at_best": 29,
+      "trucks_at_best": 28,
+      "multi_trip_trucks": 1,
+      "washes_at_best": 17,
+      "tfn_spread_at_best": "[48.27, 68.99, 87.10]",
+      "runtime_s": 10.007,
+      "avg_pool_cols": 393,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_r2_n100_fullspec",
+      "algorithm": "Wang2023-A4-FullSpec",
+      "pareto_pts": 5,
+      "hv": 0.6763,
+      "best_cost": 2972,
+      "cost_gap_pct": 21.9,
+      "min_omega": 13.96,
+      "routes_at_best": 13,
+      "trucks_at_best": 10,
+      "multi_trip_trucks": 3,
+      "washes_at_best": 11,
+      "tfn_spread_at_best": "[49.46, 69.77, 87.76]",
+      "runtime_s": 0.106,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_r2_n100_fullspec",
+      "algorithm": "Wang2023-A3-FullSpec",
+      "pareto_pts": 4,
+      "hv": 0.837,
+      "best_cost": 2505,
+      "cost_gap_pct": 2.75,
+      "min_omega": 13.96,
+      "routes_at_best": 12,
+      "trucks_at_best": 9,
+      "multi_trip_trucks": 3,
+      "washes_at_best": 9,
+      "tfn_spread_at_best": "[47.73, 67.96, 87.66]",
+      "runtime_s": 1.748,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_r2_n100_fullspec",
+      "algorithm": "A2-Beam-FullSpec",
+      "pareto_pts": 4,
+      "hv": 0.8658,
+      "best_cost": 2438,
+      "cost_gap_pct": 0.0,
+      "min_omega": 13.96,
+      "routes_at_best": 12,
+      "trucks_at_best": 10,
+      "multi_trip_trucks": 2,
+      "washes_at_best": 9,
+      "tfn_spread_at_best": "[47.75, 68.22, 87.66]",
+      "runtime_s": 5.547,
+      "avg_pool_cols": 1036,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_rc1_n100_fullspec",
+      "algorithm": "Wang2023-A4-FullSpec",
+      "pareto_pts": 1,
+      "hv": 0.4427,
+      "best_cost": 4121,
+      "cost_gap_pct": 29.63,
+      "min_omega": 17.67,
+      "routes_at_best": 26,
+      "trucks_at_best": 26,
+      "multi_trip_trucks": 0,
+      "washes_at_best": 27,
+      "tfn_spread_at_best": "[35.84, 55.70, 79.35]",
+      "runtime_s": 0.11,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_rc1_n100_fullspec",
+      "algorithm": "Wang2023-A3-FullSpec",
+      "pareto_pts": 5,
+      "hv": 0.7626,
+      "best_cost": 3322,
+      "cost_gap_pct": 4.5,
+      "min_omega": 13.99,
+      "routes_at_best": 24,
+      "trucks_at_best": 23,
+      "multi_trip_trucks": 1,
+      "washes_at_best": 19,
+      "tfn_spread_at_best": "[48.14, 69.51, 87.71]",
+      "runtime_s": 2.428,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_rc1_n100_fullspec",
+      "algorithm": "A2-Beam-FullSpec",
+      "pareto_pts": 6,
+      "hv": 0.8691,
+      "best_cost": 3179,
+      "cost_gap_pct": 0.0,
+      "min_omega": 14.0,
+      "routes_at_best": 22,
+      "trucks_at_best": 21,
+      "multi_trip_trucks": 1,
+      "washes_at_best": 18,
+      "tfn_spread_at_best": "[48.14, 69.51, 87.71]",
+      "runtime_s": 6.798,
+      "avg_pool_cols": 1050,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_rc2_n100_fullspec",
+      "algorithm": "Wang2023-A4-FullSpec",
+      "pareto_pts": 5,
+      "hv": 0.5988,
+      "best_cost": 3915,
+      "cost_gap_pct": 18.39,
+      "min_omega": 13.86,
+      "routes_at_best": 15,
+      "trucks_at_best": 11,
+      "multi_trip_trucks": 4,
+      "washes_at_best": 10,
+      "tfn_spread_at_best": "[47.24, 69.42, 89.50]",
+      "runtime_s": 0.106,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_rc2_n100_fullspec",
+      "algorithm": "Wang2023-A3-FullSpec",
+      "pareto_pts": 4,
+      "hv": 0.8917,
+      "best_cost": 3382,
+      "cost_gap_pct": 2.27,
+      "min_omega": 13.83,
+      "routes_at_best": 14,
+      "trucks_at_best": 11,
+      "multi_trip_trucks": 3,
+      "washes_at_best": 13,
+      "tfn_spread_at_best": "[43.65, 64.73, 84.89]",
+      "runtime_s": 1.803,
+      "avg_pool_cols": 0,
+      "verified_9c": "PASS"
+    },
+    {
+      "instance_id": "sol_rc2_n100_fullspec",
+      "algorithm": "A2-Beam-FullSpec",
+      "pareto_pts": 4,
+      "hv": 0.9143,
+      "best_cost": 3307,
+      "cost_gap_pct": 0.0,
+      "min_omega": 13.98,
+      "routes_at_best": 14,
+      "trucks_at_best": 12,
+      "multi_trip_trucks": 2,
+      "washes_at_best": 10,
+      "tfn_spread_at_best": "[45.39, 66.72, 86.23]",
+      "runtime_s": 2.266,
+      "avg_pool_cols": 938,
+      "verified_9c": "PASS"
+    }
+  ],
+  "frontiers": {
+    "sol_c1_n100_fullspec": {
+      "Wang2023-A4-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 3565,
+          "omega": 53.8473,
+          "routes": 22,
+          "trucks": 18,
+          "multi_trip": 4,
+          "washes": 15,
+          "tfn": [
+            45.0658,
+            68.3051,
+            89.6989
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 3705,
+          "omega": 41.6405,
+          "routes": 22,
+          "trucks": 18,
+          "multi_trip": 4,
+          "washes": 19,
+          "tfn": [
+            45.0658,
+            68.3051,
+            89.6989
+          ]
+        },
+        {
+          "eps": 35.0,
+          "cost": 3737,
+          "omega": 32.2306,
+          "routes": 22,
+          "trucks": 18,
+          "multi_trip": 4,
+          "washes": 20,
+          "tfn": [
+            45.0658,
+            68.3051,
+            89.6989
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 3804,
+          "omega": 23.9513,
+          "routes": 22,
+          "trucks": 18,
+          "multi_trip": 4,
+          "washes": 22,
+          "tfn": [
+            45.0658,
+            68.3051,
+            89.6989
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3960,
+          "omega": 17.9181,
+          "routes": 23,
+          "trucks": 18,
+          "multi_trip": 5,
+          "washes": 30,
+          "tfn": [
+            35.9321,
+            55.0943,
+            82.884
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 5205,
+          "omega": 13.9505,
+          "routes": 26,
+          "trucks": 20,
+          "multi_trip": 6,
+          "washes": 40,
+          "tfn": [
+            30.1112,
+            47.0434,
+            69.4723
+          ]
+        }
+      ],
+      "Wang2023-A3-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 2976,
+          "omega": 46.323,
+          "routes": 21,
+          "trucks": 18,
+          "multi_trip": 3,
+          "washes": 17,
+          "tfn": [
+            43.6671,
+            67.0372,
+            89.5526
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 3008,
+          "omega": 44.1736,
+          "routes": 21,
+          "trucks": 18,
+          "multi_trip": 3,
+          "washes": 18,
+          "tfn": [
+            43.6671,
+            67.0372,
+            89.5526
+          ]
+        },
+        {
+          "eps": 35.0,
+          "cost": 3073,
+          "omega": 32.3464,
+          "routes": 21,
+          "trucks": 18,
+          "multi_trip": 3,
+          "washes": 20,
+          "tfn": [
+            43.6671,
+            67.0372,
+            89.5526
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 3117,
+          "omega": 22.868,
+          "routes": 21,
+          "trucks": 18,
+          "multi_trip": 3,
+          "washes": 21,
+          "tfn": [
+            43.6671,
+            67.0372,
+            89.5526
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3490,
+          "omega": 17.5556,
+          "routes": 20,
+          "trucks": 19,
+          "multi_trip": 1,
+          "washes": 26,
+          "tfn": [
+            38.0514,
+            59.4478,
+            85.3915
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4726,
+          "omega": 13.9302,
+          "routes": 25,
+          "trucks": 24,
+          "multi_trip": 1,
+          "washes": 43,
+          "tfn": [
+            21.2257,
+            35.9654,
+            57.1435
+          ]
+        }
+      ],
+      "A2-Beam-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 2772,
+          "omega": 46.323,
+          "routes": 23,
+          "trucks": 17,
+          "multi_trip": 5,
+          "washes": 15,
+          "tfn": [
+            48.0452,
+            70.095,
+            89.5526
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 2804,
+          "omega": 44.1736,
+          "routes": 23,
+          "trucks": 18,
+          "multi_trip": 3,
+          "washes": 16,
+          "tfn": [
+            48.0452,
+            70.095,
+            89.5526
+          ]
+        },
+        {
+          "eps": 35.0,
+          "cost": 2856,
+          "omega": 33.5251,
+          "routes": 21,
+          "trucks": 18,
+          "multi_trip": 2,
+          "washes": 17,
+          "tfn": [
+            48.0452,
+            70.095,
+            89.5526
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 2927,
+          "omega": 24.6586,
+          "routes": 20,
+          "trucks": 19,
+          "multi_trip": 1,
+          "washes": 19,
+          "tfn": [
+            48.0452,
+            70.095,
+            89.5526
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3415,
+          "omega": 17.5556,
+          "routes": 20,
+          "trucks": 19,
+          "multi_trip": 1,
+          "washes": 26,
+          "tfn": [
+            38.0514,
+            59.4478,
+            85.3915
+          ]
+        }
+      ]
+    },
+    "sol_c2_n100_fullspec": {
+      "Wang2023-A4-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 2797,
+          "omega": 40.2584,
+          "routes": 15,
+          "trucks": 8,
+          "multi_trip": 5,
+          "washes": 14,
+          "tfn": [
+            51.6353,
+            72.095,
+            89.3935
+          ]
+        },
+        {
+          "eps": 35.0,
+          "cost": 2830,
+          "omega": 25.9787,
+          "routes": 15,
+          "trucks": 8,
+          "multi_trip": 5,
+          "washes": 15,
+          "tfn": [
+            51.6353,
+            72.095,
+            89.3935
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 2952,
+          "omega": 23.9017,
+          "routes": 15,
+          "trucks": 8,
+          "multi_trip": 5,
+          "washes": 17,
+          "tfn": [
+            46.9764,
+            68.7899,
+            88.0456
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3241,
+          "omega": 17.9067,
+          "routes": 15,
+          "trucks": 9,
+          "multi_trip": 5,
+          "washes": 22,
+          "tfn": [
+            40.5143,
+            61.004,
+            84.4892
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4879,
+          "omega": 13.9924,
+          "routes": 21,
+          "trucks": 11,
+          "multi_trip": 7,
+          "washes": 38,
+          "tfn": [
+            16.6635,
+            29.3382,
+            51.7084
+          ]
+        }
+      ],
+      "Wang2023-A3-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 2172,
+          "omega": 44.343,
+          "routes": 15,
+          "trucks": 11,
+          "multi_trip": 4,
+          "washes": 14,
+          "tfn": [
+            51.8595,
+            72.1586,
+            90.3177
+          ]
+        },
+        {
+          "eps": 35.0,
+          "cost": 2201,
+          "omega": 26.1719,
+          "routes": 15,
+          "trucks": 11,
+          "multi_trip": 4,
+          "washes": 15,
+          "tfn": [
+            51.8595,
+            72.1586,
+            90.3177
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 2288,
+          "omega": 24.8314,
+          "routes": 15,
+          "trucks": 11,
+          "multi_trip": 4,
+          "washes": 17,
+          "tfn": [
+            48.7521,
+            70.863,
+            90.3177
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 2796,
+          "omega": 17.8607,
+          "routes": 16,
+          "trucks": 12,
+          "multi_trip": 4,
+          "washes": 26,
+          "tfn": [
+            35.2012,
+            56.6919,
+            84.515
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4473,
+          "omega": 13.9626,
+          "routes": 24,
+          "trucks": 13,
+          "multi_trip": 8,
+          "washes": 45,
+          "tfn": [
+            14.5561,
+            27.9871,
+            50.7407
+          ]
+        }
+      ],
+      "A2-Beam-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 2172,
+          "omega": 44.343,
+          "routes": 15,
+          "trucks": 12,
+          "multi_trip": 3,
+          "washes": 14,
+          "tfn": [
+            51.8595,
+            72.1586,
+            90.3177
+          ]
+        },
+        {
+          "eps": 35.0,
+          "cost": 2201,
+          "omega": 26.1719,
+          "routes": 15,
+          "trucks": 12,
+          "multi_trip": 3,
+          "washes": 15,
+          "tfn": [
+            51.8595,
+            72.1586,
+            90.3177
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 2288,
+          "omega": 24.8314,
+          "routes": 15,
+          "trucks": 11,
+          "multi_trip": 4,
+          "washes": 17,
+          "tfn": [
+            48.7521,
+            70.863,
+            90.3177
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 2796,
+          "omega": 17.8607,
+          "routes": 16,
+          "trucks": 13,
+          "multi_trip": 3,
+          "washes": 26,
+          "tfn": [
+            35.2012,
+            56.6919,
+            84.515
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4416,
+          "omega": 13.9626,
+          "routes": 24,
+          "trucks": 14,
+          "multi_trip": 9,
+          "washes": 41,
+          "tfn": [
+            28.0833,
+            43.4456,
+            65.2423
+          ]
+        }
+      ]
+    },
+    "sol_r1_n100_fullspec": {
+      "Wang2023-A4-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 3202,
+          "omega": 51.4145,
+          "routes": 26,
+          "trucks": 26,
+          "multi_trip": 0,
+          "washes": 18,
+          "tfn": [
+            47.7507,
+            67.9138,
+            86.4203
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 3298,
+          "omega": 44.4187,
+          "routes": 26,
+          "trucks": 26,
+          "multi_trip": 0,
+          "washes": 21,
+          "tfn": [
+            47.7507,
+            67.9138,
+            86.4203
+          ]
+        }
+      ],
+      "Wang2023-A3-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 3124,
+          "omega": 48.4161,
+          "routes": 28,
+          "trucks": 28,
+          "multi_trip": 0,
+          "washes": 20,
+          "tfn": [
+            44.9489,
+            66.1368,
+            86.9666
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 3187,
+          "omega": 41.3898,
+          "routes": 28,
+          "trucks": 28,
+          "multi_trip": 0,
+          "washes": 22,
+          "tfn": [
+            44.9489,
+            66.1368,
+            86.9666
+          ]
+        }
+      ],
+      "A2-Beam-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 2959,
+          "omega": 50.6099,
+          "routes": 29,
+          "trucks": 28,
+          "multi_trip": 1,
+          "washes": 17,
+          "tfn": [
+            48.2747,
+            68.9909,
+            87.1008
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 3061,
+          "omega": 44.4187,
+          "routes": 27,
+          "trucks": 27,
+          "multi_trip": 0,
+          "washes": 19,
+          "tfn": [
+            48.2747,
+            68.9909,
+            87.1008
+          ]
+        }
+      ]
+    },
+    "sol_r2_n100_fullspec": {
+      "Wang2023-A4-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 2972,
+          "omega": 56.308,
+          "routes": 13,
+          "trucks": 10,
+          "multi_trip": 3,
+          "washes": 11,
+          "tfn": [
+            49.4622,
+            69.7712,
+            87.7567
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 3014,
+          "omega": 31.5805,
+          "routes": 13,
+          "trucks": 10,
+          "multi_trip": 3,
+          "washes": 12,
+          "tfn": [
+            49.4622,
+            69.7712,
+            87.7567
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 3047,
+          "omega": 23.6499,
+          "routes": 13,
+          "trucks": 10,
+          "multi_trip": 3,
+          "washes": 13,
+          "tfn": [
+            49.4622,
+            69.7712,
+            87.7567
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3326,
+          "omega": 17.7336,
+          "routes": 13,
+          "trucks": 10,
+          "multi_trip": 3,
+          "washes": 20,
+          "tfn": [
+            36.6107,
+            57.0001,
+            81.6456
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4677,
+          "omega": 13.9606,
+          "routes": 22,
+          "trucks": 13,
+          "multi_trip": 7,
+          "washes": 42,
+          "tfn": [
+            33.0379,
+            51.1326,
+            76.8332
+          ]
+        }
+      ],
+      "Wang2023-A3-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 2505,
+          "omega": 56.5883,
+          "routes": 12,
+          "trucks": 9,
+          "multi_trip": 3,
+          "washes": 9,
+          "tfn": [
+            47.7309,
+            67.9606,
+            87.6567
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 2602,
+          "omega": 23.7778,
+          "routes": 12,
+          "trucks": 9,
+          "multi_trip": 3,
+          "washes": 12,
+          "tfn": [
+            47.7309,
+            67.9606,
+            87.6567
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3090,
+          "omega": 17.9208,
+          "routes": 14,
+          "trucks": 11,
+          "multi_trip": 2,
+          "washes": 20,
+          "tfn": [
+            36.8154,
+            57.1119,
+            82.4224
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4411,
+          "omega": 13.9627,
+          "routes": 23,
+          "trucks": 15,
+          "multi_trip": 6,
+          "washes": 43,
+          "tfn": [
+            14.1045,
+            27.9246,
+            51.0243
+          ]
+        }
+      ],
+      "A2-Beam-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 2438,
+          "omega": 56.5883,
+          "routes": 12,
+          "trucks": 10,
+          "multi_trip": 2,
+          "washes": 9,
+          "tfn": [
+            47.7502,
+            68.2208,
+            87.6567
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 2535,
+          "omega": 23.4503,
+          "routes": 12,
+          "trucks": 9,
+          "multi_trip": 3,
+          "washes": 12,
+          "tfn": [
+            47.7502,
+            68.2208,
+            87.6567
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3012,
+          "omega": 17.9362,
+          "routes": 13,
+          "trucks": 11,
+          "multi_trip": 2,
+          "washes": 19,
+          "tfn": [
+            41.779,
+            61.3302,
+            82.8422
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4385,
+          "omega": 13.9627,
+          "routes": 23,
+          "trucks": 16,
+          "multi_trip": 6,
+          "washes": 43,
+          "tfn": [
+            14.4257,
+            27.9246,
+            51.0243
+          ]
+        }
+      ]
+    },
+    "sol_rc1_n100_fullspec": {
+      "Wang2023-A4-FullSpec": [
+        {
+          "eps": 18.0,
+          "cost": 4121,
+          "omega": 17.6695,
+          "routes": 26,
+          "trucks": 26,
+          "multi_trip": 0,
+          "washes": 27,
+          "tfn": [
+            35.842,
+            55.6974,
+            79.3526
+          ]
+        }
+      ],
+      "Wang2023-A3-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 3322,
+          "omega": 59.2577,
+          "routes": 24,
+          "trucks": 23,
+          "multi_trip": 1,
+          "washes": 19,
+          "tfn": [
+            48.1387,
+            69.5121,
+            87.7069
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 3429,
+          "omega": 31.4559,
+          "routes": 24,
+          "trucks": 23,
+          "multi_trip": 1,
+          "washes": 21,
+          "tfn": [
+            48.1387,
+            69.5121,
+            87.7069
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 3526,
+          "omega": 23.9616,
+          "routes": 24,
+          "trucks": 23,
+          "multi_trip": 1,
+          "washes": 24,
+          "tfn": [
+            48.1387,
+            69.5121,
+            87.7069
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3833,
+          "omega": 17.7648,
+          "routes": 26,
+          "trucks": 25,
+          "multi_trip": 1,
+          "washes": 28,
+          "tfn": [
+            41.5022,
+            61.3216,
+            82.12
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4904,
+          "omega": 13.9879,
+          "routes": 32,
+          "trucks": 31,
+          "multi_trip": 1,
+          "washes": 42,
+          "tfn": [
+            31.1422,
+            50.2723,
+            75.4141
+          ]
+        }
+      ],
+      "A2-Beam-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 3179,
+          "omega": 59.2577,
+          "routes": 22,
+          "trucks": 21,
+          "multi_trip": 1,
+          "washes": 18,
+          "tfn": [
+            48.1387,
+            69.5121,
+            87.7069
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 3245,
+          "omega": 44.1314,
+          "routes": 25,
+          "trucks": 24,
+          "multi_trip": 1,
+          "washes": 18,
+          "tfn": [
+            48.1387,
+            69.5121,
+            87.7069
+          ]
+        },
+        {
+          "eps": 35.0,
+          "cost": 3283,
+          "omega": 29.3997,
+          "routes": 23,
+          "trucks": 21,
+          "multi_trip": 2,
+          "washes": 21,
+          "tfn": [
+            48.1387,
+            69.5121,
+            87.7069
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 3308,
+          "omega": 23.9616,
+          "routes": 22,
+          "trucks": 21,
+          "multi_trip": 1,
+          "washes": 22,
+          "tfn": [
+            48.1387,
+            69.5121,
+            87.7069
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3501,
+          "omega": 17.7648,
+          "routes": 23,
+          "trucks": 23,
+          "multi_trip": 0,
+          "washes": 25,
+          "tfn": [
+            41.5022,
+            61.3216,
+            82.12
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4778,
+          "omega": 13.9995,
+          "routes": 32,
+          "trucks": 31,
+          "multi_trip": 1,
+          "washes": 40,
+          "tfn": [
+            33.7635,
+            52.3121,
+            78.7271
+          ]
+        }
+      ]
+    },
+    "sol_rc2_n100_fullspec": {
+      "Wang2023-A4-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 3915,
+          "omega": 52.7664,
+          "routes": 15,
+          "trucks": 11,
+          "multi_trip": 4,
+          "washes": 10,
+          "tfn": [
+            47.2424,
+            69.4212,
+            89.4972
+          ]
+        },
+        {
+          "eps": 45.0,
+          "cost": 4063,
+          "omega": 30.1416,
+          "routes": 15,
+          "trucks": 11,
+          "multi_trip": 4,
+          "washes": 14,
+          "tfn": [
+            47.2424,
+            69.4212,
+            89.4972
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 4096,
+          "omega": 23.543,
+          "routes": 15,
+          "trucks": 11,
+          "multi_trip": 4,
+          "washes": 15,
+          "tfn": [
+            47.2424,
+            69.4212,
+            89.4972
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 4384,
+          "omega": 17.9509,
+          "routes": 15,
+          "trucks": 11,
+          "multi_trip": 4,
+          "washes": 21,
+          "tfn": [
+            42.1536,
+            62.6069,
+            84.4208
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 5560,
+          "omega": 13.8632,
+          "routes": 20,
+          "trucks": 13,
+          "multi_trip": 6,
+          "washes": 35,
+          "tfn": [
+            33.0491,
+            49.4027,
+            72.9195
+          ]
+        }
+      ],
+      "Wang2023-A3-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 3382,
+          "omega": 47.4646,
+          "routes": 14,
+          "trucks": 11,
+          "multi_trip": 3,
+          "washes": 13,
+          "tfn": [
+            43.6531,
+            64.7277,
+            84.8949
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 3408,
+          "omega": 22.0282,
+          "routes": 14,
+          "trucks": 12,
+          "multi_trip": 2,
+          "washes": 14,
+          "tfn": [
+            43.6531,
+            64.7277,
+            84.8949
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3624,
+          "omega": 17.8963,
+          "routes": 14,
+          "trucks": 12,
+          "multi_trip": 2,
+          "washes": 19,
+          "tfn": [
+            36.1002,
+            58.5249,
+            84.1499
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4796,
+          "omega": 13.8338,
+          "routes": 20,
+          "trucks": 14,
+          "multi_trip": 5,
+          "washes": 37,
+          "tfn": [
+            32.9421,
+            49.7792,
+            76.0914
+          ]
+        }
+      ],
+      "A2-Beam-FullSpec": [
+        {
+          "eps": 60.0,
+          "cost": 3307,
+          "omega": 50.0462,
+          "routes": 14,
+          "trucks": 12,
+          "multi_trip": 2,
+          "washes": 10,
+          "tfn": [
+            45.3877,
+            66.7249,
+            86.2342
+          ]
+        },
+        {
+          "eps": 25.0,
+          "cost": 3341,
+          "omega": 22.9491,
+          "routes": 14,
+          "trucks": 12,
+          "multi_trip": 2,
+          "washes": 14,
+          "tfn": [
+            45.3877,
+            66.7249,
+            86.2342
+          ]
+        },
+        {
+          "eps": 18.0,
+          "cost": 3595,
+          "omega": 17.8963,
+          "routes": 14,
+          "trucks": 13,
+          "multi_trip": 1,
+          "washes": 20,
+          "tfn": [
+            36.1002,
+            58.5249,
+            84.1499
+          ]
+        },
+        {
+          "eps": 14.0,
+          "cost": 4728,
+          "omega": 13.9755,
+          "routes": 21,
+          "trucks": 15,
+          "multi_trip": 6,
+          "washes": 36,
+          "tfn": [
+            32.9421,
+            50.1729,
+            75.5291
+          ]
+        }
+      ]
+    }
+  }
+}
