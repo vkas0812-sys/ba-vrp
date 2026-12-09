@@ -1,0 +1,25 @@
+experiment,family,param,eps,pre_feasible,pre_cost,pre_claimed_om,pre_true_eff_om,false_feasibility,underest_gap,ins_feasible,ins_cost,ins_eff_om,ins_tfn,ins_trips,ins_trucks,ins_outsourced,pre_labels,ins_labels,pre_price_ms,ins_price_ms
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.00,50,True,485,48.817,48.817,False,-0.0,True,485,48.817,"[28.86, 36.84, 48.82]",8,3,0,51824,55263,102.8,111.7
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.00,35,True,601,33.658,33.658,False,0.0,True,601,33.658,"[9.37, 18.05, 33.66]",7,3,0,51824,55263,102.8,111.7
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.00,25,True,733,24.264,24.264,False,-0.0,True,733,24.264,"[8.06, 14.04, 24.26]",7,4,0,51824,55263,102.8,111.7
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.00,20,True,764,19.993,19.993,False,-0.0,True,764,19.993,"[8.06, 11.01, 19.99]",7,4,0,51824,55263,102.8,111.7
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.50,50,True,469,44.985,45.478,False,0.494,True,469,45.478,"[28.86, 36.84, 54.11]",8,3,0,52383,55263,107.8,109.7
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.50,35,True,596,34.473,35.069,True,0.596,True,597,32.496,"[13.86, 24.45, 40.54]",7,3,0,52383,55263,107.8,109.7
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.50,25,True,602,23.346,23.508,False,0.162,True,602,23.508,"[9.25, 17.68, 29.33]",7,3,0,52383,55263,107.8,109.7
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.50,20,True,704,18.887,20.248,True,1.362,True,715,19.927,"[8.06, 13.33, 26.52]",7,3,0,52383,55263,107.8,109.7
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.80,50,True,455,49.511,49.258,False,-0.253,True,455,49.258,"[34.92, 46.36, 60.87]",8,3,0,52845,55263,108.5,100.1
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.80,35,True,566,33.413,33.623,False,0.21,True,566,33.623,"[23.40, 31.10, 43.71]",8,3,0,52845,55263,108.5,100.1
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.80,25,True,600,23.07,23.466,False,0.396,True,600,23.466,"[10.24, 20.19, 36.58]",7,4,0,52845,55263,108.5,100.1
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=0.80,20,True,602,19.898,20.012,True,0.114,True,616,19.137,"[8.79, 16.89, 28.14]",7,3,0,52845,55263,108.5,100.1
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=1.00,50,True,435,49.301,49.301,False,0.0,True,435,49.301,"[34.92, 49.30, 73.82]",8,3,0,52916,55263,98.5,120.3
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=1.00,35,True,533,33.405,33.405,False,-0.0,True,533,33.405,"[25.79, 33.40, 52.79]",8,3,0,52916,55263,98.5,120.3
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=1.00,25,True,597,24.452,24.452,False,-0.0,True,597,24.452,"[13.58, 24.45, 40.54]",7,4,0,52916,55263,98.5,120.3
+PartA_Fuzzy_vs_PreDefuzz,post_alpha,alpha=1.00,20,True,601,18.046,18.046,False,0.0,True,601,18.046,"[9.37, 18.05, 33.66]",7,3,0,52916,55263,98.5,120.3
+PartA_Fuzzy_vs_PreDefuzz,credibility,beta=0.90,50,True,474,48.622,49.601,False,0.979,True,474,49.601,"[28.86, 36.84, 52.79]",8,3,0,52285,55263,97.4,100.8
+PartA_Fuzzy_vs_PreDefuzz,credibility,beta=0.90,35,True,600,32.919,33.305,False,0.386,True,600,33.305,"[10.24, 20.19, 36.58]",7,4,0,52285,55263,97.4,100.8
+PartA_Fuzzy_vs_PreDefuzz,credibility,beta=0.90,25,True,627,24.932,25.192,True,0.26,True,664,24.948,"[8.54, 16.34, 27.10]",7,3,0,52285,55263,97.4,100.8
+PartA_Fuzzy_vs_PreDefuzz,credibility,beta=0.90,20,True,764,18.02,18.197,False,0.177,True,764,18.197,"[8.06, 11.01, 19.99]",7,4,0,52285,55263,97.4,100.8
+PartA_Fuzzy_vs_PreDefuzz,three_cut,"dL=5,dR=5",50,True,455,49.511,55.871,True,6.36,True,469,49.113,"[28.86, 36.84, 54.11]",8,3,0,52845,55263,115.5,100.9
+PartA_Fuzzy_vs_PreDefuzz,three_cut,"dL=5,dR=5",35,True,566,33.413,38.706,True,5.293,True,600,31.585,"[10.24, 20.19, 36.58]",7,4,0,52845,55263,115.5,100.9
+PartA_Fuzzy_vs_PreDefuzz,three_cut,"dL=5,dR=5",25,True,600,23.07,31.585,True,8.515,True,602,24.334,"[9.25, 17.68, 29.33]",7,3,0,52845,55263,115.5,100.9
+PartA_Fuzzy_vs_PreDefuzz,three_cut,"dL=5,dR=5",20,True,602,19.898,24.334,True,4.436,True,733,19.264,"[8.06, 14.04, 24.26]",7,4,0,52845,55263,115.5,100.9
