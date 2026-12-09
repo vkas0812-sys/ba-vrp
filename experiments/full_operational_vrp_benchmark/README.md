@@ -15,11 +15,22 @@ Standardized **56-instance** Pure Fixed-Station BA-VRP benchmark (`y_bar_w` exog
 | [`data/baseline_witnesses.json`](data/baseline_witnesses.json) | Validated feasible baseline & biosecure trade-off witnesses (`eps = 50.0`, Late-Defuzzification) |
 | [`results/instance_features.csv`](results/instance_features.csv) | Tidy per-instance structural, witness, and early-vs-late delta metrics |
 | [`results/BENCHMARK_SUMMARY.md`](results/BENCHMARK_SUMMARY.md) | Suite summary metrics |
+| [`generate_largescale_benchmark.py`](generate_largescale_benchmark.py) | Deterministic 50-instance Multi-Depot Large-Scale generator (`n = 100, 200, 300, 400`; `10 train / 10 val / 30 test`) |
+| [`vrp9c_fast_core.cpp`](vrp9c_fast_core.cpp) / [`fast_core_bindings.py`](fast_core_bindings.py) | Zero-bitwidth-limit C++17 9C+TFN evaluator, VND polisher (`2-opt`/`Or-opt`/`Theorem-14` wash shift), C++ vehicle insertion kernel, & 512-bit Beam ESPPRC subset pricer |
+| [`hgs_lns_9c.py`](hgs_lns_9c.py) / [`evolve_largescale_hgs.py`](evolve_largescale_hgs.py) | `0`-MILP `Evo-HGS-LNS-9C` metaheuristic (Clarke-Wright `V_small`-first savings, delta-cached Regret-2, Cross-Depot VND, Pareto Set-Cover Crossover) + train/val structural evolution |
+| [`corridor_a2_lns_9c.py`](corridor_a2_lns_9c.py) / [`calibrate_corridor_a2.py`](calibrate_corridor_a2.py) | `Corridor-A2-LNS-9C` subproblem matheuristic (trip-aligned spatial + bottleneck corridor decomposition with exact residual `ws_cap_rem` & Late-Defuzz SP-MILP) |
+| [`test_largescale_suite.py`](test_largescale_suite.py) | `50/50` large-scale SHA-256/witness integrity + `800+` route C++/Python `< 1e-9` parity + speedup tests |
+| [`run_largescale_test30_benchmark.py`](run_largescale_test30_benchmark.py) | Sequential 3-seed equal-time (`4/6/8/10s`) benchmark on 30 unseen test instances (`360` runs, `100%` validator verified) |
+| [`results/RESEARCH_LOOP_LOG.md`](results/RESEARCH_LOOP_LOG.md) | Controlled `10 val` closed-loop ablation log (`Phase 0`, `Loop 1`, `Loop 2`, `Track 3A`, `Track 3B`) |
+| [`results/LARGESCALE_N100_N400_BENCHMARK_REPORT.md`](results/LARGESCALE_N100_N400_BENCHMARK_REPORT.md) | Independent `TestLarge30` report (Friedman/Wilcoxon-Holm, Anytime HV `25->100%`, Early-vs-Late audit) |
 
 ## Quick Start (Pure Python 3 Stdlib — Zero External Dependencies)
 
 ```bash
-make generate   # Regenerate all 56 Pure VRP instances, manifest, witnesses, and summaries
-make test       # Run full unit + 9-constraint fault-injection + 56/56 witness & SHA-256 test suite
-make audit      # Run generate + test
+make generate     # Regenerate all 56 Pure VRP instances, manifest, witnesses, and summaries
+make test         # Run full unit + 9-constraint fault-injection + 56/56 witness & SHA-256 test suite
+make audit        # Run generate + test
+
+make build-fast   # Compile C++17 fast core (libvrp9c_fast.so, -O3 -std=c++17 -Werror)
+make test-large   # Verify 50/50 n=100..400 witnesses + 800-route C++/Python differential parity
 ```
