@@ -1,6 +1,6 @@
 # Chapter 4 Mathematical Formulation and Multi-Scale Solution Development for Fixed-Station BA-VRP
 
-This chapter develops the complete mathematical formulation and multi-scale solution architecture for the **Fixed-Station Biosecurity-Aware Vehicle Routing Problem (`BA-VRP`)** ($y_w = \bar{y}$). Section 4.1 defines the sequential three-phase Input–Process–Output (I–P–O) pipeline. Section 4.2 establishes sets, parameters, and decision variables. Section 4.3 formalises Stage 1 (SVNS-to-TFN epistemic risk scoring, conservative right $\alpha$-cut justification across Low/Medium/High tiers, and an explicit audit of pre-MIP defuzzification information compression). Section 4.4 presents the canonical fixed-station operational arc-flow specification across nine constraint groups—including controlled red-farm service and mandatory intermediate C&D washing. Section 4.5 derives the path-based Set-Partitioning reformulation with continuous contamination memory $\rho \in [0,1]$, the exact zero-MILP **`A2-Profile`** engine for small-to-medium instances, and the **`A2-Beam-VRP`** column-guided matheuristic for large-scale networks ($n \in \{35, 55\}$). Section 4.6 documents the canonical benchmark dataset tables.
+This chapter develops the complete mathematical formulation and multi-scale solution architecture for the **Fixed-Station Biosecurity-Aware Vehicle Routing Problem (`BA-VRP`)** ($y_w = \bar{y}$). Section 4.1 defines the sequential three-phase Input–Process–Output (I–P–O) pipeline. Section 4.2 establishes sets, parameters, and decision variables. Section 4.3 formalises Stage 1 (SVNS-to-TFN epistemic risk scoring, conservative right $\alpha$-cut justification across Low/Medium/High tiers, and an explicit audit of pre-MIP defuzzification information compression). Section 4.4 presents the canonical fixed-station operational arc-flow specification partitioned into biosecurity and operational transport constraint blocks across nine constraint groups (`G1`–`G9`), including full algebraic closure for virtual wash slots, stateful dirty-flag propagation, and home-depot trip gating, followed by a formal generality and boundary positioning against the four-axis biosecurity routing taxonomy. Section 4.5 derives the path-based Set-Partitioning reformulation with continuous contamination memory $\rho \in [0,1]$, the exact zero-MILP **`A2-Profile`** engine for small-to-medium instances, and the **`A2-Beam-VRP`** column-guided matheuristic for large-scale networks ($n \in \{35, 55\}$). Section 4.6 documents the canonical benchmark dataset tables.
 
 ---
 
@@ -50,7 +50,7 @@ Each phase consumes the exact mathematical output of its predecessor:
   - $V_{\text{farm}} = V_{\text{low}} \cup V_{\text{med}} \cup V_{\text{high}} = \{1, \dots, n\}$: Customer livestock farms stratified into Low (`F1`), Medium (`F2`), and High (`F3`, "red") biosecurity risk tiers.
   - $V_{\text{small}} \subseteq V_{\text{farm}}$: Rural-road farms accessible only by small-class trucks.
   - $W$: Pre-screened C&D wash-station sites, with **fixed active subset** $\bar{W} = \{w \in W : \bar{y}_w = 1\}$ operational on the planning day.
-- $N_{\text{virt}}$: Virtual node expansion duplicating each active station $w \in \bar{W}$ up to $\text{ws\_cap}$ visit slots so a vehicle or fleet can revisit an active wash station without MTZ subtour-elimination conflict (Lean 4 Theorem 7).
+- $N_{\text{virt}}$: Virtual node expansion duplicating each candidate station $w \in W$ into indexed visit-slot copies $\mathcal{W}_w^{\text{slot}} = \{w^{(1)}, \dots, w^{(\text{ws\_cap})}\}$ (active whenever $\bar{y}_w = 1$) so a vehicle or fleet can revisit an active wash station without single-node MTZ subtour-elimination conflict (Lean 4 Theorems 6–7).
 - $K = \{1, \dots, |K|\}$: Available physical trucks, partitioned into owned internal types and optional outsourced trucks; $T = \{1, \dots, |T|\}$: daily trip slots per truck; $M_{\text{veh}} = K \times T$: virtual vehicle trips.
 - $\mathcal{R}$: Set of all elementary biosecure vehicle routes satisfying operational and contamination-memory rules over $\bar{W}$.
 
@@ -150,7 +150,9 @@ For controlled ablation (`Exp 2A`), a memoryless **static pairwise matrix** $R_{
 
 ## 4.4 Canonical Fixed-Station Operational Specification (`9` Constraint Groups)
 
-To verify that every logistics and veterinary rule is stated unambiguously, the operational **Fixed-Station BA-VRP** is specified across two objectives and nine constraint groups over exogenous active stations $\bar{y}_w \in \{0, 1\}$:
+To verify that every veterinary and logistics rule is stated unambiguously and without algebraic loopholes, the operational **Fixed-Station BA-VRP** is specified across two conflicting objectives (Section 4.4.1) and nine constraint groups cleanly partitioned into **Block A — Biosecurity and C&D Wash Constraints (`G1, G2, G3, G6`)** (Section 4.4.2) and **Block B — Operational Transport and Fleet-Routing Constraints (`G4, G5, G7, G8, G9`)** (Section 4.4.3), followed by a generality and scope-boundary positioning (Section 4.4.4). For compactness in Eq. `(4.6)`, $x_{iw}^m$ denotes aggregate inflow across the virtual visit-slot copies $\mathcal{W}_w^{\text{slot}} = \{w^{(1)}, \dots, w^{(\text{ws\_cap})}\} \subset N_{\text{virt}}$ of station $w$, i.e., $x_{iw}^m := \sum_{w^{(s)} \in \mathcal{W}_w^{\text{slot}}} x_{i, w^{(s)}}^m$.
+
+### 4.4.1 Bi-Objective Operational Functions
 
 $$
 \begin{aligned}
@@ -162,20 +164,39 @@ $$
 
 $$\min \quad \Omega(x) = \max_{m \in M_{\text{veh}},\, (i,j) \in E:\, x_{ij}^m = 1} R_{ij}(\rho_i^m) \tag{4.7}$$
 
-subject to:
+### 4.4.2 Block A — Biosecurity, Contamination-Memory and C&D Wash Constraints (`G1, G2, G3, G6`)
 
-1. **Group 1 — Fixed Active C&D Station Access & Slot Capacity ($\bar{y}_w$ Exogenous):** Vehicles may only visit pre-activated wash stations ($\bar{y}_w = 1$), and total daily visits at each active station $w \in \bar{W}$ cannot exceed $\text{ws\_cap}$:
-   $$\sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} x_{iw}^m \le \text{ws\_cap} \cdot \bar{y}_w \qquad \forall w \in W \tag{4.8}$$
-2. **Group 2 — Peak Arc Biosecurity Risk Ceiling ($\Omega \le \varepsilon$) & Controlled Red-Farm Service:** High-risk ("red") farms $V_{\text{high}}$ are not instantaneously depopulated across an entire province and still require feed delivery, but every inbound and outbound leg must obey the risk cap $\varepsilon$:
+1. **Group 1 (`G1`) — Fixed Active C&D Station Access, Virtual Wash-Slot Uniqueness & Per-Route Wash Cap ($\bar{y}_w$ Exogenous):** Vehicles may only visit pre-activated wash stations ($\bar{y}_w = 1$), total daily visits at each station $w \in W$ cannot exceed $\text{ws\_cap}$, each virtual visit-slot copy $w^{(s)} \in \mathcal{W}_w^{\text{slot}}$ can be entered at most once (eliminating single-node MTZ revisit cycles per Lean 4 Theorems 6–7), and each individual trip $m \in M_{\text{veh}}$ performs at most $w_{\max}$ washes:
+   $$
+   \begin{aligned}
+   \sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} \sum_{w^{(s)} \in \mathcal{W}_w^{\text{slot}}} x_{i, w^{(s)}}^m &\le \text{ws\_cap} \cdot \bar{y}_w \qquad \forall w \in W, \\
+   \sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} x_{i, w^{(s)}}^m &\le \bar{y}_w \qquad \forall w \in W,\; w^{(s)} \in \mathcal{W}_w^{\text{slot}}, \\
+   \sum_{i \in N_{\text{virt}}} \sum_{w \in \bar{W}} \sum_{w^{(s)} \in \mathcal{W}_w^{\text{slot}}} x_{i, w^{(s)}}^m &\le w_{\max} \qquad \forall m \in M_{\text{veh}}
+   \end{aligned} \tag{4.8}
+   $$
+2. **Group 2 (`G2`) — Peak Arc Biosecurity Risk Ceiling ($\Omega \le \varepsilon$) & Controlled Red-Farm Service:** High-risk ("red") farms $V_{\text{high}}$ are not instantaneously depopulated across an entire province and still require feed delivery, but every inbound and outbound leg must obey the risk cap $\varepsilon$:
    $$
    \begin{aligned}
    R_{ij}(\rho_i^m) \cdot x_{ij}^m &\le \varepsilon \le \Omega_{\max}, \qquad \Omega \ge R_{ij}(\rho_i^m) \cdot x_{ij}^m \\
    &\forall (i,j) \in E,\; m \in M_{\text{veh}}
    \end{aligned} \tag{4.9}
    $$
-   *(In arc-flow MILP form, the bilinear indicator product is linearised via $R_{ij}(\rho_i^m) - \Omega_{\max}(1 - x_{ij}^m) \le \Omega$, whereas the path-based Set-Partitioning reformulation in Section 4.5 eliminates bilinear risk products completely by pricing exact route peaks $\omega_r$ inside ESPPRC.)*
-3. **Group 3 — Mandatory Intermediate C&D Wash & Dirty-Depot Protection:** Visiting any red farm $i \in V_{\text{high}}$ sets $z_i^m = 1$; direct unwashed return to any depot $d \in V_{\text{depot}}$ while $z_u^m = 1$ is strictly forbidden ($x_{ud}^m = 0$ if $z_u^m = 1$, and in particular $x_{id}^m = 0\ \forall i \in V_{\text{high}}, d \in V_{\text{depot}}$), forcing the truck through an active wash station $w \in \bar{W}$ ($z_w^m \leftarrow 0$, $\rho_w^m = \delta_w \rho_{\text{arr}}$) before returning to a mill or entering a sensitive farm whose susceptibility would breach $\varepsilon$.
-4. **Group 4 — Multi-Compartment, Backhaul & Total Vehicle Payload Capacities:** Using tight compartment-specific bounds $Q_m^c$ and tracking cumulative running load with backhaul pickup $q_j^{\text{backhaul}}$:
+   *(In arc-flow MILP form, the bilinear indicator product is linearised via $R_{ij}(\rho_i^m) - \Omega_{\max}(1 - x_{ij}^m) \le \Omega$, whereas the path-based Set-Partitioning reformulation in Section 4.5 eliminates bilinear risk products completely by pricing exact continuous-memory route peaks $\omega_r$ inside ESPPRC via Eqs. `(4.2)`–`(4.5)`.)*
+3. **Group 3 (`G3`) — Mandatory Intermediate C&D Wash & Stateful Dirty-Depot Protection:** Visiting any red farm $i \in V_{\text{high}}$ latches the binary dirty flag $z_i^m = 1$, which propagates monotonically across all downstream farm visits until reset at an active wash station $w^{(s)} \in \mathcal{W}_w^{\text{slot}}$ ($w \in \bar{W}$, where $\rho_w^m = \delta_w \rho_{\text{arr}}$ and $z_{w^{(s)}}^m = 0$), and strictly forbids any unwashed return to a feed depot $d \in V_{\text{depot}}$ (closing the low-risk-farm laundering loophole proved in Lean 4 Theorems 3–4):
+   $$
+   \begin{aligned}
+   z_i^m &= 1 \qquad \forall i \in V_{\text{high}},\; m \in M_{\text{veh}}, \\
+   z_{w^{(s)}}^m &= 0 \qquad \forall w \in \bar{W},\; w^{(s)} \in \mathcal{W}_w^{\text{slot}},\; m \in M_{\text{veh}}, \\
+   z_j^m &\ge z_i^m - \bigl(1 - x_{ij}^m\bigr) \qquad \forall i \in N_{\text{virt}},\; j \in V_{\text{farm}},\; m \in M_{\text{veh}}, \\
+   x_{ud}^m + z_u^m &\le 1 \qquad \forall u \in V_{\text{farm}},\; d \in V_{\text{depot}},\; m \in M_{\text{veh}}
+   \end{aligned} \tag{4.9a}
+   $$
+   *(In particular, $z_i^m = 1$ for $i \in V_{\text{high}}$ immediately forces $x_{id}^m = 0$ on every direct high-risk-to-depot leg, while inductive propagation prevents dirty vehicles from laundering contamination through clean farms before returning to a mill.)*
+4. **Group 6 (`G6`) — Biosecurity Zone-Crossing Limit:** Each vehicle trip may cross regional biosecurity zone boundaries at most $C_{\max}^{\text{cross}}$ times: $\sum_{(i,j) \in E:\,\text{zone}(i) \ne \text{zone}(j)} x_{ij}^m \le C_{\max}^{\text{cross}}$ ($\forall m \in M_{\text{veh}}$).
+
+### 4.4.3 Block B — Operational Transport and Fleet-Routing Constraints (`G4, G5, G7, G8, G9`)
+
+5. **Group 4 (`G4`) — Multi-Compartment, Backhaul & Total Vehicle Payload Capacities:** Using tight compartment-specific bounds $Q_m^c$ and tracking cumulative running load with backhaul pickup $q_j^{\text{backhaul}}$ (Lean 4 Theorem 25):
    $$
    \begin{aligned}
    q_i^c \le u_{i,m}^c &\le Q_m^c \quad (c \in \{\text{piglet}, \text{adult}\}), \qquad 0 \le u_{i,m}^{\text{tot}} \le Q_m^{\text{total}}, \\
@@ -183,19 +204,27 @@ subject to:
    u_{j,m}^{\text{tot}} &\ge u_{i,m}^{\text{tot}} + q_j^{\text{backhaul}} - (q_j^{\text{piglet}} + q_j^{\text{adult}}) - Q_m^{\text{total}}(1 - x_{ij}^m)
    \end{aligned} \tag{4.10}
    $$
-5. **Group 5 — Service Time Windows, Wash Duration, and Shift Horizon:** Using tight per-arc Big-$M$ constants $M_{ij} = \max(0, b_i + \tau_i + t_{ij} - a_j)$:
+6. **Group 5 (`G5`) — Service Time Windows, Wash Duration, and Shift Horizon:** Using tight per-arc Big-$M$ constants $M_{ij} = \max(0, b_i + \tau_i + t_{ij} - a_j)$:
    $$t_j^m \ge t_i^m + \tau_i + t_{ij} - M_{ij}(1 - x_{ij}^m), \qquad a_i \le t_i^m \le b_i, \qquad t_{\text{end}(m)}^m \le H \tag{4.11}$$
    where stop duration $\tau_i = t_{\text{service}}$ at farms and $\tau_w = t_{\text{wash}} = 20\text{ min}$ at active C&D stations.
-6. **Group 6 — Biosecurity Zone-Crossing Limit:** $\sum_{(i,j):\,\text{zone}(i) \ne \text{zone}(j)} x_{ij}^m \le C_{\max}^{\text{cross}}$ ($\forall m \in M_{\text{veh}}$).
-7. **Group 7 — Farm Road-Access & Truck-Class Compatibility:** $x_{ij}^m = 0$ for all $j \in V_{\text{small}}$ whenever $\text{type}(m) \notin \text{AllowedTypes}(j)$.
-8. **Group 8 — Fleet Size Limit ($|K|$), Inter-Trip Reload Buffer & Symmetry Breaking:** Active routes cannot exceed available fleet trips, and consecutive trips of physical truck $k \in K$ satisfy $t_{\text{start}}^{k,t+1} \ge t_{\text{end}}^{k,t} + t_{\text{reload}}$ ($t_{\text{reload}} = 30\text{ min}$). To suppress duplicate-vehicle and trip-slot permutations in the 3-index arc-flow MILP, symmetry-breaking constraints order vehicle activation within each identical truck class ($\sum_j x_{\text{start}(k),j}^{k,1} \ge \sum_j x_{\text{start}(k+1),j}^{k+1,1}$) and enforce sequential trip usage ($\sum_j x_{\text{start}(k),j}^{k,t} \ge \sum_j x_{\text{start}(k),j}^{k,t+1}$).
-9. **Group 9 — Exact Farm Demand Coverage & Flow Conservation:**
+7. **Group 7 (`G7`) — Farm Road-Access & Truck-Class Compatibility:** $x_{ij}^m = 0$ for all $j \in V_{\text{small}}$, $i \in N_{\text{virt}} \setminus \{j\}$, and $m \in M_{\text{veh}}$ whenever $\text{type}(m) \notin \text{AllowedTypes}(j)$.
+8. **Group 8 (`G8`) — Fleet Size Limit ($|K|$), Inter-Trip Reload Buffer & Symmetry Breaking:** Active routes cannot exceed available fleet trips, and consecutive trips of physical truck $k \in K$ satisfy $t_{\text{start}}^{k,t+1} \ge t_{\text{end}}^{k,t} + t_{\text{reload}}$ ($t_{\text{reload}} = 30\text{ min}$). To suppress duplicate-vehicle and trip-slot permutations in the 3-index arc-flow MILP, symmetry-breaking constraints order vehicle activation within each identical truck class ($\sum_j x_{\text{start}(k),j}^{k,1} \ge \sum_j x_{\text{start}(k+1),j}^{k+1,1}$) and enforce sequential trip usage ($\sum_j x_{\text{start}(k),j}^{k,t} \ge \sum_j x_{\text{start}(k),j}^{k,t+1}$).
+9. **Group 9 (`G9`) — Exact Farm Demand Coverage, Home-Depot Trip Gating & Flow Conservation:** Every farm is visited exactly once, each virtual trip slot $m \in M_{\text{veh}}$ departs its home depot at most once (allowing idle trip slots while gating outsourced dispatch surcharges $F_{\text{out}}$ in Eq. `(4.6)` per Lean 4 Theorem 8), and arc flow is conserved at every virtual vertex:
    $$
    \begin{aligned}
-   \sum_{m \in M_{\text{veh}}} \sum_{j \in N_{\text{virt}}} x_{ij}^m &= 1 \quad \forall i \in V_{\text{farm}}, \\
-   \sum_{i \in N_{\text{virt}}} x_{ij}^m &= \sum_{l \in N_{\text{virt}}} x_{jl}^m \quad \forall j \in N_{\text{virt}},\, m \in M_{\text{veh}}
+   \sum_{m \in M_{\text{veh}}} \sum_{j \in N_{\text{virt}}} x_{ij}^m &= 1 \qquad \forall i \in V_{\text{farm}}, \\
+   \sum_{j \in N_{\text{virt}}} x_{\text{start}(m), j}^m &\le 1 \qquad \forall m \in M_{\text{veh}}, \\
+   \sum_{i \in N_{\text{virt}}} x_{ij}^m &= \sum_{l \in N_{\text{virt}}} x_{jl}^m \qquad \forall j \in N_{\text{virt}},\; m \in M_{\text{veh}}
    \end{aligned} \tag{4.12}
    $$
+
+### 4.4.4 Generality, Formulation Scale, and Scope-Boundary Positioning
+
+Positioned against the unified four-axis biosecurity routing taxonomy maintained in the companion systematic review (`vkas0812-sys/ba-routing-review`), the nine constraint groups `(G1)`–`(G9)` provide a **closed, general canonical formulation for single-day Fixed-Station Biosecure VRP** at coordinate **`(D3, N3, O2, U2b)`**:
+
+- **Operational & Biosecurity Superset Coverage:** Block B (`G4, G5, G7, G8, G9`) unifies the operational rules encountered separately across animal-feed and livestock routing models—multi-depot dispatch, heterogeneous multi-trip fleets with 3PL outsourcing (Sessomboon et al., 2025), multi-compartment and backhaul loads (Oppen, Løkketangen, & Desrosiers, 2010; Guitián de Frutos & Casas-Méndez, 2019), time windows, and narrow rural road-access bans (Raba et al., 2022)—while Block A (`G1, G2, G3, G6`) overlays path-dependent contamination carryover (`D3`), imperfect fixed-station C&D attenuation (`N3`), catastrophe-avoiding Min–Max peak risk (`O2`, generalising Wang et al., 2023), and conservative right $\alpha$-cut uncertainty (`U2b`). Classical cost-only or static-risk variants (`D0`–`D2`, `N1`, single-day `N2`) arise directly as degenerate parameter limits ($\lambda = 0$, $\delta_w = 0$, $\bar{W} = \emptyset$, or $\varepsilon \to \infty$).
+- **Explicit Out-of-Scope Boundaries:** Five extension classes catalogued in `ba-routing-review` remain deliberately outside single-day Fixed-Station `BA-VRP`: (i) **Split Delivery (`SD`)**, excluded by `G9` (`Eq. 4.12`) under the assumption $q_i^c \le \max_{k \in \text{Allowed}(i)} Q_k^c$ because splitting orders across multiple vehicles raises cross-farm contact degree under ASF threat (cf. Sessomboon et al., 2025; Ghosh & Roy, 2023); (ii) **Endogenous Facility Siting (`N4` Location-Routing)**, excluded by keeping $\bar{y}_w$ exogenous in `G1` (`Eq. 4.8`) and reserved as Companion Paper 2 (`BA-LRP`, Section 6.4); (iii) **Multi-Period Silo Inventory / Production Coupling (`N2` IRP/PRP)**, excluded because planning is single-day operational dispatch (cf. Raba et al., 2022); (iv) **Flexible Feed-to-Compartment Assignment & Multi-Echelon Closed-Loop Reverse Flows (`N5`)**, omitted beyond fixed compartment limits (`G4`; cf. Guitián de Frutos & Casas-Méndez, 2019; Ghosh & Roy, 2023); and (v) **Coupled Multi-Week Population Outbreak Feedback (`D4` SEIR/ABM)**, decoupled from daily vehicle-level optimization to preserve exact tractability (cf. Galvis et al., 2024, 2025; Martinez et al., 2025).
+- **Direct Motivation for Path-Based Reformulation (Section 4.5):** On the canonical 12-farm operational instance (`2` depots, `4` active stations $\times$ `ws_cap = 3` $\Rightarrow |N_{\text{virt}}| = 26$, $|E| = 624$ valid arcs, $|M_{\text{veh}}| = 50$ trips), instantiating the closed 3-index arc-flow specification `(4.8)`–`(4.12)` generates **`173,912` functional linear constraints** (excluding variable fixings and box bounds; `89.7%` concentrated in the $O(|E|\cdot|M_{\text{veh}}|)$ groups `G2`, `G4`, and `G5`, and `98.3%` once `G3` dirty-flag propagation is included), alongside weak Big-$M$ LP relaxations. Section 4.5 embeds `G2`–`G8` inside exact C++17 ESPPRC pricing, collapsing the master problem to **`17`–`24` base linear rows** (and **`0` MILP rows** in exact `A2-Profile`) while preserving 100% of `(G1)`–`(G9)`.
 
 ---
 
