@@ -1,0 +1,151 @@
+{
+  "elapsed_s": 496.99,
+  "loop1_gate1_dp_evaluator": {
+    "ba_n12_s01": {
+      "verified_paths": 7,
+      "max_parity_err": 4.82494044717896e-11,
+      "dp_evals_per_sec": 1882341.3
+    },
+    "sol_c1_n55": {
+      "verified_paths": 8,
+      "max_parity_err": 4.82494044717896e-11,
+      "dp_evals_per_sec": 538164.1
+    },
+    "ch4_c_n100": {
+      "verified_paths": 7,
+      "max_parity_err": 3.203034282250883e-09,
+      "dp_evals_per_sec": 2237533.2
+    },
+    "ch4_rc_n200": {
+      "verified_paths": 6,
+      "max_parity_err": 3.203034282250883e-09,
+      "dp_evals_per_sec": 1401916.8
+    }
+  },
+  "exp_l1a_exact_fuzzy_calibration": {
+    "A2-ngBeam": {
+      "feasible_targets": "55/58",
+      "exact_0pct_best_hits": "16/55",
+      "mean_gap_pct": 0.937,
+      "median_gap_pct": 0.412,
+      "best_seed_mean_gap_pct": 0.937,
+      "max_gap_pct": 4.218,
+      "mean_time_s": 0.694
+    },
+    "BA-ALNS": {
+      "feasible_targets": "58/58",
+      "exact_0pct_best_hits": "39/58",
+      "mean_gap_pct": 1.356,
+      "median_gap_pct": 0.996,
+      "best_seed_mean_gap_pct": 0.391,
+      "max_gap_pct": 4.815,
+      "mean_time_s": 0.023
+    },
+    "BA-ALNS-SP": {
+      "feasible_targets": "58/58",
+      "exact_0pct_best_hits": "47/58",
+      "mean_gap_pct": 0.896,
+      "median_gap_pct": 0.597,
+      "best_seed_mean_gap_pct": 0.218,
+      "max_gap_pct": 4.786,
+      "mean_time_s": 0.187
+    }
+  },
+  "exp_l1b_friedman_hv_p": 2.684784607103019e-11,
+  "exp_l1b_wilcoxon": {
+    "BA-ALNS-SP_vs_Wang2023-A3": {
+      "hv": {
+        "n": 12,
+        "wtl": "12/0/0",
+        "mean_diff": 0.0495,
+        "p": 0.00048828125,
+        "r_rb": 1.0
+      },
+      "cost": {
+        "n": 12,
+        "wtl": "0/0/12",
+        "mean_diff": -96.3333,
+        "p": 0.00048828125,
+        "r_rb": -1.0
+      }
+    },
+    "BA-ALNS-SP_vs_NSGA2-VRP": {
+      "hv": {
+        "n": 12,
+        "wtl": "12/0/0",
+        "mean_diff": 0.0505,
+        "p": 0.00048828125,
+        "r_rb": 1.0
+      },
+      "cost": {
+        "n": 12,
+        "wtl": "0/0/12",
+        "mean_diff": -126.4667,
+        "p": 0.00048828125,
+        "r_rb": -1.0
+      }
+    },
+    "BA-ALNS-SP_vs_A2-Beam-VRP": {
+      "hv": {
+        "n": 12,
+        "wtl": "12/0/0",
+        "mean_diff": 0.0295,
+        "p": 0.00048828125,
+        "r_rb": 1.0
+      },
+      "cost": {
+        "n": 12,
+        "wtl": "0/0/12",
+        "mean_diff": -89.0,
+        "p": 0.00048828125,
+        "r_rb": -1.0
+      }
+    },
+    "BA-ALNS-SP_vs_BA-ALNS": {
+      "hv": {
+        "n": 12,
+        "wtl": "12/0/0",
+        "mean_diff": 0.0016,
+        "p": 0.00048828125,
+        "r_rb": 1.0
+      },
+      "cost": {
+        "n": 12,
+        "wtl": "0/1/11",
+        "mean_diff": -2.6,
+        "p": 0.0009765625,
+        "r_rb": -1.0
+      }
+    }
+  },
+  "exp_l2a_wilcoxon": {
+    "BA-ALNS-SP_vs_BA-ALNS_cost": {
+      "n": 9,
+      "wtl": "0/0/9",
+      "mean_diff": -64.0889,
+      "p": 0.00390625,
+      "r_rb": -1.0
+    },
+    "BA-ALNS-SP_vs_BA-ALNS_hv": {
+      "n": 9,
+      "wtl": "9/0/0",
+      "mean_diff": 0.0091,
+      "p": 0.00390625,
+      "r_rb": 1.0
+    },
+    "BA-ALNS-SP_vs_Constructive_cost": {
+      "n": 9,
+      "wtl": "0/0/9",
+      "mean_diff": -574.6222,
+      "p": 0.00390625,
+      "r_rb": -1.0
+    },
+    "BA-ALNS-SP_vs_ngBeam_cost": {
+      "n": 5,
+      "wtl": "0/0/5",
+      "mean_diff": -4857.8,
+      "p": 0.0625,
+      "r_rb": -1.0
+    }
+  }
+}

@@ -3,9 +3,9 @@ CXXFLAGS ?= -O3 -std=c++17 -Wall -Wextra -Werror
 PYTHON ?= python3
 WORKERS_FLAG := $(if $(WORKERS),--workers $(WORKERS),)
 
-BINS := bavrp_profile_bin join_only_bin libch4srprice.so bavrp_profile_gen_bin join_only_gen_bin libbavrpsrprice_gen.so libbavrpbeam.so bavrp_fuzzy_engine_bin bavrp_full_ch4_bin
+BINS := bavrp_profile_bin join_only_bin libch4srprice.so bavrp_profile_gen_bin join_only_gen_bin libbavrpsrprice_gen.so libbavrpbeam.so bavrp_fuzzy_engine_bin bavrp_full_ch4_bin bavrp_alns_bin bavrp_ng_beam_bin
 
-.PHONY: all build test exp2 exp4 scaling-gen scaling exact-verify large-n55 sensitivity fuzzy-bench full-ch4 test-full-ch4 stateful-sa-mc mc-deep clean
+.PHONY: all build test exp2 exp4 scaling-gen scaling exact-verify large-n55 sensitivity fuzzy-bench full-ch4 test-full-ch4 stateful-sa-mc mc-deep large-research clean
 
 all: build
 
@@ -36,6 +36,12 @@ bavrp_fuzzy_engine_bin: bavrp_fuzzy_engine.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@
 
 bavrp_full_ch4_bin: bavrp_full_ch4_engine.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+bavrp_alns_bin: bavrp_alns_engine.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+bavrp_ng_beam_bin: bavrp_ng_beam_engine.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@
 
 test: build
@@ -78,6 +84,10 @@ stateful-sa-mc: build scaling-gen
 
 mc-deep: build scaling-gen
 	$(PYTHON) run_montecarlo_deep_stress.py $(WORKERS_FLAG)
+
+large-research: build
+	$(PYTHON) generate_large_full_ch4_instances.py
+	$(PYTHON) run_large_scale_research_suite.py $(WORKERS_FLAG)
 
 clean:
 	rm -f $(BINS)
