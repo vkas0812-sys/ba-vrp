@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the 7 finalized 300-DPI PNG figures for BA-VRP Thesis Chapters 1 & 2.
+"""Generate the 8 finalized 300-DPI PNG figures for BA-VRP Thesis Chapters 1 & 2.
 
 Reads exclusively from the self-contained snapshot under:
   doc/thesis/data/ch1_ch2_scoping_snapshot/
 
 Outputs deterministically to:
   doc/thesis/chapters/01_introduction/figures/fig_1_{1..3}_*.png
-  doc/thesis/chapters/02_related_works/figures/fig_2_{1..4}_*.png
+  doc/thesis/chapters/02_related_works/figures/fig_2_{1..5}_*.png
 """
 
 from __future__ import annotations
@@ -798,6 +798,171 @@ def plot_fig_2_4() -> Path:
     return save_fig(fig, CH2_FIG_DIR / "fig_2_4_four_axis_gap_heatmap_bavrp.png")
 
 
+def plot_fig_2_5() -> Path:
+    """Figure 2.5 (Ch.2): Objective capability matrix comparing the 3 locked VRP key papers (Table 2.2) vs. BA-VRP."""
+    rows = [
+        ("Raba et al. (2022)\n[INFORMS JAA — Feed VRP]", "Pillar 1:\nFeed Fleet", "#7C3AED"),
+        ("Wang et al. (2023)\n[ESWA — Med. Waste VRP]", "Pillar 2:\nMin-Max", "#B45309"),
+        ("Ghosh & Roy (2023)\n[Appl. Soft Comput. — Waste]", "Pillar 3:\nFuzzy U2", "#0369A1"),
+        ("This Thesis: BA-VRP (VN)\n[Fixed-Station Biosecure VRP]", "Unified +\n5 New Cores", "#065F46"),
+    ]
+
+    cols = [
+        "Rich Feed\n(MD/HF/MC)",
+        "Static D1\nVisit Order",
+        "Fixed Sites\n(Exog.)",
+        "Bi-Obj Min-Max\nRisk ($\\Omega$)",
+        "Fuzzy / Neutr.\nInput (U2)",
+        "Memory $\\rho$ &\nImperf. C&D",
+        "Dirty Flag $z$\n& Multi-Trip",
+        "Zero-MILP\n(A2-Profile)",
+        "Right $\\alpha$-Cut /\nIn-Solver+MC",
+        "Lean 4 (23)\n& 3-L Oracle",
+    ]
+
+    # Objective binary encoding directly from Table 2.2: 1 = Present (✓), 0 = Absent (·), -1 = Superseded (–)
+    mat = np.array(
+        [
+            [1, 1, 0, 0, 0, 0, 0, 0, 0, 0],  # Raba et al. (2022)
+            [0, 0, 1, 1, 0, 0, 0, 0, 0, 0],  # Wang et al. (2023)
+            [0, 0, 1, 0, 1, 0, 0, 0, 0, 0],  # Ghosh & Roy (2023)
+            [1, -1, 1, 1, 1, 1, 1, 1, 1, 1],  # This Thesis: Fixed-Station BA-VRP
+        ],
+        dtype=int,
+    )
+
+    prior_counts = (mat[:-1, :] == 1).sum(axis=0)
+    assert list(prior_counts[:5]) == [1, 1, 2, 1, 1] and list(prior_counts[5:]) == [0, 0, 0, 0, 0]
+    cx = np.arange(len(cols))
+    nrows = len(rows)
+
+    fig = plt.figure(figsize=(15.0, 6.4))
+    gs = fig.add_gridspec(2, 1, height_ratios=[0.36, 1.0], hspace=0.10)
+    ax_top = fig.add_subplot(gs[0])
+    ax_mat = fig.add_subplot(gs[1])
+
+    # Top bar chart matching Figure 2.3 style
+    bcols = [C_BLUE if c > 0 else "#B91C1C" for c in prior_counts]
+    bars = ax_top.bar(cx, prior_counts, width=0.50, color=bcols, edgecolor="white", zorder=3)
+    for b, v in zip(bars, prior_counts):
+        ax_top.text(
+            b.get_x() + b.get_width() / 2,
+            v + 0.14,
+            f"{v}/3",
+            ha="center",
+            va="bottom",
+            fontsize=9.3,
+            fontweight="bold",
+            color=C_DARK if v > 0 else "#B91C1C",
+        )
+    ax_top.set_xlim(-1.45, len(cols) - 0.45)
+    ax_top.set_ylim(0, 3.65)
+    ax_top.set_yticks([0, 1, 2, 3])
+    ax_top.set_xticks([])
+    ax_top.set_ylabel("Key Papers\n(out of 3)", fontsize=9.2, fontweight="bold", color=C_DARK)
+    ax_top.spines["bottom"].set_visible(False)
+    ax_top.grid(axis="y", ls=":", alpha=0.45, zorder=0)
+    ax_top.axvline(4.5, color="#B91C1C", lw=1.8, ls="--", zorder=4)
+    ax_top.text(
+        2.0,
+        3.18,
+        "Isolated Single-Pillar Capabilities (Each Key Paper Covers 1 Dimension)",
+        ha="center",
+        va="center",
+        fontsize=8.6,
+        fontweight="bold",
+        color=C_BLUE,
+        bbox=dict(boxstyle="round,pad=0.28", fc="#EFF6FF", ec="#BFDBFE", lw=0.9),
+    )
+    ax_top.text(
+        7.0,
+        3.18,
+        "0 / 3 Key Papers Cover Emergent BA-VRP Mathematical & Solver Core!",
+        ha="center",
+        va="center",
+        fontsize=8.6,
+        fontweight="bold",
+        color="#B91C1C",
+        bbox=dict(boxstyle="round,pad=0.28", fc="#FEF2F2", ec="#FECACA", lw=0.9),
+    )
+    ax_top.set_title(
+        "Head-to-Head Capability Matrix: Three Locked VRP Key Papers (Table 2.2) vs. This Thesis (BA-VRP)",
+        pad=14,
+        fontsize=12.6,
+        fontweight="bold",
+        color=C_DARK,
+    )
+
+    # Bottom tile matrix
+    for i, (label, pillar_tag, pcol) in enumerate(rows):
+        is_target = i == nrows - 1
+        pill = patches.FancyBboxPatch(
+            (-1.38, i - 0.34),
+            0.84,
+            0.68,
+            boxstyle="round,pad=0.02,rounding_size=0.06",
+            facecolor="#ECFDF5" if is_target else "#F8FAFC",
+            edgecolor="#059669" if is_target else "#CBD5E1",
+            lw=1.1 if is_target else 0.9,
+        )
+        ax_mat.add_patch(pill)
+        ax_mat.text(
+            -0.96,
+            i,
+            pillar_tag,
+            ha="center",
+            va="center",
+            fontsize=7.9,
+            fontweight="bold",
+            color=pcol,
+            linespacing=1.15,
+        )
+        for j in range(len(cols)):
+            val = mat[i, j]
+            if is_target:
+                fc, tc, sym = ("#059669", "white", "✓") if val == 1 else ("#E2E8F0", "#64748B", "–")
+            else:
+                fc, tc, sym = ("#0284C7", "white", "✓") if val == 1 else ("#F1F5F9", C_GRAY, "·")
+            rect = patches.Rectangle((j - 0.45, i - 0.37), 0.90, 0.74, facecolor=fc, edgecolor="white", lw=1.3)
+            ax_mat.add_patch(rect)
+            ax_mat.text(j, i, sym, ha="center", va="center", fontsize=12.5 if val == 1 else 13.0, fontweight="bold", color=tc)
+
+    ax_mat.axhline(nrows - 1.5, color="#059669", lw=2.3, zorder=5)
+    ax_mat.axvline(4.5, color="#B91C1C", lw=1.8, ls="--", zorder=5)
+    ax_mat.text(
+        7.0,
+        -0.66,
+        "0 / 3 Key Papers — New Nonlinear Memory, Zero-MILP & Formal Proof Core",
+        ha="center",
+        va="center",
+        fontsize=8.3,
+        fontweight="bold",
+        color="#B91C1C",
+    )
+    ax_mat.set_xlim(-1.45, len(cols) - 0.45)
+    ax_mat.set_ylim(nrows - 0.42, -0.92)
+    ax_mat.set_xticks(cx)
+    ax_mat.set_xticklabels(cols, fontsize=8.3, fontweight="bold", color=C_DARK)
+    ax_mat.set_yticks(np.arange(nrows))
+    ax_mat.set_yticklabels([r[0] for r in rows], fontsize=8.8, fontweight="bold", color=C_DARK)
+    ax_mat.get_yticklabels()[-1].set_color("#065F46")
+    ax_mat.tick_params(axis="y", length=0, pad=6)
+    for sp in ("top", "right", "left", "bottom"):
+        ax_mat.spines[sp].set_visible(False)
+
+    fig.text(
+        0.52,
+        -0.02,
+        "Note: Derived objectively from Table 2.2 (no subjective scoring). Wang et al. (2023) solve exact A1 via iterative MILPs (not zero-MILP); "
+        "Ghosh & Roy (2023) use average-ranking pre-defuzzification (U2a) without biosecurity risk; BA-VRP supersedes static D1 order via dynamic D3 carryover $\\rho$.",
+        ha="center",
+        va="top",
+        fontsize=8.0,
+        color=C_SLATE,
+    )
+    return save_fig(fig, CH2_FIG_DIR / "fig_2_5_key_papers_feature_matrix.png")
+
+
 PLOTTERS = {
     "1.1": plot_fig_1_1,
     "1.2": plot_fig_1_2,
@@ -806,6 +971,7 @@ PLOTTERS = {
     "2.2": plot_fig_2_2,
     "2.3": plot_fig_2_3,
     "2.4": plot_fig_2_4,
+    "2.5": plot_fig_2_5,
 }
 
 

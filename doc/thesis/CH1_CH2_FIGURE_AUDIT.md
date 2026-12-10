@@ -1,7 +1,7 @@
-# AI Agent Figure-Pruning & Audit Record — Chapters 1 & 2 (`F01`–`F20` $\to$ `7` Final Figures)
+# AI Agent Figure-Pruning & Audit Record — Chapters 1 & 2 (`F01`–`F20` $\to$ `8` Final Figures)
 
-> **Status:** **AUDITED & PRUNED (`20 → 7` figures)** — Completed under the 7-criterion (`P1`–`P7`) and 4-overlap-cluster (`A`–`D`) protocol below.  
-> **Final Active Density:** **3 figures in Chapter 1** (`Figure 1.1`–`1.3`) + **4 figures in Chapter 2** (`Figure 2.1`–`2.4`) = **7 figures total**, regenerated standalone from [`data/ch1_ch2_scoping_snapshot/`](data/ch1_ch2_scoping_snapshot/README.md) via [`scripts/generate_ch1_ch2_figures.py`](scripts/generate_ch1_ch2_figures.py).
+> **Status:** **AUDITED & PRUNED (`20 → 8` figures)** — Completed under the 7-criterion (`P1`–`P7`) and 4-overlap-cluster (`A`–`D`) protocol below, with subjective radar `F12` replaced by an objective binary `Table 2.2` capability matrix (`Figure 2.5`).  
+> **Final Active Density:** **3 figures in Chapter 1** (`Figure 1.1`–`1.3`) + **5 figures in Chapter 2** (`Figure 2.1`–`2.5`) = **8 figures total**, regenerated standalone from [`data/ch1_ch2_scoping_snapshot/`](data/ch1_ch2_scoping_snapshot/README.md) via [`scripts/generate_ch1_ch2_figures.py`](scripts/generate_ch1_ch2_figures.py).
 
 ---
 
@@ -9,13 +9,13 @@
 
 | Criterion | Audit Question | Finalized Gate Requirement |
 | :---: | :--- | :--- |
-| **`P1` Non-Redundancy** | Does the figure add visual insight not already duplicated by prose, `Table 2.1`, `Table 2.2`, or a sibling figure? | Max 1–2 per Overlap Cluster (`A`–`D`); zero table duplicates (`F11`, `F12` dropped). |
+| **`P1` Non-Redundancy** | Does the figure add visual insight not already duplicated by prose, `Table 2.1`, `Table 2.2`, or a sibling figure? | Max 1–2 per Overlap Cluster (`A`–`D`); `F11` dropped; subjective `F12` radar replaced by objective `Fig. 2.5` capability matrix. |
 | **`P2` IEM-IU Proportion** | Does it preserve Master's thesis balance without turning Ch. 1–2 into a bibliometric review paper? | Pure bibliometric slices (`F13`, `F14`, `F15`, `F16`) dropped. |
 | **`P3` Fixed-Station Scope (`R4.6` / `G1`)** | Is Fixed-Station `BA-VRP` ($y_w = \bar{y}_w$, `N3`) strictly centered without `LRP` leakage? | `N4–N5` hatched out-of-scope in `Fig. 2.4`; `LRP`-labeled `F16` dropped. |
 | **`P4` SSOT Cohesion & Reproducibility (`G2` / `G7`)** | Do `n = 87/83` scoping figures bridge cleanly to `40` `references.bib` entries, and run standalone? | `Fig. 2.1` bridges `87 → 40 → 14 → 3`; CSV/JSON snapshot stored locally (`83/83` sums verified). |
 | **`P5` Defense Preemption (`G1`–`G7`)** | Does each retained figure directly neutralize likely committee critiques? | Kept figures answer ASF urgency (`1.1`, `1.2`), VN context (`1.3`), corpus provenance (`2.1`), math soundness (`2.2`), feed-VRP void (`2.3`), and 4-axis gap (`2.4`). |
 | **`P6` Chapter Placement Fit** | Is Ch. 1 or Ch. 2 the optimal chapter, or should formulation/scale diagrams belong in Ch. 3–4? | `F05` (`ρ` trajectory) & `F07` (scale spine) deferred from Ch. 1 (`P6`). |
-| **`P7` A4 Print Legibility (`14.5 cm` / `0.92\linewidth`)** | Are all labels crisp and non-overlapping inside `BA_VRP_Master_Thesis.{docx,pdf}`? | All 7 PNGs verified at `300 dpi` with zero clipping or text collisions. |
+| **`P7` A4 Print Legibility (`14.5 cm` / `0.92\linewidth`)** | Are all labels crisp and non-overlapping inside `BA_VRP_Master_Thesis.{docx,pdf}`? | All 8 PNGs verified at `300 dpi` with zero clipping or text collisions. |
 
 ---
 
@@ -41,7 +41,7 @@
 | **`F18`** | `Fig. 2.9` | C | **`DROP`** | — | Redundant with `Fig. 2.4(c)` (`P1`), `Fig. 2.2(c)`, and Ch. 4 `Fig. 4.3`. |
 | **`F09`** | `Fig. 2.10` | B | **`KEEP`** | **`Fig. 2.4`** (`02_related_works/figures/fig_2_4_four_axis_gap_heatmap_bavrp.png`) | Flagship 4-axis gap proof for Fixed-Station `BA-VRP` (`N3`, `N4–N5` hatched out-of-scope). Fixed `79 → 83` bug in Panel `(b)` (`assert tot.sum() == 83`) and repositioned `Wang '23` badge (`[C1, C2, C3, M3]`). |
 | **`F11`** | `Fig. 2.11` | B | **`DROP`** | — | Duplicated `Table 2.1` directly above it (`P1`) and misclassified `Raba`/`Foroutan` on combined `Biosec. & C&D Mem.` (`[M2]`). |
-| **`F12`** | `Fig. 2.12` | B | **`DROP`** | — | Duplicated `Table 2.2` (`P1`), suffered A4 label clipping (`P7`), and used subjective `0–3` (`24.0/24`) self-scoring (`P5`). |
+| **`F12`** | `Fig. 2.12` | B | **`REPLACED`** | **`Fig. 2.5`** (`02_related_works/figures/fig_2_5_key_papers_feature_matrix.png`) | Dropped subjective `0–3` (`24.0/24`) radar (`P5`, `P7`) and replaced with an objective `Figure 2.3`-style binary capability matrix directly from `Table 2.2`, separating isolated single-pillar capabilities (`1/3`–`2/3`) from the `0/3` emergent `BA-VRP` mathematical/solver core. |
 | **`F20`** | `Fig. 2.13` | B | **`DROP`** | — | Duplicated `Fig. 2.4` (`P1`) with narrow alluvial columns causing A4 label overflow (`P7`). |
 
 ---
