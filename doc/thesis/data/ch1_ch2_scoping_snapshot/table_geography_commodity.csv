@@ -1,0 +1,19 @@
+geographic_region,study_role,n_studies
+Asia-Pacific,Core_Feed_VRP,3
+Asia-Pacific,Livestock_Collection_VRP,11
+Asia-Pacific,CrossDomain_Risk_Benchmark,14
+Asia-Pacific,Vet_Epi_CD_Calib,1
+Multi-Region,Core_Feed_VRP,4
+Multi-Region,Livestock_Collection_VRP,5
+Multi-Region,CrossDomain_Risk_Benchmark,9
+Multi-Region,Vet_Epi_CD_Calib,3
+Multi-Region,Prior_Review,2
+Europe,Core_Feed_VRP,6
+Europe,Livestock_Collection_VRP,7
+Europe,CrossDomain_Risk_Benchmark,3
+Europe,Vet_Epi_CD_Calib,2
+Europe,Prior_Review,1
+North America,CrossDomain_Risk_Benchmark,1
+North America,Vet_Epi_CD_Calib,12
+Latin America & MENA,Livestock_Collection_VRP,2
+Latin America & MENA,Prior_Review,1

@@ -70,7 +70,7 @@ LATEX_HEADER = r"""
 \AtBeginEnvironment{tabular}{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{0.88}}
 \pretocmd{\tableofcontents}{\pagenumbering{roman}}{}{}
 \apptocmd{\tableofcontents}{\clearpage\listoftables\clearpage\listoffigures}{}{}
-\graphicspath{{./}{figures/}{chapters/03_methodology/}{chapters/03_methodology/figures/}{chapters/04_solution_development/}{chapters/05_results/}}
+\graphicspath{{./}{figures/}{chapters/01_introduction/}{chapters/01_introduction/figures/}{chapters/02_related_works/}{chapters/02_related_works/figures/}{chapters/03_methodology/}{chapters/03_methodology/figures/}{chapters/04_solution_development/}{chapters/05_results/}}
 \setkeys{Gin}{width=\linewidth,keepaspectratio}
 """.strip()
 
@@ -320,6 +320,10 @@ def resource_paths() -> str:
     dirs = [
         ROOT,
         ROOT / "figures",
+        ROOT / "chapters" / "01_introduction",
+        ROOT / "chapters" / "01_introduction" / "figures",
+        ROOT / "chapters" / "02_related_works",
+        ROOT / "chapters" / "02_related_works" / "figures",
         ROOT / "chapters" / "03_methodology",
         ROOT / "chapters" / "04_solution_development",
         ROOT / "chapters" / "05_results",

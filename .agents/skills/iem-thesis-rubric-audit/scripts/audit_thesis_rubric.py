@@ -513,6 +513,10 @@ def resolve_md_image(thesis_dir: Path, source_rel: str, img_ref: str) -> Path | 
         source_dir / img_ref,
         thesis_dir / img_ref,
         thesis_dir / "figures" / img_ref,
+        thesis_dir / "chapters/01_introduction" / img_ref,
+        thesis_dir / "chapters/01_introduction/figures" / img_ref,
+        thesis_dir / "chapters/02_related_works" / img_ref,
+        thesis_dir / "chapters/02_related_works/figures" / img_ref,
         thesis_dir / "chapters/03_methodology" / img_ref,
         thesis_dir / "chapters/04_solution_development" / img_ref,
     ):
