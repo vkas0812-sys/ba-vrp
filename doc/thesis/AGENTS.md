@@ -47,3 +47,7 @@ These rules apply whenever reading, drafting, revising, or auditing thesis files
 ## 4. On-Demand Rubric, Guidelines & Defense Committee Audit
 
 When asked to review, score, or pre-flight check any chapter or full manuscript draft for **Midway** or **Final Defense (`20% Advisor + 20% Reviewer + 60% Committee`)**, load [`.agents/skills/iem-thesis-rubric-audit/SKILL.md`](../../.agents/skills/iem-thesis-rubric-audit/SKILL.md), execute both `scripts/audit_thesis_rubric.py --strict` and `scripts/verify_consistency.py`, and run the **83-Form IEM-IU Defense Committee Red-Flag Audit (`G1`–`G7`)** documented in [`.agents/skills/iem-thesis-rubric-audit/references/iem_defense_committee_questions.md`](../../.agents/skills/iem-thesis-rubric-audit/references/iem_defense_committee_questions.md).
+
+## 5. Chapter 1–2 Scoping Figures & Pruning Audit Record (`Figure 1.1`–`1.3`, `Figure 2.1`–`2.4`)
+
+Chapters 1 and 2 contain `7` finalized scoping/gap figures pruned from a `20`-candidate pool (`F01`–`F20`) under the `P1`–`P7` audit documented in [`CH1_CH2_FIGURE_AUDIT.md`](CH1_CH2_FIGURE_AUDIT.md) and regenerated standalone from [`data/ch1_ch2_scoping_snapshot/`](data/ch1_ch2_scoping_snapshot/README.md) via `python3 doc/thesis/scripts/generate_ch1_ch2_figures.py`. Any future edits to these figures must preserve `83/83` primary-study panel sums (`Figure 2.4`), `Table 2.1`/`Table 2.2` alignment (`Figure 2.3`), and strict Fixed-Station `BA-VRP` (`R4.6`) framing.
