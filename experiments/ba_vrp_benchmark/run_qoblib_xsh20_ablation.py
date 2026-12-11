@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Reproducible IBM/ZIB QOBLIB XSH-n20-k4 (20/20) Benchmark & SplitMix64Hash / Delta-Slack Ablation.
+"""Reproducible IBM/ZIB QOBLIB XSH-n20-k4 (55/55) Benchmark & SplitMix64Hash / Delta-Slack Ablation.
 
-Audits every archived CC-BY-4.0 QOBLIB `XSH-n20-k4-01..20.vrp` instance inside
+Audits every archived CC-BY-4.0 QOBLIB `XSH-n20-k4-01..55.vrp` instance inside
 `experiments/ba_vrp_benchmark/data/xsh_n20_k4/` on single-core C++17 `bavrp_profile_gen_bin`:
 
   - Part A (4-way single-core ablation on XSH-01 & XSH-02, 20.0 s timeout):
@@ -10,10 +10,11 @@ Audits every archived CC-BY-4.0 QOBLIB `XSH-n20-k4-01..20.vrp` instance inside
       B2_DeltaSlack : `--no-splitmix`
       B3_Both       : default production binary (SplitMix64Hash + exact fleet-slack Delta pruning)
 
-  - Part B (Full 20/20 sequential single-core QOBLIB XSH-n20-k4 certification):
-      Solves all 20 instances under `B3_Both` and verifies 100% of solutions with a
+  - Part B (Full 55/55 sequential single-core QOBLIB XSH-n20-k4 certification):
+      Solves all 55 instances (`B3_Full55`) and verifies 100% of solutions with a
       standalone zero-solver-dependency TSPLIB EUC_2D CVRP verifier against the
-      published Queiroga & Uchoa (2024) optimal costs (0.00% gap).
+      published Queiroga & Uchoa (2024) optimal costs (0.00% gap), while also
+      recording subset statistics for `XSH-n20-k4-01..20`.
 
 Outputs:
   - experiments/ba_vrp_benchmark/results/qoblib_xsh20_ablation_summary.json
@@ -281,8 +282,8 @@ def main() -> None:
     if not BIN_PATH.exists():
         raise FileNotFoundError(f"Missing binary {BIN_PATH}; run `make build` first.")
     vrp_files = sorted(DATA_DIR.glob("XSH-n20-k4-*.vrp"))
-    if len(vrp_files) != 20:
-        raise RuntimeError(f"Expected 20 QOBLIB XSH-n20-k4 files in {DATA_DIR}, found {len(vrp_files)}")
+    if len(vrp_files) != 55:
+        raise RuntimeError(f"Expected 55 QOBLIB XSH-n20-k4 files in {DATA_DIR}, found {len(vrp_files)}")
 
     instances = [parse_xsh_vrp(p) for p in vrp_files]
     by_name = {inst["name"]: inst for inst in instances}
@@ -303,12 +304,12 @@ def main() -> None:
             else:
                 print(f"  {target_name} | {mode_name:14s} | TIMEOUT (> {ABLATION_TIMEOUT_S:.0f} s)")
 
-    full20_rows: list[dict[str, Any]] = []
-    print("\n=== Part B: Full 20/20 Sequential Single-Core Certification (B3_Both) ===")
+    full55_rows: list[dict[str, Any]] = []
+    print("\n=== Part B: Full 55/55 Sequential Single-Core Certification (B3_Both) ===")
     t_suite_0 = time.perf_counter()
     for inst in instances:
-        row = run_single(inst, "B3_Full20", [], timeout_s=ABLATION_TIMEOUT_S)
-        full20_rows.append(row)
+        row = run_single(inst, "B3_Full55", [], timeout_s=ABLATION_TIMEOUT_S)
+        full55_rows.append(row)
         print(
             f"  {row['instance']:14s} | cap={row['capacity']:3d} dem={row['total_demand']:3d} delta={row['delta_slack']:2d} "
             f"| opt={row['opt_cost']:4d} (pub={row['published_opt']:4d}) "
@@ -317,28 +318,47 @@ def main() -> None:
         )
     suite_wall_s = time.perf_counter() - t_suite_0
 
-    full20_totals = [float(r["total_ms"]) for r in full20_rows]
-    full20_pricings = [float(r["pricing_ms"]) for r in full20_rows]
-    full20_joins = [float(r["join_ms"]) for r in full20_rows]
-    full20_wall_ms = sum(float(r["wall_ms"]) for r in full20_rows)
-    full20_internal_s = sum(full20_totals) / 1000.0
+    full55_totals = [float(r["total_ms"]) for r in full55_rows]
+    full55_pricings = [float(r["pricing_ms"]) for r in full55_rows]
+    full55_joins = [float(r["join_ms"]) for r in full55_rows]
+    full55_wall_ms = sum(float(r["wall_ms"]) for r in full55_rows)
+    full55_internal_s = sum(full55_totals) / 1000.0
+    slowest_55 = max(full55_rows, key=lambda r: float(r["total_ms"]))
+
+    subset20_rows = [r for r in full55_rows if r["instance"] <= "XSH-n20-k4-20"]
+    assert len(subset20_rows) == 20
+    sub20_totals = [float(r["total_ms"]) for r in subset20_rows]
+    sub20_pricings = [float(r["pricing_ms"]) for r in subset20_rows]
+    sub20_joins = [float(r["join_ms"]) for r in subset20_rows]
+    sub20_wall_ms = sum(float(r["wall_ms"]) for r in subset20_rows)
+    slowest_20 = max(subset20_rows, key=lambda r: float(r["total_ms"]))
 
     summary = {
-        "suite_name": "qoblib-xsh-n20-k4-v1",
+        "suite_name": "qoblib-xsh-n20-k4-v2-full55",
         "source_license": "CC-BY-4.0 (IBM/ZIB QOBLIB 09-routing)",
-        "n_instances": len(full20_rows),
-        "solved_optimal": sum(1 for r in full20_rows if r["verified"]),
+        "n_instances": len(full55_rows),
+        "solved_optimal": sum(1 for r in full55_rows if r["verified"]),
         "ablation_timeout_s": ABLATION_TIMEOUT_S,
         "ablation_rows": ablation_rows,
-        "full20_total_wall_s": round(suite_wall_s, 3),
-        "full20_sum_subproc_s": round(full20_wall_ms / 1000.0, 3),
-        "full20_sum_internal_s": round(full20_internal_s, 3),
-        "full20_median_total_ms": round(statistics.median(full20_totals), 2),
-        "full20_median_pricing_ms": round(statistics.median(full20_pricings), 2),
-        "full20_median_join_ms": round(statistics.median(full20_joins), 2),
-        "full20_max_total_ms": round(max(full20_totals), 2),
-        "full20_max_instance": max(full20_rows, key=lambda r: float(r["total_ms"]))["instance"],
-        "full20_rows": full20_rows,
+        "full55_total_wall_s": round(suite_wall_s, 3),
+        "full55_sum_subproc_s": round(full55_wall_ms / 1000.0, 3),
+        "full55_sum_internal_s": round(full55_internal_s, 3),
+        "full55_mean_total_ms": round(statistics.mean(full55_totals), 2),
+        "full55_median_total_ms": round(statistics.median(full55_totals), 2),
+        "full55_median_pricing_ms": round(statistics.median(full55_pricings), 2),
+        "full55_median_join_ms": round(statistics.median(full55_joins), 2),
+        "full55_max_total_ms": round(float(slowest_55["total_ms"]), 2),
+        "full55_max_instance": slowest_55["instance"],
+        "full55_rows": full55_rows,
+        "subset20_n_instances": len(subset20_rows),
+        "subset20_solved_optimal": sum(1 for r in subset20_rows if r["verified"]),
+        "subset20_sum_subproc_s": round(sub20_wall_ms / 1000.0, 3),
+        "subset20_sum_internal_s": round(sum(sub20_totals) / 1000.0, 3),
+        "subset20_median_total_ms": round(statistics.median(sub20_totals), 2),
+        "subset20_median_pricing_ms": round(statistics.median(sub20_pricings), 2),
+        "subset20_median_join_ms": round(statistics.median(sub20_joins), 2),
+        "subset20_max_total_ms": round(float(slowest_20["total_ms"]), 2),
+        "subset20_max_instance": slowest_20["instance"],
     }
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -346,7 +366,7 @@ def main() -> None:
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
     csv_path = RESULTS_DIR / "qoblib_xsh20_runs.csv"
-    all_rows = ablation_rows + full20_rows
+    all_rows = ablation_rows + full55_rows
     fieldnames = list(all_rows[0].keys())
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
@@ -354,9 +374,9 @@ def main() -> None:
         writer.writerows(all_rows)
 
     md_lines = [
-        "# IBM/ZIB QOBLIB `XSH-n20-k4` (20/20) Certification & `SplitMix64Hash + Δ-Slack` Ablation Report",
+        "# IBM/ZIB QOBLIB `XSH-n20-k4` (55/55) Certification & `SplitMix64Hash + Δ-Slack` Ablation Report",
         "",
-        "Reproduced sequentially on **1 core** (`OMP_NUM_THREADS=1`) directly from the 20 archived CC-BY-4.0 files in `experiments/ba_vrp_benchmark/data/xsh_n20_k4/` using C++17 `bavrp_profile_gen_bin` and verified from scratch against published Queiroga & Uchoa (2024) optima.",
+        "Reproduced sequentially on **1 core** (`OMP_NUM_THREADS=1`) directly from all **55 archived CC-BY-4.0 files** in `experiments/ba_vrp_benchmark/data/xsh_n20_k4/` using C++17 `bavrp_profile_gen_bin` and verified from scratch against published Queiroga & Uchoa (2024) optima.",
         "",
         "**Reproduction Command:**",
         "```bash",
@@ -381,17 +401,18 @@ def main() -> None:
     md_lines.extend(
         [
             "",
-            "## 2. Full `20/20` Sequential Single-Core QOBLIB `XSH-n20-k4` Summary (`B3_Both`)",
+            "## 2. Full `55/55` Sequential Single-Core QOBLIB `XSH-n20-k4` Summary (`B3_Full55`)",
             "",
             f"- **Solved to 0.00% Proven Optimality:** `{summary['solved_optimal']}/{summary['n_instances']}` (`100.0%` independent EUC_2D CVRP verifier match against Queiroga & Uchoa 2024 optima)",
-            f"- **Sequential Suite Wall Time (incl. Python + subprocess overhead):** `{summary['full20_total_wall_s']:.3f} s` (`{summary['full20_sum_internal_s']:.3f} s` cumulative C++17 solver time)",
-            f"- **Per-Instance Median Time:** `{summary['full20_median_total_ms']:.2f} ms` total (`{summary['full20_median_pricing_ms']:.2f} ms` pricing + `{summary['full20_median_join_ms']:.2f} ms` bitmask join; slowest: `{summary['full20_max_instance']}` at `{summary['full20_max_total_ms']:.2f} ms`)",
+            f"- **Sequential Suite Wall Time (incl. Python + subprocess overhead):** `{summary['full55_total_wall_s']:.3f} s` (`{summary['full55_sum_internal_s']:.3f} s` cumulative C++17 solver time)",
+            f"- **Per-Instance Timing (`55/55`):** median **`{summary['full55_median_total_ms']:.2f} ms`** total (`{summary['full55_median_pricing_ms']:.2f} ms` pricing + `{summary['full55_median_join_ms']:.2f} ms` bitmask join), mean **`{summary['full55_mean_total_ms']:.2f} ms`** (slowest: `{summary['full55_max_instance']}` at `{summary['full55_max_total_ms']:.2f} ms`)",
+            f"- **Archived `01..20` Track-1A Subset:** `{summary['subset20_solved_optimal']}/{summary['subset20_n_instances']}` solved in `{summary['subset20_sum_subproc_s']:.3f} s` subprocess wall / `{summary['subset20_sum_internal_s']:.3f} s` C++ (median `{summary['subset20_median_total_ms']:.2f} ms`)",
             "",
             "| Instance | `Q` | `sum(d)` | `Δ = KQ - D` | Solver Opt | Published Opt | Total (ms) | Pricing (ms) | Join (ms) | Skyline Routes | Verified | SHA-256 (prefix) |",
             "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | :--- |",
         ]
     )
-    for r in full20_rows:
+    for r in full55_rows:
         md_lines.append(
             f"| `{r['instance']}` | {r['capacity']} | {r['total_demand']} | {r['delta_slack']} | {r['opt_cost']} | {r['published_opt']} | {r['total_ms']:.2f} | {r['pricing_ms']:.2f} | {r['join_ms']:.2f} | {r['skyline_routes']:,} | `{r['verified']}` | `{r['sha256'][:12]}` |"
         )
@@ -401,7 +422,7 @@ def main() -> None:
 
     print(
         f"\nCERTIFIED {summary['solved_optimal']}/{summary['n_instances']} QOBLIB XSH-n20-k4 "
-        f"in {summary['full20_total_wall_s']:.3f}s wall ({summary['full20_sum_internal_s']:.3f}s C++)."
+        f"in {summary['full55_total_wall_s']:.3f}s wall ({summary['full55_sum_internal_s']:.3f}s C++)."
     )
 
 
