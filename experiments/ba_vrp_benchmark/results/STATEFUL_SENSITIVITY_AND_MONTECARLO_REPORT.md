@@ -1,6 +1,6 @@
 # Stateful Sensitivity Analysis & Monte Carlo Stress-Testing Report (`BA-VRP`)
 
-Generated automatically by `run_stateful_sensitivity_montecarlo.py` in `46.3 s` ($N_{\text{MC}} = 5,000$ draws per policy/regime, seed `20261209`).
+Generated automatically by `run_stateful_sensitivity_montecarlo.py` in `32.1 s` ($N_{\text{MC}} = 5,000$ draws per policy/regime, seed `20261209`).
 
 ## Part 1 — Stateful Biosecurity Sensitivity (`ba_n12_s01`, Pre-Defuzz vs. In-Solver Fuzzy at $\alpha = 0.80$)
 
@@ -130,44 +130,44 @@ Generated automatically by `run_stateful_sensitivity_montecarlo.py` in `46.3 s` 
 
 | In-Solver Fuzzy Policy | Paired Cells | Mean Violation $\Delta$ (pp) | Violation Wilcoxon $p$ | Mean $\text{CVaR}_{95}$ $\Delta$ | $\text{CVaR}_{95}$ Wilcoxon $p$ |
 | :--- | :---: | ---: | ---: | ---: | ---: |
-| `A2-Fuzzy-InSolver_a080` | 90 | -1.69 pp | `1.19e-07` | -0.375 | `2.38e-07` |
-| `A2-Fuzzy-InSolver_cr090` | 84 | -42.94 pp | `5.36e-15` | -9.139 | `5.36e-15` |
-| `A2-Fuzzy-InSolver_3cut` | 90 | -35.00 pp | `5.46e-16` | -7.059 | `5.46e-16` |
+| `A2-Fuzzy-InSolver_a080` | 90 | -1.61 pp | `9.54e-07` | -0.373 | `9.54e-07` |
+| `A2-Fuzzy-InSolver_cr090` | 84 | -42.85 pp | `5.36e-15` | -9.138 | `5.36e-15` |
+| `A2-Fuzzy-InSolver_3cut` | 90 | -34.93 pp | `5.46e-16` | -7.059 | `5.46e-16` |
 
 | Stress Regime | $\varepsilon$ | Policy | Mean Cost | Mean $\Omega_{\text{MC}}$ | Mean $P_{95}$ | Mean $\text{CVaR}_{95}$ | Mean $P(\Omega > \varepsilon)$ | Mean $P(\Omega > 50)$ |
 | :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `Triangular_LMR` | 50 | `M0_CostOnly` | 435.4 | 85.26 | 85.67 | 85.74 | 100.00% | 100.00% |
-| `Triangular_LMR` | 50 | `A2-PreDefuzz_a080` | 561.9 | 45.26 | 51.16 | 52.71 | 15.07% | 15.07% |
+| `Triangular_LMR` | 50 | `A2-PreDefuzz_a080` | 561.9 | 45.23 | 51.14 | 52.70 | 14.67% | 14.67% |
 | `Triangular_LMR` | 50 | `A2-Fuzzy-InSolver_a080` | 565.1 | 45.16 | 51.03 | 52.55 | 13.97% | 13.97% |
 | `Triangular_LMR` | 50 | `A2-Fuzzy-InSolver_cr090` | 583.2 | 35.27 | 41.22 | 42.39 | 0.10% | 0.10% |
 | `Triangular_LMR` | 50 | `A2-Fuzzy-InSolver_3cut` | 580.2 | 36.98 | 42.92 | 44.06 | 0.12% | 0.12% |
 | `Triangular_LMR` | 25 | `M0_CostOnly` | 435.4 | 85.26 | 85.67 | 85.74 | 100.00% | 100.00% |
 | `Triangular_LMR` | 25 | `A2-PreDefuzz_a080` | 621.4 | 23.26 | 27.73 | 29.06 | 26.07% | 0.00% |
-| `Triangular_LMR` | 25 | `A2-Fuzzy-InSolver_a080` | 623.7 | 23.17 | 27.63 | 28.95 | 24.67% | 0.00% |
+| `Triangular_LMR` | 25 | `A2-Fuzzy-InSolver_a080` | 623.7 | 23.17 | 27.63 | 28.95 | 24.68% | 0.00% |
 | `Triangular_LMR` | 25 | `A2-Fuzzy-InSolver_cr090` | 699.6 | 17.88 | 21.58 | 22.39 | 0.01% | 0.00% |
-| `Triangular_LMR` | 25 | `A2-Fuzzy-InSolver_3cut` | 680.9 | 18.73 | 22.48 | 23.36 | 0.55% | 0.00% |
+| `Triangular_LMR` | 25 | `A2-Fuzzy-InSolver_3cut` | 680.9 | 18.75 | 22.48 | 23.36 | 0.55% | 0.00% |
 | `Triangular_LMR` | 20 | `M0_CostOnly` | 435.4 | 85.26 | 85.67 | 85.74 | 100.00% | 100.00% |
 | `Triangular_LMR` | 20 | `A2-PreDefuzz_a080` | 672.8 | 19.17 | 23.00 | 23.96 | 34.88% | 0.00% |
 | `Triangular_LMR` | 20 | `A2-Fuzzy-InSolver_a080` | 678.4 | 18.90 | 22.67 | 23.58 | 30.99% | 0.00% |
 | `Triangular_LMR` | 20 | `A2-Fuzzy-InSolver_cr090` | 872.1 | 14.76 | 17.61 | 18.24 | 0.01% | 0.00% |
 | `Triangular_LMR` | 20 | `A2-Fuzzy-InSolver_3cut` | 734.0 | 16.87 | 20.21 | 20.91 | 6.68% | 0.00% |
 | `Outbreak_RightSkew` | 50 | `M0_CostOnly` | 435.4 | 85.62 | 85.89 | 85.92 | 100.00% | 100.00% |
-| `Outbreak_RightSkew` | 50 | `A2-PreDefuzz_a080` | 561.9 | 50.87 | 56.05 | 57.26 | 58.73% | 58.73% |
+| `Outbreak_RightSkew` | 50 | `A2-PreDefuzz_a080` | 561.9 | 50.85 | 56.05 | 57.26 | 58.63% | 58.63% |
 | `Outbreak_RightSkew` | 50 | `A2-Fuzzy-InSolver_a080` | 565.1 | 50.67 | 55.69 | 56.77 | 57.98% | 57.98% |
 | `Outbreak_RightSkew` | 50 | `A2-Fuzzy-InSolver_cr090` | 583.2 | 39.58 | 43.89 | 44.52 | 0.64% | 0.64% |
 | `Outbreak_RightSkew` | 50 | `A2-Fuzzy-InSolver_3cut` | 580.2 | 41.27 | 45.54 | 46.13 | 1.51% | 1.51% |
 | `Outbreak_RightSkew` | 25 | `M0_CostOnly` | 435.4 | 85.62 | 85.89 | 85.92 | 100.00% | 100.00% |
 | `Outbreak_RightSkew` | 25 | `A2-PreDefuzz_a080` | 621.4 | 28.09 | 32.23 | 33.20 | 85.83% | 0.00% |
-| `Outbreak_RightSkew` | 25 | `A2-Fuzzy-InSolver_a080` | 623.7 | 28.02 | 32.10 | 33.07 | 85.80% | 0.00% |
+| `Outbreak_RightSkew` | 25 | `A2-Fuzzy-InSolver_a080` | 623.7 | 28.02 | 32.10 | 33.07 | 85.78% | 0.00% |
 | `Outbreak_RightSkew` | 25 | `A2-Fuzzy-InSolver_cr090` | 699.6 | 21.01 | 23.86 | 24.36 | 0.66% | 0.00% |
-| `Outbreak_RightSkew` | 25 | `A2-Fuzzy-InSolver_3cut` | 680.9 | 22.08 | 25.01 | 25.60 | 8.28% | 0.00% |
+| `Outbreak_RightSkew` | 25 | `A2-Fuzzy-InSolver_3cut` | 680.9 | 22.11 | 25.00 | 25.59 | 8.19% | 0.00% |
 | `Outbreak_RightSkew` | 20 | `M0_CostOnly` | 435.4 | 85.62 | 85.89 | 85.92 | 100.00% | 100.00% |
 | `Outbreak_RightSkew` | 20 | `A2-PreDefuzz_a080` | 672.8 | 22.75 | 25.95 | 26.68 | 89.92% | 0.00% |
 | `Outbreak_RightSkew` | 20 | `A2-Fuzzy-InSolver_a080` | 678.4 | 22.33 | 25.34 | 25.97 | 86.09% | 0.00% |
 | `Outbreak_RightSkew` | 20 | `A2-Fuzzy-InSolver_cr090` | 872.1 | 17.34 | 19.46 | 19.85 | 1.37% | 0.00% |
-| `Outbreak_RightSkew` | 20 | `A2-Fuzzy-InSolver_3cut` | 734.0 | 19.81 | 22.24 | 22.66 | 47.92% | 0.00% |
+| `Outbreak_RightSkew` | 20 | `A2-Fuzzy-InSolver_3cut` | 734.0 | 19.81 | 22.24 | 22.66 | 47.93% | 0.00% |
 | `Correlated_Shock_r06` | 50 | `M0_CostOnly` | 435.4 | 85.28 | 85.79 | 85.87 | 100.00% | 100.00% |
-| `Correlated_Shock_r06` | 50 | `A2-PreDefuzz_a080` | 561.9 | 44.75 | 54.58 | 56.84 | 21.15% | 21.15% |
+| `Correlated_Shock_r06` | 50 | `A2-PreDefuzz_a080` | 561.9 | 44.71 | 54.58 | 56.84 | 20.93% | 20.93% |
 | `Correlated_Shock_r06` | 50 | `A2-Fuzzy-InSolver_a080` | 565.1 | 44.65 | 54.24 | 56.30 | 20.55% | 20.55% |
 | `Correlated_Shock_r06` | 50 | `A2-Fuzzy-InSolver_cr090` | 583.2 | 34.68 | 42.18 | 43.51 | 0.16% | 0.16% |
 | `Correlated_Shock_r06` | 50 | `A2-Fuzzy-InSolver_3cut` | 580.2 | 36.46 | 43.84 | 45.10 | 0.47% | 0.47% |
@@ -175,11 +175,11 @@ Generated automatically by `run_stateful_sensitivity_montecarlo.py` in `46.3 s` 
 | `Correlated_Shock_r06` | 25 | `A2-PreDefuzz_a080` | 621.4 | 22.61 | 30.81 | 32.70 | 30.08% | 0.00% |
 | `Correlated_Shock_r06` | 25 | `A2-Fuzzy-InSolver_a080` | 623.7 | 22.51 | 30.70 | 32.57 | 29.45% | 0.00% |
 | `Correlated_Shock_r06` | 25 | `A2-Fuzzy-InSolver_cr090` | 699.6 | 17.20 | 22.69 | 23.72 | 0.51% | 0.00% |
-| `Correlated_Shock_r06` | 25 | `A2-Fuzzy-InSolver_3cut` | 680.9 | 17.99 | 23.84 | 25.01 | 2.73% | 0.00% |
+| `Correlated_Shock_r06` | 25 | `A2-Fuzzy-InSolver_3cut` | 680.9 | 18.00 | 23.85 | 25.01 | 2.68% | 0.00% |
 | `Correlated_Shock_r06` | 20 | `M0_CostOnly` | 435.4 | 85.28 | 85.79 | 85.87 | 100.00% | 100.00% |
 | `Correlated_Shock_r06` | 20 | `A2-PreDefuzz_a080` | 672.8 | 18.49 | 24.77 | 26.14 | 33.34% | 0.00% |
 | `Correlated_Shock_r06` | 20 | `A2-Fuzzy-InSolver_a080` | 678.4 | 18.19 | 24.17 | 25.40 | 30.34% | 0.00% |
-| `Correlated_Shock_r06` | 20 | `A2-Fuzzy-InSolver_cr090` | 872.1 | 14.12 | 18.61 | 19.41 | 0.93% | 0.00% |
+| `Correlated_Shock_r06` | 20 | `A2-Fuzzy-InSolver_cr090` | 872.1 | 14.12 | 18.60 | 19.41 | 0.93% | 0.00% |
 | `Correlated_Shock_r06` | 20 | `A2-Fuzzy-InSolver_3cut` | 734.0 | 16.19 | 21.26 | 22.17 | 11.83% | 0.00% |
 
 ## Part 2B — Stateful Monte Carlo Stress-Test on Full Chapter 4 `(G1)–(G9)` 24-Node Model ($N_{\text{MC}} = 5,000$)
