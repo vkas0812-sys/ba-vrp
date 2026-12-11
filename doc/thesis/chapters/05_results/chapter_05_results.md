@@ -279,7 +279,7 @@ Table 5.10. Applied multi-regime operational dispatch policy and solver selectio
 
 ## 5.9 Full-Specification Multi-Scale Validation ($n = 8$–$400$) and Deep Monte Carlo Epistemic Stress
 
-To bridge Chapter 4's full nine-constraint operational formulation (`(G1)–(G9)` + Multi-Depot + Epistemic TFN propagation) across the entire spectrum from small exact networks matching Wang et al. (2023) (`n = 8`–`13`) to ultra-large provincial fleets (`n = 100`–`400`), four verified full-specification suites extend Sections 5.2–5.8.
+To bridge Chapter 4's full nine-constraint operational formulation (`(G1)–(G9)` + Multi-Depot + Epistemic TFN propagation) across the entire spectrum from small exact networks matching Wang et al. (2023) (`n = 8`–`13`) to ultra-large provincial fleets (`n = 100`–`400`), five verified full-specification suites extend Sections 5.2–5.8.
 
 ### 5.9.1 Full SINTEF Solomon `n = 100` Nine-Constraint Operational Benchmark (`A2-Beam-FullSpec`)
 
@@ -341,3 +341,36 @@ Table 5.14. Small-scale exact nine-constraint (`G1`–`G9`) benchmark across Ins
 ![Pareto frontiers obtained by different algorithms across Instances #1-#6 (n=8..13) under all nine constraint groups (G1)-(G9).](fig_5_5_wang2023_small_9c_frontiers.png)
 
 **Figure 5.5.** Pareto frontiers obtained by exact `A2-Profile-9C`, `A2-Beam-9C`, `A0-Standard`, and `ALNS-Base-9C` across Instances `#1–#6` ($n = 8$–$13$) under all nine operational and biosecurity constraint groups (`G1`–`G9`), structured in the 3×2 comparative format of Wang et al. (2023, Fig. 11).
+
+### 5.9.5 Biosecurity Constraint-Ablation Study: Marginal Causal Impact of `G1`, `G2`, `G3`, and `G6` (`B0`–`B5`)
+
+To quantify the individual causal contribution of each Chapter 4 **Block A biosecurity constraint group (`G1, G2, G3, G6`)**—separating them cleanly from fixed **Block B operational transport rules (`G4, G5, G7, G8, G9`)**—`run_biosecurity_ablation_benchmark.py` (`experiments/full_operational_vrp_benchmark/results/BIOSECURITY_ABLATION_REPORT.md`) executes **`91` provably exact solves** across all `7` multi-depot (`|D| = 2`) small-to-canonical instances (`#1–#6` $n = 8$–$13$ plus `vrp9_ch4_canonical_n12`) spanning `13` progressive layering (`B0`–`B4`), leave-one-out (`LOO`), and `G1` capacity-stress (`B5`) regimes. Every feasible solution passed `0` violations across all five transport groups and was audited ex-post against the full 9-constraint specification (`eps = 25`, Late-Defuzzification $\alpha = 0.80$) in `validator.py`.
+
+Table 5.15 and Figure 5.6 expose four sharp structural findings:
+
+1. **Isolating `G3` (Mandatory C&D Wash & Dirty-Depot Protection, `B0 → B1`):** Under cost-only routing (`B0_CostOnly`), trucks average **`3.0` unwashed dirty returns directly to feed mills per day** (`21` total `G3` violations across `7` instances) with extreme peak exposure (`79.05`). Activating `G3` alone (`B1_Plus_G3`) eliminates **`100%` of dirty-depot returns (`21 → 0`)** and lowers $\Omega_{\text{late}}$ by **`−19.45%`** (`79.05 → 63.72`, Wilcoxon $p = 0.0156$) at an exact **`+20.75%`** cost premium (`403.0 → 485.0`, `2.43` washes/day).
+2. **Isolating `G6` (Biosecurity Zone-Crossing Cap, `B1 → B2` vs. `B2s`):** Adding `G6` ($C_{\max}^{\text{cross}} \le 2$) eliminates remaining cross-zone violations (`2 → 0`) at minimal incremental cost (**`+1.24%`** over `B1`: `485.0 → 489.9`). Over-tightening `G6` to $C_{\max}^{\text{cross}} \le 1$ (`B2s_Strict_G6`) collapses feasibility to **`0/7`** because round-trip service to farms outside a depot's home zone geometrically requires at least two boundary crossings.
+3. **Isolating `G2` (Peak Risk Ceiling $\varepsilon$, `B2 → B3 → B4`) & Regime Dominance (`LOO_NoG3_eps25`):** Enforcing moderate `G2` ($\varepsilon = 50$, `B3`) cuts $\Omega_{\text{late}}$ to `42.98` (**`−45.43%`** vs. `B0`) at `+40.65%` cost (`4.29` washes), while strict `G2` ($\varepsilon = 25$, `B4`) slashes $\Omega_{\text{late}}$ by **`−72.66%`** (`79.05 → 21.57`) at `+54.19%` cost (`5.71` washes, $p = 0.0156$). Crucially, removing `G3` at $\varepsilon = 25$ (`LOO_NoG3_eps25`) leaves cost (`619.6`) and dirty returns (`0`) unchanged because $\Omega_{\text{late}} \le 25$ already blocks unwashed red-farm depot returns ($R_{u,d} \approx 60$–$85 > 25$)—empirically confirming **Lean 4 Theorem 5** that `G3` is indispensable under loose/moderate ceilings ($\varepsilon \ge 50$) while `G2` dominates at tight ceilings ($\varepsilon = 25$).
+4. **Isolating `G1` (Wash Infrastructure Capacity Cliff, `B5` at $\varepsilon = 25$):** Relaxing `ws_cap` to $\infty$ (`B5_wscapInf`) trims the biosecurity premium only slightly (`+54.19% → +52.65%`), and capping washes per trip at `w_max = 1` (`B5_wmax1`) adds just `+0.38%` (`7/7` feasible). Conversely, tightening station slot capacity to `ws_cap = 2` drops feasibility to **`5/7`** (`+56.38%` paired premium), halving active stations (`B5_halfStations`) collapses feasibility to **`2/7`** with a **`+90.18%`** paired cost spike, and `ws_cap = 1` produces **`0/7` infeasibility**—proving that daily C&D wash throughput (`ws_cap` and $|\bar{W}|$) acts as a hard operational feasibility cliff under strict outbreak ceilings.
+
+Table 5.15. Exact Biosecurity Constraint-Ablation (`B0`–`B5`) across `7` multi-depot instances (`#1–#6` $n = 8$–$13$ + Ch. 4 Canonical $n = 12$; `91` exact solves, `BIOSECURITY_ABLATION_REPORT.md`).
+
+| Ablation Regime | Feasible | Mean Cost | Paired $\Delta Z_{\text{cost}}$ vs. `B0` | Mean $\Omega_{\text{late}}$ | Paired $\Delta\Omega$ vs. `B0` | Mean Washes | Ex-Post `G3` Dirty Viols | Ex-Post `G6` Zone Viols | Ex-Post `G2@25` Viols |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `B0_CostOnly` (`M0`, Transport Only) | `7/7` | 403.0 | +0.00% | 79.05 | +0.00% | 0.00 | 21 | 1 | 7 |
+| `B1_Plus_G3` (`+G3` Dirty-Depot Ban) | `7/7` | 485.0 | +20.75% | 63.72 | −19.45% | 2.43 | 0 | 2 | 7 |
+| `B2_Plus_G3_G6` (`+G3 + G6`, Zones $\le 2$) | `7/7` | 489.9 | +21.99% | 63.59 | −19.54% | 2.43 | 0 | 0 | 7 |
+| `B2s_Strict_G6` (`+G3 + G6`, Zones $\le 1$) | `0/7` | INFEAS | — | — | — | — | 0 | 0 | 0 |
+| `B3_Full_eps50` (Full `G1–G9`, $\varepsilon = 50$) | `7/7` | 559.0 | +40.65% | 42.98 | −45.43% | 4.29 | 0 | 0 | 7 |
+| **`B4_Full_eps25` (Full `G1–G9`, $\varepsilon = 25$)** | **`7/7`** | **619.6** | **+54.19%** | **21.57** | **−72.66%** | **5.71** | **0** | **0** | **0** |
+| `LOO_NoG3_eps25` (No `G3` at $\varepsilon = 25$) | `7/7` | 619.6 | +54.19% | 21.57 | −72.66% | 5.71 | 0 | 0 | 0 |
+| `LOO_NoG6_eps25` (No `G6` at $\varepsilon = 25$) | `7/7` | 619.6 | +54.19% | 21.57 | −72.66% | 5.71 | 0 | 0 | 0 |
+| `B5_wscapInf` (`G1`: `ws_cap` $= \infty$, $\varepsilon = 25$) | `7/7` | 612.0 | +52.65% | 21.57 | −72.66% | 5.71 | 0 | 0 | 0 |
+| `B5_wmax1` (`G1`: `w_max` $= 1$, $\varepsilon = 25$) | `7/7` | 621.1 | +54.57% | 21.57 | −72.66% | 5.57 | 0 | 0 | 0 |
+| `B5_wscap2` (`G1`: `ws_cap` $= 2$, $\varepsilon = 25$) | `5/7` | 612.8 | +56.38% | 22.03 | −72.01% | 5.20 | 0 | 0 | 0 |
+| `B5_halfStations` (`G1`: Reduced $|\bar{W}|$, $\varepsilon = 25$) | `2/7` | 568.5 | +90.18% | 21.48 | −73.78% | 4.50 | 0 | 0 | 0 |
+| `B5_wscap1` (`G1`: `ws_cap` $= 1$, $\varepsilon = 25$) | `0/7` | INFEAS | — | — | — | — | 0 | 0 | 0 |
+
+![Biosecurity constraint ablation decomposing marginal cost, peak risk, and G1 wash-capacity bottlenecks across B0-B5.](fig_5_6_biosecurity_ablation.png)
+
+**Figure 5.6.** Exact biosecurity constraint-ablation study across `7` multi-depot instances (`#1–#6` $n = 8$–$13$ and Ch. 4 Canonical $n = 12$): (a) progressive layering (`B0 → B4`) decomposing logistics cost (`Travel` + `C&D Wash`) vs. true peak biosecurity risk ($\Omega_{\text{late}}$) and dirty-depot violations; (b) `G1` wash-infrastructure capacity stress (`B5`, paired cost premium $\Delta Z_{\text{cost}}\%$ vs. `B0` and feasibility rate at $\varepsilon = 25$).

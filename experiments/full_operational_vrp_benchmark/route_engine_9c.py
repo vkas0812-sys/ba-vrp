@@ -241,6 +241,7 @@ def evaluate_trip_9c(
     route: tuple[int, ...] | list[int],
     alpha: float = 0.80,
     defuzz_method: str = "right_alpha_cut",
+    enforce_g3: bool = True,
 ) -> RouteCol | None:
     """Evaluate a candidate Pure VRP trip under ALL 9 operational/biosecurity constraints & Late-Defuzz."""
     rt = tuple(int(x) for x in route)
@@ -338,7 +339,7 @@ def evaluate_trip_9c(
             rho = fuzzy_wash_attenuate(rho, p.fuzzy_prof["delta_tfn"][b])
             dirty = False
         else:  # final depot return
-            if dirty:
+            if enforce_g3 and dirty:
                 return None  # G3 dirty depot return forbidden
             r_tfn = fuzzy_depot_exposure(rho)
         peak_tfn = peak_tfn.fuzzy_max(r_tfn)
@@ -498,6 +499,7 @@ def enumerate_exact_routes_9c(
     max_farms_outsourced: int = 3,
     max_labels_per_bucket: int = 36,
     witness_entry: dict[str, Any] | None = None,
+    enforce_g3: bool = True,
 ) -> list[RouteCol]:
     """Label-setting elementary 9-constraint route enumerator for small-scale (n <= 14) benchmarks."""
     farm_set = set(p.farms)
@@ -530,12 +532,12 @@ def enumerate_exact_routes_9c(
                 (u, path, mask, qp, qa, qb, cur_net, max_net, wuse, dirty, washes, crossings, tm, cost, rho, omM, omR) = lbl
                 n_visited = mask.bit_count()
 
-                # Option 1: Try returning to home depot if >= 1 farm visited and clean
-                if n_visited >= 1 and not dirty:
+                # Option 1: Try returning to home depot if >= 1 farm visited (and clean when G3 enforced)
+                if n_visited >= 1 and (not enforce_g3 or not dirty):
                     cand_cross = crossings + (1 if p.zones[u] != p.zones[dep] else 0)
                     if cand_cross <= p.max_crossings:
                         rt = path + (dep,)
-                        col = evaluate_trip_9c(p, dep, vtype, rt, alpha=alpha)
+                        col = evaluate_trip_9c(p, dep, vtype, rt, alpha=alpha, enforce_g3=enforce_g3)
                         if col is not None:
                             cols_by_key[(gk, rt)] = col
 

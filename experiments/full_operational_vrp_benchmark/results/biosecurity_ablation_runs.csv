@@ -1,0 +1,92 @@
+instance_label,instance_id,n_farms,n_depots,regime_id,part,regime_label,feasible,travel_cost,wash_cost,fleet_fixed_cost,total_cost,true_omega_late,epistemic_spread,n_washes,n_trips,n_outsourced,expost_g1_viols,expost_g2_eps25_viols,expost_g3_dirty_viols,expost_g6_zone_viols,transport_viols,pool_size,milp_calls,solve_s
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B0_CostOnly,A_Progressive,B0: Cost-Only (M0),True,250.0,0.0,0.0,250.0,78.8235,1.1508,0,3,0,0,1,2,0,0,438,1,0.0215
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B1_Plus_G3,A_Progressive,B1: +G3 (Dirty-Depot Ban),True,251.0,60.0,0.0,311.0,71.3194,3.4805,2,3,0,0,1,0,0,0,3244,1,0.1912
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B2_Plus_G3_G6,A_Progressive,B2: +G3+G6 (Zones<=2),True,251.0,60.0,0.0,311.0,71.3194,3.4805,2,3,0,0,1,0,0,0,1013,1,0.04
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B2s_Strict_G6,A_Progressive,B2s: +G3+G6 (Zones<=1),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,91,0,0.0001
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B3_Full_eps50,A_Progressive,B3: Full BA-VRP (eps=50),True,288.0,120.0,0.0,408.0,26.3117,4.1992,4,4,0,0,1,0,0,0,1013,1,0.0507
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B4_Full_eps25,A_Progressive,B4: Full BA-VRP (eps=25),True,289.0,120.0,0.0,409.0,18.683,3.0918,4,4,0,0,0,0,0,0,1013,1,0.0358
+Inst #1 (n=8),wang9c_inst1_n8,8,2,LOO_NoG3_eps25,B_LeaveOneOut,LOO: No G3 (eps=25),True,289.0,120.0,0.0,409.0,18.683,3.0918,4,4,0,0,0,0,0,0,1087,1,0.0362
+Inst #1 (n=8),wang9c_inst1_n8,8,2,LOO_NoG6_eps25,B_LeaveOneOut,LOO: No G6 (eps=25),True,289.0,120.0,0.0,409.0,18.683,3.0918,4,4,0,0,0,0,0,0,3244,1,0.1742
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B5_wmax1,C_G1_Stress,B5: w_max=1 (eps=25),True,289.0,120.0,0.0,409.0,18.683,3.0918,4,4,0,0,0,0,0,0,578,1,0.0127
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B5_wscap1,C_G1_Stress,B5: ws_cap=1 (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,739,1,0.0371
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B5_wscap2,C_G1_Stress,B5: ws_cap=2 (eps=25),True,289.0,120.0,0.0,409.0,18.683,3.0918,4,4,0,0,0,0,0,0,1013,1,0.1498
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B5_wscapInf,C_G1_Stress,B5: ws_cap=Inf (eps=25),True,289.0,120.0,0.0,409.0,18.683,3.0918,4,4,0,0,0,0,0,0,1013,1,0.034
+Inst #1 (n=8),wang9c_inst1_n8,8,2,B5_halfStations,C_G1_Stress,B5: Reduced |W_bar| (eps=25),True,440.0,120.0,0.0,560.0,18.683,3.0918,4,4,0,0,0,0,0,0,648,1,0.0386
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B0_CostOnly,A_Progressive,B0: Cost-Only (M0),True,358.0,0.0,0.0,358.0,76.1951,4.9648,0,6,0,0,1,3,0,0,220,1,0.0093
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B1_Plus_G3,A_Progressive,B1: +G3 (Dirty-Depot Ban),True,379.0,60.0,0.0,439.0,61.258,6.9736,2,5,0,0,1,0,0,0,1684,1,0.0868
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B2_Plus_G3_G6,A_Progressive,B2: +G3+G6 (Zones<=2),True,379.0,60.0,0.0,439.0,61.258,6.9736,2,5,0,0,1,0,0,0,575,1,0.0337
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B2s_Strict_G6,A_Progressive,B2s: +G3+G6 (Zones<=1),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,38,0,0.0
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B3_Full_eps50,A_Progressive,B3: Full BA-VRP (eps=50),True,384.0,120.0,0.0,504.0,47.903,7.2298,4,6,0,0,1,0,0,0,575,1,0.0163
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B4_Full_eps25,A_Progressive,B4: Full BA-VRP (eps=25),True,398.0,150.0,0.0,548.0,19.4612,6.2526,5,5,0,0,0,0,0,0,575,1,0.0178
+Inst #2 (n=9),wang9c_inst2_n9,9,2,LOO_NoG3_eps25,B_LeaveOneOut,LOO: No G3 (eps=25),True,398.0,150.0,0.0,548.0,19.4612,6.2526,5,5,0,0,0,0,0,0,599,1,0.0186
+Inst #2 (n=9),wang9c_inst2_n9,9,2,LOO_NoG6_eps25,B_LeaveOneOut,LOO: No G6 (eps=25),True,398.0,150.0,0.0,548.0,19.4612,6.2526,5,5,0,0,0,0,0,0,1684,1,0.0805
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B5_wmax1,C_G1_Stress,B5: w_max=1 (eps=25),True,398.0,150.0,0.0,548.0,19.4612,6.2526,5,5,0,0,0,0,0,0,352,1,0.0092
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B5_wscap1,C_G1_Stress,B5: ws_cap=1 (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,433,1,0.0055
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B5_wscap2,C_G1_Stress,B5: ws_cap=2 (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,575,1,0.0431
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B5_wscapInf,C_G1_Stress,B5: ws_cap=Inf (eps=25),True,398.0,150.0,0.0,548.0,19.4612,6.2526,5,5,0,0,0,0,0,0,575,1,0.0174
+Inst #2 (n=9),wang9c_inst2_n9,9,2,B5_halfStations,C_G1_Stress,B5: Reduced |W_bar| (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,330,1,0.0027
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B0_CostOnly,A_Progressive,B0: Cost-Only (M0),True,456.0,0.0,0.0,456.0,75.3306,7.8714,0,6,0,0,1,3,1,0,515,1,0.0172
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B1_Plus_G3,A_Progressive,B1: +G3 (Dirty-Depot Ban),True,472.0,90.0,0.0,562.0,59.9048,9.6501,3,6,0,0,1,0,1,0,7096,1,0.9747
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B2_Plus_G3_G6,A_Progressive,B2: +G3+G6 (Zones<=2),True,482.0,90.0,0.0,572.0,63.6597,8.2503,3,6,0,0,1,0,0,0,918,1,0.0313
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B2s_Strict_G6,A_Progressive,B2s: +G3+G6 (Zones<=1),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,46,0,0.0001
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B3_Full_eps50,A_Progressive,B3: Full BA-VRP (eps=50),True,489.0,120.0,0.0,609.0,46.2707,14.8154,4,6,0,0,1,0,0,0,918,1,0.0277
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B4_Full_eps25,A_Progressive,B4: Full BA-VRP (eps=25),True,505.0,150.0,0.0,655.0,24.7559,12.9885,5,5,0,0,0,0,0,0,918,1,0.0209
+Inst #3 (n=10),wang9c_inst3_n10,10,2,LOO_NoG3_eps25,B_LeaveOneOut,LOO: No G3 (eps=25),True,505.0,150.0,0.0,655.0,24.7559,12.9885,5,5,0,0,0,0,0,0,938,1,0.0211
+Inst #3 (n=10),wang9c_inst3_n10,10,2,LOO_NoG6_eps25,B_LeaveOneOut,LOO: No G6 (eps=25),True,505.0,150.0,0.0,655.0,24.7559,12.9885,5,5,0,0,0,0,0,0,7096,1,0.7077
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B5_wmax1,C_G1_Stress,B5: w_max=1 (eps=25),True,505.0,150.0,0.0,655.0,24.7559,12.9885,5,5,0,0,0,0,0,0,563,1,0.009
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B5_wscap1,C_G1_Stress,B5: ws_cap=1 (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,690,1,0.0304
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B5_wscap2,C_G1_Stress,B5: ws_cap=2 (eps=25),True,511.0,150.0,0.0,661.0,24.7559,12.9885,5,5,0,0,0,0,0,0,918,1,0.1142
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B5_wscapInf,C_G1_Stress,B5: ws_cap=Inf (eps=25),True,499.0,150.0,0.0,649.0,24.7559,12.9885,5,5,0,1,0,0,0,0,918,1,0.0206
+Inst #3 (n=10),wang9c_inst3_n10,10,2,B5_halfStations,C_G1_Stress,B5: Reduced |W_bar| (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,488,1,0.0111
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B0_CostOnly,A_Progressive,B0: Cost-Only (M0),True,405.0,0.0,0.0,405.0,80.4726,1.1829,0,5,0,0,1,3,0,0,1070,1,0.0483
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B1_Plus_G3,A_Progressive,B1: +G3 (Dirty-Depot Ban),True,408.0,90.0,0.0,498.0,61.756,3.4398,3,5,0,0,1,0,0,0,14600,1,3.4068
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B2_Plus_G3_G6,A_Progressive,B2: +G3+G6 (Zones<=2),True,408.0,90.0,0.0,498.0,61.756,3.4398,3,5,0,0,1,0,0,0,1383,1,0.0508
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B2s_Strict_G6,A_Progressive,B2s: +G3+G6 (Zones<=1),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,47,0,0.0001
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B3_Full_eps50,A_Progressive,B3: Full BA-VRP (eps=50),True,420.0,150.0,0.0,570.0,39.7967,2.9537,5,5,0,0,1,0,0,0,1383,1,0.0445
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B4_Full_eps25,A_Progressive,B4: Full BA-VRP (eps=25),True,453.0,150.0,0.0,603.0,20.92,3.4521,5,5,0,0,0,0,0,0,1383,1,0.0328
+Inst #4 (n=11),wang9c_inst4_n11,11,2,LOO_NoG3_eps25,B_LeaveOneOut,LOO: No G3 (eps=25),True,453.0,150.0,0.0,603.0,20.92,3.4521,5,5,0,0,0,0,0,0,1467,1,0.033
+Inst #4 (n=11),wang9c_inst4_n11,11,2,LOO_NoG6_eps25,B_LeaveOneOut,LOO: No G6 (eps=25),True,453.0,150.0,0.0,603.0,20.92,3.4521,5,5,0,0,0,0,0,0,14600,1,1.9847
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B5_wmax1,C_G1_Stress,B5: w_max=1 (eps=25),True,453.0,150.0,0.0,603.0,20.92,3.4521,5,5,0,0,0,0,0,0,800,1,0.0126
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B5_wscap1,C_G1_Stress,B5: ws_cap=1 (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,1060,1,0.0544
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B5_wscap2,C_G1_Stress,B5: ws_cap=2 (eps=25),True,472.0,150.0,0.0,622.0,20.92,3.4521,5,5,0,0,0,0,0,0,1383,1,0.1819
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B5_wscapInf,C_G1_Stress,B5: ws_cap=Inf (eps=25),True,453.0,150.0,0.0,603.0,20.92,3.4521,5,5,0,0,0,0,0,0,1383,1,0.0322
+Inst #4 (n=11),wang9c_inst4_n11,11,2,B5_halfStations,C_G1_Stress,B5: Reduced |W_bar| (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,616,1,0.0136
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B0_CostOnly,A_Progressive,B0: Cost-Only (M0),True,486.0,0.0,0.0,486.0,75.0717,5.3255,0,7,0,0,1,4,0,0,927,1,0.0309
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B1_Plus_G3,A_Progressive,B1: +G3 (Dirty-Depot Ban),True,495.0,90.0,0.0,585.0,55.0644,7.8442,3,6,0,0,1,0,0,0,12792,1,1.7154
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B2_Plus_G3_G6,A_Progressive,B2: +G3+G6 (Zones<=2),True,495.0,90.0,0.0,585.0,55.0644,7.8442,3,6,0,0,1,0,0,0,3566,1,0.1851
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B2s_Strict_G6,A_Progressive,B2s: +G3+G6 (Zones<=1),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,152,0,0.0001
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B3_Full_eps50,A_Progressive,B3: Full BA-VRP (eps=50),True,506.0,90.0,0.0,596.0,49.7086,8.231,3,7,0,0,1,0,0,0,3566,1,0.1745
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B4_Full_eps25,A_Progressive,B4: Full BA-VRP (eps=25),True,518.0,210.0,0.0,728.0,22.4815,7.4694,7,6,0,0,0,0,0,0,3566,1,0.1279
+Inst #5 (n=12),wang9c_inst5_n12,12,2,LOO_NoG3_eps25,B_LeaveOneOut,LOO: No G3 (eps=25),True,518.0,210.0,0.0,728.0,22.4815,7.4694,7,6,0,0,0,0,0,0,3947,1,0.1292
+Inst #5 (n=12),wang9c_inst5_n12,12,2,LOO_NoG6_eps25,B_LeaveOneOut,LOO: No G6 (eps=25),True,518.0,210.0,0.0,728.0,22.4815,7.4694,7,6,0,0,0,0,0,0,12792,1,1.1201
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B5_wmax1,C_G1_Stress,B5: w_max=1 (eps=25),True,522.0,210.0,0.0,732.0,22.4815,7.4694,7,7,0,0,0,0,0,0,1755,1,0.0315
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B5_wscap1,C_G1_Stress,B5: ws_cap=1 (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,2658,1,0.4075
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B5_wscap2,C_G1_Stress,B5: ws_cap=2 (eps=25),True,618.0,180.0,0.0,798.0,21.5253,7.25,6,6,0,0,0,0,0,0,3566,1,0.2479
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B5_wscapInf,C_G1_Stress,B5: ws_cap=Inf (eps=25),True,518.0,210.0,0.0,728.0,22.4815,7.4694,7,6,0,0,0,0,0,0,3566,1,0.1553
+Inst #5 (n=12),wang9c_inst5_n12,12,2,B5_halfStations,C_G1_Stress,B5: Reduced |W_bar| (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,1333,1,0.0084
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B0_CostOnly,A_Progressive,B0: Cost-Only (M0),True,497.0,0.0,0.0,497.0,82.8968,4.8052,0,7,0,0,1,3,0,0,825,1,0.0411
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B1_Plus_G3,A_Progressive,B1: +G3 (Dirty-Depot Ban),True,504.0,60.0,0.0,564.0,65.5433,8.2706,2,6,0,0,1,0,0,0,12498,1,1.708
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B2_Plus_G3_G6,A_Progressive,B2: +G3+G6 (Zones<=2),True,504.0,60.0,0.0,564.0,65.5433,8.2706,2,6,0,0,1,0,0,0,870,1,0.027
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B2s_Strict_G6,A_Progressive,B2s: +G3+G6 (Zones<=1),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,37,0,0.0001
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B3_Full_eps50,A_Progressive,B3: Full BA-VRP (eps=50),True,546.0,150.0,0.0,696.0,49.2512,19.6267,5,7,0,0,1,0,0,0,870,1,0.0223
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B4_Full_eps25,A_Progressive,B4: Full BA-VRP (eps=25),True,583.0,240.0,0.0,823.0,20.389,12.3895,8,7,0,0,0,0,0,0,870,1,0.0254
+Inst #6 (n=13),wang9c_inst6_n13,13,2,LOO_NoG3_eps25,B_LeaveOneOut,LOO: No G3 (eps=25),True,583.0,240.0,0.0,823.0,20.389,12.3895,8,7,0,0,0,0,0,0,928,1,0.026
+Inst #6 (n=13),wang9c_inst6_n13,13,2,LOO_NoG6_eps25,B_LeaveOneOut,LOO: No G6 (eps=25),True,583.0,240.0,0.0,823.0,20.389,12.3895,8,7,0,0,0,0,0,0,12498,1,1.2489
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B5_wmax1,C_G1_Stress,B5: w_max=1 (eps=25),True,584.0,240.0,0.0,824.0,20.389,12.3895,8,8,0,0,0,0,0,0,574,1,0.0127
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B5_wscap1,C_G1_Stress,B5: ws_cap=1 (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,726,1,0.0232
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B5_wscap2,C_G1_Stress,B5: ws_cap=2 (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,870,1,0.0287
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B5_wscapInf,C_G1_Stress,B5: ws_cap=Inf (eps=25),True,536.0,240.0,0.0,776.0,20.389,12.3895,8,6,0,1,0,0,0,0,870,1,0.017
+Inst #6 (n=13),wang9c_inst6_n13,13,2,B5_halfStations,C_G1_Stress,B5: Reduced |W_bar| (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,334,1,0.0037
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B0_CostOnly,A_Progressive,B0: Cost-Only (M0),True,369.0,0.0,0.0,369.0,84.5293,3.3347,0,5,0,0,1,3,0,0,2001,1,0.0755
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B1_Plus_G3,A_Progressive,B1: +G3 (Dirty-Depot Ban),True,376.0,60.0,0.0,436.0,71.2287,18.3726,2,6,0,0,1,0,1,0,43600,1,20.4397
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B2_Plus_G3_G6,A_Progressive,B2: +G3+G6 (Zones<=2),True,400.0,60.0,0.0,460.0,66.4959,21.7761,2,5,0,0,1,0,0,0,3173,1,0.1609
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B2s_Strict_G6,A_Progressive,B2s: +G3+G6 (Zones<=1),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,28,0,0.0001
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B3_Full_eps50,A_Progressive,B3: Full BA-VRP (eps=50),True,380.0,150.0,0.0,530.0,41.5933,13.0374,5,5,0,0,1,0,0,0,3173,1,0.1254
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B4_Full_eps25,A_Progressive,B4: Full BA-VRP (eps=25),True,391.0,180.0,0.0,571.0,24.2851,17.8669,6,5,0,0,0,0,0,0,3173,1,0.1262
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,LOO_NoG3_eps25,B_LeaveOneOut,LOO: No G3 (eps=25),True,391.0,180.0,0.0,571.0,24.2851,17.8669,6,5,0,0,0,0,0,0,3804,1,0.1199
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,LOO_NoG6_eps25,B_LeaveOneOut,LOO: No G6 (eps=25),True,391.0,180.0,0.0,571.0,24.2851,17.8669,6,5,0,0,0,0,0,0,43600,1,4.5535
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B5_wmax1,C_G1_Stress,B5: w_max=1 (eps=25),True,427.0,150.0,0.0,577.0,24.2851,17.8669,5,5,0,0,0,0,0,0,1474,1,0.0258
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B5_wscap1,C_G1_Stress,B5: ws_cap=1 (eps=25),False,nan,nan,nan,nan,nan,nan,0,0,0,0,0,0,0,0,2263,1,0.0637
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B5_wscap2,C_G1_Stress,B5: ws_cap=2 (eps=25),True,394.0,180.0,0.0,574.0,24.2851,17.8669,6,5,0,0,0,0,0,0,3173,1,0.2798
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B5_wscapInf,C_G1_Stress,B5: ws_cap=Inf (eps=25),True,391.0,180.0,0.0,571.0,24.2851,17.8669,6,5,0,0,0,0,0,0,3173,1,0.1217
+Ch.4 Canon (n=12),vrp9_ch4_canonical_n12,12,2,B5_halfStations,C_G1_Stress,B5: Reduced |W_bar| (eps=25),True,427.0,150.0,0.0,577.0,24.2851,17.8669,5,5,0,0,0,0,0,0,1379,1,0.0312
