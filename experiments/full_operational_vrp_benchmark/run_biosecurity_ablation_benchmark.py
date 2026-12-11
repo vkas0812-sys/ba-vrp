@@ -522,9 +522,9 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    # Plot 600-dpi Figure 5.6
+    # Plot 600-dpi Figure 5.9
     fig_exp = RESULTS_DIR / "fig_biosecurity_ablation.png"
-    fig_thesis = THESIS_CH5_DIR / "fig_5_6_biosecurity_ablation.png"
+    fig_thesis = THESIS_CH5_DIR / "fig_5_9_biosecurity_ablation.png"
     plot_ablation_figure(all_rows, [fig_exp, fig_thesis])
 
     # Write Markdown Report
