@@ -64,7 +64,7 @@ jobs:
           fi
 
   lean4:
-    name: Lean 4 Formal Proofs (23 Core VRP Theorems / 27 Declarations, 0 sorry)
+    name: Lean 4 Formal Proofs (27 Core VRP Theorems / 31 Declarations, 0 sorry)
     needs: changes
     if: needs.changes.outputs.lean == 'true'
     runs-on: ubuntu-latest

@@ -90,7 +90,7 @@ def build_fig_5_1() -> Path:
     ax.step(x2, y2, where="post", color=C_A2, lw=1.8, alpha=0.85, zorder=3)
     ax.scatter(
         x2, y2, color=C_A2, s=46, marker="o", edgecolor="white", lw=0.6, zorder=4,
-        label=f"A2-Profile (Exact, {len(x2)}/10 pts)"
+        label=f"A2-Profile (Exact, {len(x2)} pts)"
     )
     ax.scatter(
         x1, y1, color=C_A1, s=54, marker="s", facecolors="none", lw=1.4, zorder=5,
@@ -157,7 +157,8 @@ def build_fig_5_1() -> Path:
 
 def build_fig_5_2() -> Path:
     """Figure 5.2: Scaling runtime profile (n=12,16,20) & Layer-3 SP-MILP speedup."""
-    summary_rows = list(csv.DictReader((RESULTS_DIR / "scaling_summary.csv").open(encoding="utf-8")))
+    summary_json = json.loads((RESULTS_DIR / "scaling_summary.json").read_text(encoding="utf-8"))
+    summary_rows = summary_json["summary_rows"]
     sp_rows = list(csv.DictReader((RESULTS_DIR / "exact_sp_milp_check.csv").open(encoding="utf-8")))
 
     fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.3))
@@ -193,9 +194,11 @@ def build_fig_5_2() -> Path:
     ax.set_title("(a) Multi-Size Runtime Scaling & Tractability Horizon")
     ax.grid(True, axis="y", alpha=0.7)
 
-    # Annotate flagship speedups cleanly above the blue bars
-    ax.text(x[0] + w + 0.04, t_a2[0] * 1.25, "183.6×\nfaster", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_A2)
-    ax.text(x[3] + w + 0.04, t_a2[3] * 1.25, "13.5×\nfaster", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_A2)
+    # Annotate flagship speedups cleanly above the blue bars from scaling_summary.json
+    r_1a = summary_json["statistics"]["fixed_static"]["n12"]["time_all_pairwise"]["A2-Profile_vs_A1"]["median_ratio_b_over_a"]
+    r_1b = summary_json["statistics"]["fixed_memory"]["n12"]["time_all_pairwise"]["A2-Profile_vs_A1"]["median_ratio_b_over_a"]
+    ax.text(x[0] + w + 0.04, t_a2[0] * 1.25, f"{r_1a:.1f}×\nfaster", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_A2)
+    ax.text(x[3] + w + 0.04, t_a2[3] * 1.25, f"{r_1b:.1f}×\nfaster", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_A2)
     ax.text(x[2] + w, 17.5, r"$2^{20}$ cap", ha="center", va="bottom", fontsize=7.4, fontweight="bold", color=C_RED)
     ax.legend(loc="upper center", ncol=2, fontsize=7.4)
 
@@ -220,7 +223,7 @@ def build_fig_5_2() -> Path:
     ax.set_xticklabels(insts, rotation=52, ha="right", fontsize=7.4)
     ax.set_ylabel("Speedup Factor (HiGHS SP-MILP / Bitmask Join)")
     ax.set_title(f"(b) Layer-3 Exact Join Speedup ({total_pts}/{total_pts} Exact Match)")
-    ax.set_ylim(0, 68)
+    ax.set_ylim(0, max(speedups) * 1.22)
     ax.grid(True, axis="y", alpha=0.7)
     ax.legend(loc="upper right", fontsize=8.0)
 

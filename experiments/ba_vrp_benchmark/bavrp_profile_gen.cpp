@@ -147,18 +147,24 @@ int main() {
 
     // Base-(ws_cap + 1) encoding for per-active-station visit counts.
     const int base = ws_cap + 1;
-    std::vector<int> pbase(n_active_ws + 1, 1);
-    for (int i = 0; i < n_active_ws; ++i) pbase[i + 1] = pbase[i] * base;
+    std::vector<std::uint64_t> pbase(n_active_ws + 1, 1ULL);
+    for (int i = 0; i < n_active_ws; ++i) {
+        pbase[i + 1] = (pbase[i] > (1ULL << 40))
+            ? (1ULL << 40)
+            : (pbase[i] * static_cast<std::uint64_t>(base));
+    }
 
     // Pre-sort farms by ascending demand for exact completion-slack time clamping.
     std::vector<std::pair<int, uint32_t>> pos_farms;
     uint32_t zero_dem_mask = 0u;
     int total_demand = 0;
+    bool all_nonneg_demands = true;
     for (int f = 1; f <= n_farms; ++f) {
         total_demand += QF[f];
         if (QF[f] == 0) {
             zero_dem_mask |= (1u << (f - 1));
         } else {
+            if (QF[f] < 0) all_nonneg_demands = false;
             pos_farms.emplace_back(QF[f], 1u << (f - 1));
         }
     }
@@ -187,7 +193,7 @@ int main() {
     const std::int64_t delta_slack = (cap > 0 && nveh > 0)
         ? (static_cast<std::int64_t>(nveh) * cap - total_demand)
         : 0;
-    const int min_route_load = (run_fixed_join && cap > 0 && nveh > 0 && total_demand > 0)
+    const int min_route_load = (run_fixed_join && all_nonneg_demands && cap > 0 && nveh > 0 && total_demand > 0)
         ? static_cast<int>(std::max<std::int64_t>(0, static_cast<std::int64_t>(cap) - delta_slack))
         : 0;
 
@@ -204,10 +210,14 @@ int main() {
         return false;
     };
 
-    const std::uint64_t n_w_states = static_cast<std::uint64_t>(pbase[n_active_ws]);
+    const std::uint64_t n_w_states = pbase[n_active_ws];
     const std::uint64_t n_mw_states = (1ULL << n_farms) * n_w_states;
     const std::uint64_t n_dense_keys = static_cast<std::uint64_t>(NN) * n_mw_states;
     const bool use_dense = (n_dense_keys <= 20000000ULL);
+    if (!use_dense && n_w_states > (1ULL << 20)) {
+        std::cerr << "wcode state space exceeds 20-bit packed key limit: n_w_states=" << n_w_states << "\n";
+        return 2;
+    }
 
     std::vector<int> dense_head;
     std::vector<int> dense_completed;
@@ -390,9 +400,10 @@ int main() {
                     if (r_arc > eps_max + 1e-9) continue;
 
                     int s_loc = ws_to_local[h];
-                    int cnt = (cur.wcode / pbase[s_loc]) % base;
+                    int stride = static_cast<int>(pbase[s_loc]);
+                    int cnt = (cur.wcode / stride) % base;
                     if (cnt >= ws_cap) continue;
-                    int nwcode = cur.wcode + pbase[s_loc];
+                    int nwcode = cur.wcode + stride;
 
                     double nrho = (mode == 0) ? 0.0 : (cur.rho * DEC[cur.node * NN + h] * dH);
                     double om2 = std::max(cur.omega, r_arc);
@@ -508,7 +519,7 @@ int main() {
             std::map<std::pair<uint32_t, int>, std::vector<FastRoute>> grp;
             for (const auto& fr : by_first[f]) {
                 int code = 0;
-                for (int s = 0; s < n_active_ws; ++s) code += fr.wuse[s] * pbase[s];
+                for (int s = 0; s < n_active_ws; ++s) code += fr.wuse[s] * static_cast<int>(pbase[s]);
                 grp[{fr.mask, code}].push_back(fr);
             }
             by_first[f].clear();
@@ -563,7 +574,7 @@ int main() {
                         bool ok = true;
                         for (int s = 0; s < n_active_ws; ++s) {
                             if (cur_w[s] + fr.wuse[s] > ws_cap) { ok = false; break; }
-                            ncode += fr.wuse[s] * pbase[s];
+                            ncode += fr.wuse[s] * static_cast<int>(pbase[s]);
                         }
                         if (!ok) continue;
 
