@@ -3,14 +3,14 @@
 This directory stores the compressed executive defense and engineering handout suite for the Master's Thesis **"A Fuzzy–Neutrosophic Biosecurity-Aware Vehicle Routing Model for Animal-Feed Distribution"** (`Fixed-Station BA-VRP`, $y_w = \bar{y}$).
 
 - **Archive:** [`BA_VRP_Defense_Handouts_Pack.zip`](BA_VRP_Defense_Handouts_Pack.zip) (`12` original author-created PDFs, `18` pages total)
-- **SHA-256:** `45e88f97d505143db957cd0696e5d98b9ea64739a0c6b8100ffa8187c9693d8e`
+- **SHA-256:** `0b9964e1ac79a5dcb3ec7849ef17f1789f186b358497df91734046a8ac018530`
 
 ## Contents (`12` PDFs)
 
 | # | File | Pages | Format | Focus |
 | :-: | :--- | :---: | :---: | :--- |
 | 1 | `BA_VRP_Thesis_1Page_Summary.pdf` | 1 | A4 Portrait | Executive 1-page overview of the entire thesis (Problem, Model, 3-Tier Spine, Key Results) |
-| 2 | `BA_VRP_Key_Papers_Comparison_Matrix.pdf` | 2 | A4 Landscape | Head-to-head comparison against Raba (2022), Wang (2023), and Ghosh & Roy (2023) (Advisor form + 7 Q1 criteria) |
+| 2 | `BA_VRP_Key_Papers_Comparison_Matrix.pdf` | 2 | A4 Landscape | Head-to-head comparison against Sessomboon (2025), Wang (2023), and Ghosh & Roy (2023) (Advisor form + 7 Q1 criteria) |
 | 3 | `BA_VRP_System_Design_1Page.pdf` | 1 | A4 Portrait | Sequential I–P–O architecture (`Fig. 3.1`), parallel `R4.3` TFN audit channel, `5W1H` schema (`Table 3.2`) |
 | 4 | `BA_VRP_Notation_1Page.pdf` | 1 | A4 Portrait | Complete mathematical notation (`§4.2` & `symbols.md`) + `Table 4.4` quick reference |
 | 5 | `BA_VRP_Model_1Page.pdf` | 1 | A4 Portrait | Closed 9-group operational specification (`G1–G9`, `Eqs. 4.1–4.14`), Set-Partitioning & 5 scope boundaries |

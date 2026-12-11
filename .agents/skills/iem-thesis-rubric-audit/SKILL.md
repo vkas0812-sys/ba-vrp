@@ -64,7 +64,7 @@ Inspect the target chapter(s) against the official IEM-IU directives and the Adv
    - Are **Objectives framed as measurable outcomes** rather than procedural tasks, and aligned 1-to-1 with RQ1–RQ3 and Fixed-Station scope ($y_w = \bar{y}$)?
 3. **Ch. 2 (`Thematic Synthesis` + `>= 50%` 5-Year Recency + `3 Key Papers`):**
    - Is literature synthesized thematically across streams with `>= 10` references and `>= 50%` published within the last 5 years?
-   - Does `Table 2.1` preserve VRP columns (`MD`, `HF`, `MT`, `MC/Acc.`, `Obj.`, `Risk Metric`, `Biosecurity/C&D`, `Uncertainty`, `Solution Method`), and does `Table 2.2` lock onto *Raba et al. (2022)*, *Wang et al. (2023)*, and *Ghosh & Roy (2023)*?
+   - Does `Table 2.1` preserve VRP columns (`MD`, `HF`, `MT`, `MC/Acc.`, `Obj.`, `Risk Metric`, `Biosecurity/C&D`, `Uncertainty`, `Solution Method`), and does `Table 2.2` lock onto *Sessomboon et al. (2025)*, *Wang et al. (2023)*, and *Ghosh & Roy (2023)*?
 4. **Ch. 3 & Ch. 4 (`Alternatives` + `5W1H` + System `I–P–O` + Worked Example — `30–40%` of Grade):**
    - Does Ch. 3 evaluate **competing design alternatives** (`A0` vs. `A1` vs. `A2-Profile`; static vs. memory $\rho$; exact vs. `A2-Beam-VRP`) with explicit *Why / Pros & Cons / Problem Fit*?
    - Does the conceptual diagram model the **designed system's `I–P–O` pipeline (NOT thesis-writing steps)**, does `Table 3.2` answer `Where–When–How–How Many–What`, and does Ch. 4 include a **small worked numerical example** with separated transport vs. biosecurity constraints?
