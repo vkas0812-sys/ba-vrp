@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: check docx pdf all clean
+.PHONY: check docx word-pdf pdf all clean
 
 check:
 	$(PYTHON) scripts/build_thesis.py --check
@@ -8,6 +8,9 @@ check:
 
 docx:
 	$(PYTHON) scripts/build_thesis.py --no-pdf
+
+word-pdf:
+	$(PYTHON) scripts/build_thesis.py --no-pdf --require-word-pdf
 
 pdf:
 	$(PYTHON) scripts/build_thesis_latex.py --pdf-only

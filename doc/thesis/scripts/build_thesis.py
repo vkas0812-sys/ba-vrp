@@ -128,6 +128,22 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Build only the IU DOCX; skip the canonical LaTeX/PDF branch.",
     )
+    parser.add_argument(
+        "--word-pdf-output",
+        type=Path,
+        default=None,
+        help="Optional path for the PDF exported directly from Microsoft Word / LibreOffice (defaults to <output-stem>_IU_Word.pdf).",
+    )
+    parser.add_argument(
+        "--no-word-pdf",
+        action="store_true",
+        help="Skip exporting the IU-formatted PDF directly from the generated DOCX.",
+    )
+    parser.add_argument(
+        "--require-word-pdf",
+        action="store_true",
+        help="Force Word-based PDF export (even with --no-pdf) and fail if Word/LibreOffice export fails.",
+    )
     return parser.parse_args()
 
 
@@ -1230,6 +1246,210 @@ def set_update_fields_on_open(document: Document) -> None:
     update.set(qn("w:val"), "true")
 
 
+def _find_libreoffice() -> str | None:
+    for candidate in (
+        "soffice",
+        "libreoffice",
+        "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+    ):
+        found = shutil.which(candidate)
+        if found:
+            return found
+        if Path(candidate).is_file():
+            return candidate
+    return None
+
+
+def _export_docx_via_macos_word(docx_path: Path, pdf_path: Path) -> None:
+    word_app = Path("/Applications/Microsoft Word.app")
+    stage_dir = Path(tempfile.mkdtemp(prefix="ba_vrp_word_pdf_"))
+    os.chmod(stage_dir, 0o755)
+    token = f"ba_vrp_word_export_{os.getpid()}"
+    staged_docx = stage_dir / f"{token}.docx"
+    staged_pdf = stage_dir / f"{token}.pdf"
+
+    applescript = """
+on run argv
+    set inPosix to item 1 of argv
+    set outPosix to item 2 of argv
+    set inFile to POSIX file inPosix
+    set outHfs to (POSIX file outPosix) as text
+    set wasRunning to (application "/Applications/Microsoft Word.app" is running)
+    tell application "/Applications/Microsoft Word.app"
+        launch
+        set initialCount to count of documents
+        open inFile confirm conversions false read only false add to recent files false
+        repeat 60 times
+            if (count of documents) > initialCount then exit repeat
+            if (count of documents) > 0 then exit repeat
+            delay 0.25
+        end repeat
+        delay 0.5
+        set docRef to document 1
+        try
+            repaginate docRef
+        end try
+        try
+            update field (every field of docRef)
+        on error
+            try
+                set nFields to count of fields of docRef
+                repeat with i from 1 to nFields
+                    try
+                        update field (field i of docRef)
+                    end try
+                end repeat
+            end try
+        end try
+        try
+            repaginate docRef
+        end try
+        try
+            save as docRef file name outPosix file format format PDF
+        on error
+            save as docRef file name outHfs file format format PDF
+        end try
+        close docRef saving no
+        if (not wasRunning) and ((count of documents) is 0) then
+            quit saving no
+        end if
+    end tell
+end run
+""".strip()
+
+    try:
+        shutil.copy2(docx_path, staged_docx)
+        if staged_pdf.exists():
+            staged_pdf.unlink()
+        completed = subprocess.run(
+            ["osascript", "-", str(staged_docx), str(staged_pdf)],
+            input=applescript,
+            text=True,
+            capture_output=True,
+            timeout=240,
+        )
+        if completed.returncode != 0:
+            details = (completed.stderr or completed.stdout or "").strip()
+            raise RuntimeError(f"macOS Word export failed (exit {completed.returncode}): {details}")
+        if not staged_pdf.is_file() or staged_pdf.stat().st_size == 0:
+            raise RuntimeError(f"macOS Word export did not create {staged_pdf}")
+        pdf_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(staged_pdf, pdf_path)
+    finally:
+        for tmp_file in (staged_docx, staged_pdf):
+            try:
+                if tmp_file.exists():
+                    tmp_file.unlink()
+            except OSError:
+                pass
+        shutil.rmtree(stage_dir, ignore_errors=True)
+
+
+def _export_docx_via_windows_word(docx_path: Path, pdf_path: Path) -> None:
+    pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    ps_script = r"""
+param([string]$InDocx, [string]$OutPdf)
+$ErrorActionPreference = 'Stop'
+$word = New-Object -ComObject Word.Application
+$word.Visible = $false
+$word.DisplayAlerts = 0
+try {
+    $doc = $word.Documents.Open($InDocx, $false, $true)
+    $doc.Fields.Update() | Out-Null
+    $doc.Repaginate()
+    $doc.ExportAsFixedFormat($OutPdf, 17)
+    $doc.Close([ref]$false)
+} finally {
+    $word.Quit()
+}
+""".strip()
+    completed = subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            ps_script,
+            "-InDocx",
+            str(docx_path.resolve()),
+            "-OutPdf",
+            str(pdf_path.resolve()),
+        ],
+        text=True,
+        capture_output=True,
+        timeout=240,
+    )
+    if completed.returncode != 0 or not pdf_path.is_file():
+        details = (completed.stderr or completed.stdout or "").strip()
+        raise RuntimeError(f"Windows Word COM export failed: {details}")
+
+
+def _export_docx_via_libreoffice(soffice_bin: str, docx_path: Path, pdf_path: Path) -> None:
+    with tempfile.TemporaryDirectory(prefix="ba_vrp_lo_pdf_") as tmp_dir:
+        completed = subprocess.run(
+            [
+                soffice_bin,
+                "--headless",
+                "--norestore",
+                "--convert-to",
+                "pdf",
+                "--outdir",
+                tmp_dir,
+                str(docx_path),
+            ],
+            text=True,
+            capture_output=True,
+            timeout=240,
+        )
+        produced = Path(tmp_dir) / f"{docx_path.stem}.pdf"
+        if completed.returncode != 0 or not produced.is_file():
+            details = (completed.stderr or completed.stdout or "").strip()
+            raise RuntimeError(f"LibreOffice PDF export failed: {details}")
+        pdf_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(produced, pdf_path)
+
+
+def export_docx_to_word_pdf(docx_path: Path, pdf_path: Path, *, strict: bool = False) -> bool:
+    """Export an IU-formatted PDF directly from the built DOCX using Word or LibreOffice."""
+    errors: list[str] = []
+    if sys.platform == "darwin" and Path("/Applications/Microsoft Word.app").exists():
+        try:
+            _export_docx_via_macos_word(docx_path, pdf_path)
+            print(f"Built Word IU PDF (Microsoft Word): {pdf_path}")
+            return True
+        except Exception as exc:
+            errors.append(str(exc))
+    elif sys.platform == "win32" and shutil.which("powershell"):
+        try:
+            _export_docx_via_windows_word(docx_path, pdf_path)
+            print(f"Built Word IU PDF (Microsoft Word COM): {pdf_path}")
+            return True
+        except Exception as exc:
+            errors.append(str(exc))
+
+    soffice_bin = _find_libreoffice()
+    if soffice_bin:
+        try:
+            _export_docx_via_libreoffice(soffice_bin, docx_path, pdf_path)
+            print(f"Built Word IU PDF (LibreOffice): {pdf_path}")
+            return True
+        except Exception as exc:
+            errors.append(str(exc))
+
+    if errors:
+        msg = "Word-PDF export failed:\n- " + "\n- ".join(errors)
+        if strict:
+            raise RuntimeError(msg)
+        print(f"[WARN] {msg}", file=sys.stderr)
+        return False
+
+    msg = "[SKIP] Word-PDF export skipped (Microsoft Word / LibreOffice not installed); canonical XeLaTeX PDF remains active."
+    if strict:
+        raise RuntimeError(msg)
+    print(msg)
+    return False
+
+
 def main() -> int:
     args = parse_args()
     issues = validate_inputs(args.template, THESIS_SOURCES)
@@ -1319,6 +1539,9 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     document.save(args.output)
     print(f"Built {args.output}")
+    word_pdf_path = args.word_pdf_output or args.output.with_name(f"{args.output.stem}_IU_Word.pdf")
+    if args.require_word_pdf or (not args.no_pdf and not args.no_word_pdf):
+        export_docx_to_word_pdf(args.output, word_pdf_path, strict=args.require_word_pdf)
     if not args.no_pdf:
         latex_builder = ROOT / "scripts" / "build_thesis_latex.py"
         completed = subprocess.run(
