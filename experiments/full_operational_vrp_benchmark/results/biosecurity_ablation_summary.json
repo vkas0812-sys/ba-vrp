@@ -91,14 +91,14 @@
       "regime_label": "B3: Full BA-VRP (eps=50)",
       "feasible_count": 7,
       "total_instances": 7,
-      "mean_total_cost": 559.0,
-      "mean_travel_cost": 430.43,
-      "mean_wash_cost": 128.57,
-      "delta_cost_vs_B0_pct": 40.65,
-      "delta_cost_vs_B4_pct": -8.79,
-      "mean_true_omega_late": 42.98,
-      "delta_omega_vs_B0_pct": -45.43,
-      "mean_washes": 4.29,
+      "mean_total_cost": 557.86,
+      "mean_travel_cost": 433.57,
+      "mean_wash_cost": 124.29,
+      "delta_cost_vs_B0_pct": 40.34,
+      "delta_cost_vs_B4_pct": -8.99,
+      "mean_true_omega_late": 43.93,
+      "delta_omega_vs_B0_pct": -44.31,
+      "mean_washes": 4.14,
       "mean_trips": 5.71,
       "total_g3_dirty_viols": 0,
       "total_g6_zone_viols": 0,
@@ -194,17 +194,17 @@
       "regime_id": "B5_wscap1",
       "part": "C_G1_Stress",
       "regime_label": "B5: ws_cap=1 (eps=25)",
-      "feasible_count": 0,
+      "feasible_count": 1,
       "total_instances": 7,
-      "mean_total_cost": null,
-      "mean_travel_cost": null,
-      "mean_wash_cost": null,
-      "delta_cost_vs_B0_pct": null,
-      "delta_cost_vs_B4_pct": null,
-      "mean_true_omega_late": null,
-      "delta_omega_vs_B0_pct": null,
-      "mean_washes": null,
-      "mean_trips": null,
+      "mean_total_cost": 2575.0,
+      "mean_travel_cost": 455.0,
+      "mean_wash_cost": 120.0,
+      "delta_cost_vs_B0_pct": 597.83,
+      "delta_cost_vs_B4_pct": 350.96,
+      "mean_true_omega_late": 24.29,
+      "delta_omega_vs_B0_pct": -71.27,
+      "mean_washes": 4,
+      "mean_trips": 4,
       "total_g3_dirty_viols": 0,
       "total_g6_zone_viols": 0,
       "total_g2_eps25_viols": 0,
@@ -299,9 +299,9 @@
       "expost_g3_dirty_viols": 2,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 438,
+      "pool_size": 348,
       "milp_calls": 1,
-      "solve_s": 0.0215
+      "solve_s": 0.0118
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -326,9 +326,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3244,
+      "pool_size": 2481,
       "milp_calls": 1,
-      "solve_s": 0.1912
+      "solve_s": 0.0736
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -353,9 +353,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1013,
+      "pool_size": 751,
       "milp_calls": 1,
-      "solve_s": 0.04
+      "solve_s": 0.0157
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -382,7 +382,7 @@
       "transport_viols": 0,
       "pool_size": 91,
       "milp_calls": 0,
-      "solve_s": 0.0001
+      "solve_s": 0.0112
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -407,9 +407,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1013,
+      "pool_size": 751,
       "milp_calls": 1,
-      "solve_s": 0.0507
+      "solve_s": 0.0166
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -434,9 +434,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1013,
+      "pool_size": 751,
       "milp_calls": 1,
-      "solve_s": 0.0358
+      "solve_s": 0.0161
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -461,9 +461,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1087,
+      "pool_size": 810,
       "milp_calls": 1,
-      "solve_s": 0.0362
+      "solve_s": 0.0162
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -488,9 +488,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3244,
+      "pool_size": 2481,
       "milp_calls": 1,
-      "solve_s": 0.1742
+      "solve_s": 0.0706
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -515,9 +515,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 578,
+      "pool_size": 427,
       "milp_calls": 1,
-      "solve_s": 0.0127
+      "solve_s": 0.0046
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -542,9 +542,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 739,
-      "milp_calls": 1,
-      "solve_s": 0.0371
+      "pool_size": 814,
+      "milp_calls": 2,
+      "solve_s": 0.1158
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -569,9 +569,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1013,
+      "pool_size": 751,
       "milp_calls": 1,
-      "solve_s": 0.1498
+      "solve_s": 0.0486
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -596,9 +596,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1013,
+      "pool_size": 751,
       "milp_calls": 1,
-      "solve_s": 0.034
+      "solve_s": 0.0157
     },
     {
       "instance_label": "Inst #1 (n=8)",
@@ -623,9 +623,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 648,
+      "pool_size": 473,
       "milp_calls": 1,
-      "solve_s": 0.0386
+      "solve_s": 0.0132
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -650,9 +650,9 @@
       "expost_g3_dirty_viols": 3,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 220,
+      "pool_size": 124,
       "milp_calls": 1,
-      "solve_s": 0.0093
+      "solve_s": 0.0032
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -677,9 +677,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1684,
+      "pool_size": 851,
       "milp_calls": 1,
-      "solve_s": 0.0868
+      "solve_s": 0.0204
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -704,9 +704,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 575,
+      "pool_size": 335,
       "milp_calls": 1,
-      "solve_s": 0.0337
+      "solve_s": 0.007
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -733,7 +733,7 @@
       "transport_viols": 0,
       "pool_size": 38,
       "milp_calls": 0,
-      "solve_s": 0.0
+      "solve_s": 0.0039
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -758,9 +758,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 575,
+      "pool_size": 335,
       "milp_calls": 1,
-      "solve_s": 0.0163
+      "solve_s": 0.0046
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -785,9 +785,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 575,
+      "pool_size": 335,
       "milp_calls": 1,
-      "solve_s": 0.0178
+      "solve_s": 0.0052
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -812,9 +812,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 599,
+      "pool_size": 359,
       "milp_calls": 1,
-      "solve_s": 0.0186
+      "solve_s": 0.0055
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -839,9 +839,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1684,
+      "pool_size": 851,
       "milp_calls": 1,
-      "solve_s": 0.0805
+      "solve_s": 0.0196
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -866,9 +866,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 352,
+      "pool_size": 219,
       "milp_calls": 1,
-      "solve_s": 0.0092
+      "solve_s": 0.0032
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -893,9 +893,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 433,
-      "milp_calls": 1,
-      "solve_s": 0.0055
+      "pool_size": 468,
+      "milp_calls": 2,
+      "solve_s": 0.0376
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -920,9 +920,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 575,
-      "milp_calls": 1,
-      "solve_s": 0.0431
+      "pool_size": 626,
+      "milp_calls": 2,
+      "solve_s": 0.0769
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -947,9 +947,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 575,
+      "pool_size": 335,
       "milp_calls": 1,
-      "solve_s": 0.0174
+      "solve_s": 0.0057
     },
     {
       "instance_label": "Inst #2 (n=9)",
@@ -974,9 +974,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 330,
-      "milp_calls": 1,
-      "solve_s": 0.0027
+      "pool_size": 363,
+      "milp_calls": 2,
+      "solve_s": 0.0263
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1001,9 +1001,9 @@
       "expost_g3_dirty_viols": 3,
       "expost_g6_zone_viols": 1,
       "transport_viols": 0,
-      "pool_size": 515,
+      "pool_size": 311,
       "milp_calls": 1,
-      "solve_s": 0.0172
+      "solve_s": 0.0052
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1028,9 +1028,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 1,
       "transport_viols": 0,
-      "pool_size": 7096,
+      "pool_size": 4181,
       "milp_calls": 1,
-      "solve_s": 0.9747
+      "solve_s": 0.2964
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1055,9 +1055,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 918,
+      "pool_size": 568,
       "milp_calls": 1,
-      "solve_s": 0.0313
+      "solve_s": 0.009
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1084,7 +1084,7 @@
       "transport_viols": 0,
       "pool_size": 46,
       "milp_calls": 0,
-      "solve_s": 0.0001
+      "solve_s": 0.0057
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1109,9 +1109,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 918,
+      "pool_size": 568,
       "milp_calls": 1,
-      "solve_s": 0.0277
+      "solve_s": 0.0082
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1136,9 +1136,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 918,
+      "pool_size": 568,
       "milp_calls": 1,
-      "solve_s": 0.0209
+      "solve_s": 0.0064
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1163,9 +1163,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 938,
+      "pool_size": 588,
       "milp_calls": 1,
-      "solve_s": 0.0211
+      "solve_s": 0.007
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1190,9 +1190,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 7096,
+      "pool_size": 4181,
       "milp_calls": 1,
-      "solve_s": 0.7077
+      "solve_s": 0.2153
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1217,9 +1217,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 563,
+      "pool_size": 358,
       "milp_calls": 1,
-      "solve_s": 0.009
+      "solve_s": 0.0031
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1244,9 +1244,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 690,
-      "milp_calls": 1,
-      "solve_s": 0.0304
+      "pool_size": 733,
+      "milp_calls": 2,
+      "solve_s": 0.0851
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1271,9 +1271,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 918,
+      "pool_size": 568,
       "milp_calls": 1,
-      "solve_s": 0.1142
+      "solve_s": 0.0225
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1298,9 +1298,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 918,
+      "pool_size": 568,
       "milp_calls": 1,
-      "solve_s": 0.0206
+      "solve_s": 0.0063
     },
     {
       "instance_label": "Inst #3 (n=10)",
@@ -1325,9 +1325,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 488,
-      "milp_calls": 1,
-      "solve_s": 0.0111
+      "pool_size": 531,
+      "milp_calls": 2,
+      "solve_s": 0.0443
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1352,9 +1352,9 @@
       "expost_g3_dirty_viols": 3,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1070,
+      "pool_size": 820,
       "milp_calls": 1,
-      "solve_s": 0.0483
+      "solve_s": 0.0193
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1379,9 +1379,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 14600,
+      "pool_size": 10838,
       "milp_calls": 1,
-      "solve_s": 3.4068
+      "solve_s": 1.317
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1406,9 +1406,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1383,
+      "pool_size": 960,
       "milp_calls": 1,
-      "solve_s": 0.0508
+      "solve_s": 0.0174
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1435,7 +1435,7 @@
       "transport_viols": 0,
       "pool_size": 47,
       "milp_calls": 0,
-      "solve_s": 0.0001
+      "solve_s": 0.0081
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1460,9 +1460,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1383,
+      "pool_size": 960,
       "milp_calls": 1,
-      "solve_s": 0.0445
+      "solve_s": 0.0152
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1487,9 +1487,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1383,
+      "pool_size": 960,
       "milp_calls": 1,
-      "solve_s": 0.0328
+      "solve_s": 0.0119
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1514,9 +1514,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1467,
+      "pool_size": 1032,
       "milp_calls": 1,
-      "solve_s": 0.033
+      "solve_s": 0.0116
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1541,9 +1541,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 14600,
+      "pool_size": 10838,
       "milp_calls": 1,
-      "solve_s": 1.9847
+      "solve_s": 0.7579
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1568,9 +1568,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 800,
+      "pool_size": 560,
       "milp_calls": 1,
-      "solve_s": 0.0126
+      "solve_s": 0.0048
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1595,9 +1595,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1060,
-      "milp_calls": 1,
-      "solve_s": 0.0544
+      "pool_size": 1149,
+      "milp_calls": 2,
+      "solve_s": 0.1566
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1622,9 +1622,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1383,
+      "pool_size": 960,
       "milp_calls": 1,
-      "solve_s": 0.1819
+      "solve_s": 0.0538
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1649,9 +1649,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1383,
+      "pool_size": 960,
       "milp_calls": 1,
-      "solve_s": 0.0322
+      "solve_s": 0.0115
     },
     {
       "instance_label": "Inst #4 (n=11)",
@@ -1676,9 +1676,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 616,
-      "milp_calls": 1,
-      "solve_s": 0.0136
+      "pool_size": 683,
+      "milp_calls": 2,
+      "solve_s": 0.0617
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1703,9 +1703,9 @@
       "expost_g3_dirty_viols": 4,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 927,
+      "pool_size": 503,
       "milp_calls": 1,
-      "solve_s": 0.0309
+      "solve_s": 0.0134
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1730,9 +1730,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 12792,
+      "pool_size": 6716,
       "milp_calls": 1,
-      "solve_s": 1.7154
+      "solve_s": 0.3664
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1757,9 +1757,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3566,
+      "pool_size": 2159,
       "milp_calls": 1,
-      "solve_s": 0.1851
+      "solve_s": 0.0486
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1786,7 +1786,7 @@
       "transport_viols": 0,
       "pool_size": 152,
       "milp_calls": 0,
-      "solve_s": 0.0001
+      "solve_s": 0.0524
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1811,9 +1811,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3566,
+      "pool_size": 2159,
       "milp_calls": 1,
-      "solve_s": 0.1745
+      "solve_s": 0.0478
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1838,9 +1838,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3566,
+      "pool_size": 2159,
       "milp_calls": 1,
-      "solve_s": 0.1279
+      "solve_s": 0.0371
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1865,9 +1865,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3947,
+      "pool_size": 2430,
       "milp_calls": 1,
-      "solve_s": 0.1292
+      "solve_s": 0.037
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1892,9 +1892,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 12792,
+      "pool_size": 6716,
       "milp_calls": 1,
-      "solve_s": 1.1201
+      "solve_s": 0.2215
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1919,9 +1919,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1755,
+      "pool_size": 1075,
       "milp_calls": 1,
-      "solve_s": 0.0315
+      "solve_s": 0.0099
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1946,9 +1946,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 2658,
-      "milp_calls": 1,
-      "solve_s": 0.4075
+      "pool_size": 4159,
+      "milp_calls": 2,
+      "solve_s": 1.1325
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -1973,9 +1973,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3566,
+      "pool_size": 2159,
       "milp_calls": 1,
-      "solve_s": 0.2479
+      "solve_s": 0.0595
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -2000,9 +2000,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3566,
+      "pool_size": 2159,
       "milp_calls": 1,
-      "solve_s": 0.1553
+      "solve_s": 0.0366
     },
     {
       "instance_label": "Inst #5 (n=12)",
@@ -2027,9 +2027,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1333,
-      "milp_calls": 1,
-      "solve_s": 0.0084
+      "pool_size": 2157,
+      "milp_calls": 2,
+      "solve_s": 0.2618
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2054,9 +2054,9 @@
       "expost_g3_dirty_viols": 3,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 825,
+      "pool_size": 395,
       "milp_calls": 1,
-      "solve_s": 0.0411
+      "solve_s": 0.0072
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2081,9 +2081,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 12498,
+      "pool_size": 5728,
       "milp_calls": 1,
-      "solve_s": 1.708
+      "solve_s": 0.2957
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2108,9 +2108,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 870,
+      "pool_size": 697,
       "milp_calls": 1,
-      "solve_s": 0.027
+      "solve_s": 0.011
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2137,7 +2137,7 @@
       "transport_viols": 0,
       "pool_size": 37,
       "milp_calls": 0,
-      "solve_s": 0.0001
+      "solve_s": 0.0061
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2162,9 +2162,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 870,
+      "pool_size": 697,
       "milp_calls": 1,
-      "solve_s": 0.0223
+      "solve_s": 0.0088
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2189,9 +2189,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 870,
+      "pool_size": 697,
       "milp_calls": 1,
-      "solve_s": 0.0254
+      "solve_s": 0.0089
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2216,9 +2216,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 928,
+      "pool_size": 755,
       "milp_calls": 1,
-      "solve_s": 0.026
+      "solve_s": 0.0091
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2243,9 +2243,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 12498,
+      "pool_size": 5728,
       "milp_calls": 1,
-      "solve_s": 1.2489
+      "solve_s": 0.2464
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2270,9 +2270,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 574,
+      "pool_size": 435,
       "milp_calls": 1,
-      "solve_s": 0.0127
+      "solve_s": 0.0052
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2298,8 +2298,8 @@
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
       "pool_size": 726,
-      "milp_calls": 1,
-      "solve_s": 0.0232
+      "milp_calls": 2,
+      "solve_s": 0.0857
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2325,8 +2325,8 @@
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
       "pool_size": 870,
-      "milp_calls": 1,
-      "solve_s": 0.0287
+      "milp_calls": 2,
+      "solve_s": 0.1037
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2351,9 +2351,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 870,
+      "pool_size": 697,
       "milp_calls": 1,
-      "solve_s": 0.017
+      "solve_s": 0.0074
     },
     {
       "instance_label": "Inst #6 (n=13)",
@@ -2379,8 +2379,8 @@
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
       "pool_size": 334,
-      "milp_calls": 1,
-      "solve_s": 0.0037
+      "milp_calls": 2,
+      "solve_s": 0.025
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2405,9 +2405,9 @@
       "expost_g3_dirty_viols": 3,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 2001,
+      "pool_size": 1704,
       "milp_calls": 1,
-      "solve_s": 0.0755
+      "solve_s": 0.037
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2432,9 +2432,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 1,
       "transport_viols": 0,
-      "pool_size": 43600,
+      "pool_size": 35192,
       "milp_calls": 1,
-      "solve_s": 20.4397
+      "solve_s": 9.215
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2459,9 +2459,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3173,
+      "pool_size": 2244,
       "milp_calls": 1,
-      "solve_s": 0.1609
+      "solve_s": 0.0597
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2488,7 +2488,7 @@
       "transport_viols": 0,
       "pool_size": 28,
       "milp_calls": 0,
-      "solve_s": 0.0001
+      "solve_s": 0.0422
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2499,13 +2499,13 @@
       "part": "A_Progressive",
       "regime_label": "B3: Full BA-VRP (eps=50)",
       "feasible": true,
-      "travel_cost": 380.0,
-      "wash_cost": 150.0,
+      "travel_cost": 402.0,
+      "wash_cost": 120.0,
       "fleet_fixed_cost": 0.0,
-      "total_cost": 530.0,
-      "true_omega_late": 41.5933,
-      "epistemic_spread": 13.0374,
-      "n_washes": 5,
+      "total_cost": 522.0,
+      "true_omega_late": 48.2391,
+      "epistemic_spread": 21.3185,
+      "n_washes": 4,
       "n_trips": 5,
       "n_outsourced": 0,
       "expost_g1_viols": 0,
@@ -2513,9 +2513,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3173,
+      "pool_size": 2244,
       "milp_calls": 1,
-      "solve_s": 0.1254
+      "solve_s": 0.044
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2540,9 +2540,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3173,
+      "pool_size": 2244,
       "milp_calls": 1,
-      "solve_s": 0.1262
+      "solve_s": 0.0453
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2567,9 +2567,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3804,
+      "pool_size": 2730,
       "milp_calls": 1,
-      "solve_s": 0.1199
+      "solve_s": 0.0468
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2594,9 +2594,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 43600,
+      "pool_size": 35192,
       "milp_calls": 1,
-      "solve_s": 4.5535
+      "solve_s": 1.7247
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2621,9 +2621,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1474,
+      "pool_size": 1035,
       "milp_calls": 1,
-      "solve_s": 0.0258
+      "solve_s": 0.0092
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2633,24 +2633,24 @@
       "regime_id": "B5_wscap1",
       "part": "C_G1_Stress",
       "regime_label": "B5: ws_cap=1 (eps=25)",
-      "feasible": false,
-      "travel_cost": NaN,
-      "wash_cost": NaN,
-      "fleet_fixed_cost": NaN,
-      "total_cost": NaN,
-      "true_omega_late": NaN,
-      "epistemic_spread": NaN,
-      "n_washes": 0,
-      "n_trips": 0,
-      "n_outsourced": 0,
+      "feasible": true,
+      "travel_cost": 455.0,
+      "wash_cost": 120.0,
+      "fleet_fixed_cost": 2000.0,
+      "total_cost": 2575.0,
+      "true_omega_late": 24.2851,
+      "epistemic_spread": 17.8669,
+      "n_washes": 4,
+      "n_trips": 4,
+      "n_outsourced": 1,
       "expost_g1_viols": 0,
       "expost_g2_eps25_viols": 0,
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 2263,
-      "milp_calls": 1,
-      "solve_s": 0.0637
+      "pool_size": 2922,
+      "milp_calls": 2,
+      "solve_s": 0.5933
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2675,9 +2675,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3173,
+      "pool_size": 2244,
       "milp_calls": 1,
-      "solve_s": 0.2798
+      "solve_s": 0.0654
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2702,9 +2702,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 3173,
+      "pool_size": 2244,
       "milp_calls": 1,
-      "solve_s": 0.1217
+      "solve_s": 0.0607
     },
     {
       "instance_label": "Ch.4 Canon (n=12)",
@@ -2729,9 +2729,9 @@
       "expost_g3_dirty_viols": 0,
       "expost_g6_zone_viols": 0,
       "transport_viols": 0,
-      "pool_size": 1379,
+      "pool_size": 978,
       "milp_calls": 1,
-      "solve_s": 0.0312
+      "solve_s": 0.0122
     }
   ]
 }

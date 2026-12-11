@@ -13,6 +13,7 @@
 #include <iostream>
 #include <map>
 #include <numeric>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -69,7 +70,11 @@ inline uint64_t pack_mw_key(uint32_t mask, int wcode) {
 // Mix packed 64-bit DP keys so zero-wcode keys (20 trailing 0 bits) do not collide
 // on power-of-2 unordered_map bucket tables under libc++ identity std::hash<uint64_t>.
 struct SplitMix64Hash {
+    bool use_splitmix = true;
     std::size_t operator()(uint64_t x) const noexcept {
+        if (!use_splitmix) {
+            return static_cast<std::size_t>(x);
+        }
         x += 0x9e3779b97f4a7c15ULL;
         x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
         x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
@@ -78,9 +83,20 @@ struct SplitMix64Hash {
 };
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
+
+    bool use_splitmix = true;
+    bool use_delta_prune = true;
+    for (int ai = 1; ai < argc; ++ai) {
+        std::string arg(argv[ai]);
+        if (arg == "--no-splitmix") {
+            use_splitmix = false;
+        } else if (arg == "--no-delta-prune") {
+            use_delta_prune = false;
+        }
+    }
 
     int n_farms = 0, n_ws = 0, mode = 0, hor = 0, cap = 0, nveh = 0;
     int wcap = 0, ws_cap = 2, allow_depot_wash = 0, run_fixed_join = 0;
@@ -193,7 +209,7 @@ int main() {
     const std::int64_t delta_slack = (cap > 0 && nveh > 0)
         ? (static_cast<std::int64_t>(nveh) * cap - total_demand)
         : 0;
-    const int min_route_load = (run_fixed_join && all_nonneg_demands && cap > 0 && nveh > 0 && total_demand > 0)
+    const int min_route_load = (use_delta_prune && run_fixed_join && all_nonneg_demands && cap > 0 && nveh > 0 && total_demand > 0)
         ? static_cast<int>(std::max<std::int64_t>(0, static_cast<std::int64_t>(cap) - delta_slack))
         : 0;
 
@@ -221,8 +237,8 @@ int main() {
 
     std::vector<int> dense_head;
     std::vector<int> dense_completed;
-    std::unordered_map<uint64_t, int, SplitMix64Hash> head;
-    std::unordered_map<uint64_t, int, SplitMix64Hash> completed_head;
+    std::unordered_map<uint64_t, int, SplitMix64Hash> head(0, SplitMix64Hash{use_splitmix});
+    std::unordered_map<uint64_t, int, SplitMix64Hash> completed_head(0, SplitMix64Hash{use_splitmix});
     if (use_dense) {
         dense_head.assign(static_cast<std::size_t>(n_dense_keys), -1);
         dense_completed.assign(static_cast<std::size_t>(n_mw_states), -1);

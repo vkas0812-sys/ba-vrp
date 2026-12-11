@@ -50,7 +50,7 @@ Each phase consumes the exact mathematical output of its predecessor:
   - $V_{\text{farm}} = V_{\text{low}} \cup V_{\text{med}} \cup V_{\text{high}} = \{1, \dots, n\}$: Customer livestock farms stratified into Low (`F1`), Medium (`F2`), and High (`F3`, "red") biosecurity risk tiers.
   - $V_{\text{small}} \subseteq V_{\text{farm}}$: Rural-road farms accessible only by small-class trucks.
   - $W$: Pre-screened C&D wash-station sites, with **fixed active subset** $\bar{W} = \{w \in W : \bar{y}_w = 1\}$ operational on the planning day.
-- $N_{\text{virt}}$: Virtual node expansion duplicating each candidate station $w \in W$ into indexed visit-slot copies $\mathcal{W}_w^{\text{slot}} = \{w^{(1)}, \dots, w^{(\text{ws\_cap})}\}$ (active whenever $\bar{y}_w = 1$) so a vehicle or fleet can revisit an active wash station without single-node MTZ subtour-elimination conflict (Lean 4 Theorems 6–7).
+- $N_{\text{virt}}$: Virtual node expansion separating each trip's home-depot departure and return copies $\text{start}(m), \text{end}(m) \in N_{\text{virt}}$ and duplicating each candidate station $w \in W$ into indexed visit-slot copies $\mathcal{W}_w^{\text{slot}} = \{w^{(1)}, \dots, w^{(\text{ws\_cap})}\}$ (active whenever $\bar{y}_w = 1$) so a vehicle or fleet can revisit an active wash station without single-node MTZ subtour-elimination conflict (Lean 4 Theorems 6–7).
 - $K = \{1, \dots, |K|\}$: Available physical trucks, partitioned into owned internal types and optional outsourced trucks; $T = \{1, \dots, |T|\}$: daily trip slots per truck; $M_{\text{veh}} = K \times T$: virtual vehicle trips.
 - $\mathcal{R}$: Set of all elementary biosecure vehicle routes satisfying operational and contamination-memory rules over $\bar{W}$.
 
@@ -124,10 +124,10 @@ Along any route $r = (v_0, v_1, \dots, v_L)$ with $v_0, v_L \in V_{\text{depot}}
 1. **Depot Departure:** $\rho_0 = s_{\text{clean}} = 0.150$, $z_0 = 0$.
 2. **Natural Exponential Decay Along Travel Arc $(u, v)$:**
    $$\rho_{\text{arr}}(u \to v) = \rho_u \cdot e^{-\lambda d_{uv}}, \qquad \lambda = 0.005 \tag{4.2}$$
-   *(Under constant average provincial truck speed $\bar{v}$, distance-indexed decay $e^{-\lambda d_{uv}}$ is isomorphic to exposure-time decay $e^{-\tilde{\lambda} t_{uv}}$ with $\tilde{\lambda} = \lambda \bar{v}$; explicit idle/dwell-time inactivation is noted in Section 6.3.)*
+   *(Under constant average provincial truck speed $\bar{v}$, distance-indexed decay $e^{-\lambda d_{uv}}$ is isomorphic to exposure-time decay $e^{-\tilde{\lambda} t_{uv}}$ with $\tilde{\lambda} = \lambda \bar{v}$; explicit idle/dwell-time inactivation is noted in Section 6.3. In the extended multi-depot nine-constraint suites of Sections 5.9.2 and 5.9.4–5.9.5 (`route_engine_9c.py` / `validator.py`), arcs departing a farm $u \in V_{\text{farm}}$ whose origin or destination zone belongs to a high-density swine corridor apply an additional corridor uplift $\rho \leftarrow \rho \oplus \min(1, \kappa_{\text{GIS}}\, g_u)$ with $\kappa_{\text{GIS}} = 0.35$, whereas canonical single-mill benchmarks in Sections 5.2–5.9.1 set $\kappa_{\text{GIS}} = 0$.)*
 3. **Arc Biosecurity Exposure Entering Farm $j \in V_{\text{farm}}$ and Depot Return Risk:**
    $$R_{uj}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to j) \cdot g_j \cdot \text{Sus}_j, \qquad R_{u,d}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to d) \tag{4.3}$$
-   *(In the continuous memory model `(4.3)`, upstream viral load is already carried by $\rho_{\text{arr}}(u \to j)$, so the destination transmission multiplier uses receiving-farm factors $g_j \cdot \text{Sus}_j$—matching `GS_vec[j]` in `independent_validator.py`—whereas the memoryless static ablation below pairs departing-farm shedding $s_i g_i$ with receiving susceptibility $\text{Sus}_j$.)*
+   *(In the continuous memory model `(4.3)`, upstream viral load is already carried by $\rho_{\text{arr}}(u \to j)$, so the destination transmission multiplier uses receiving-farm factors $g_j \cdot \text{Sus}_j$—matching `GS_vec[j]` in `independent_validator.py`—whereas $R_{u,d}(\rho_u)$ sets $g_d \cdot \text{Sus}_d \equiv 1$ to enforce maximal contamination protection at the central feed mill, and the memoryless static ablation below pairs departing-farm shedding $s_i g_i$ with receiving susceptibility $\text{Sus}_j$. The epidemiological trade-off between this receiving-farm multiplier and a source-separated risk kernel (`M1`) is audited quantitatively in Section 6.3.3.)*
 4. **Bounded Algebraic-Sum Contamination Accumulation at Visited Farm $j \in V_{\text{farm}}$ (Lean 4 Theorem 13):**
    $$
    \begin{aligned}
@@ -200,6 +200,7 @@ $$\min \quad \Omega(x) = \max_{m \in M_{\text{veh}},\, (i,j) \in E:\, x_{ij}^m =
    $$
    \begin{aligned}
    q_i^c \le u_{i,m}^c &\le Q_m^c \quad (c \in \{\text{piglet}, \text{adult}\}), \qquad 0 \le u_{i,m}^{\text{tot}} \le Q_m^{\text{total}}, \\
+   u_{\text{start}(m), m}^{\text{tot}} &\ge \sum_{i \in V_{\text{farm}}} \bigl(q_i^{\text{piglet}} + q_i^{\text{adult}}\bigr) \sum_{j \in N_{\text{virt}}} x_{ij}^m, \\
    u_{j,m}^c &\ge u_{i,m}^c + q_j^c - Q_m^c(1 - x_{ij}^m), \\
    u_{j,m}^{\text{tot}} &\ge u_{i,m}^{\text{tot}} + q_j^{\text{backhaul}} - (q_j^{\text{piglet}} + q_j^{\text{adult}}) - Q_m^{\text{total}}(1 - x_{ij}^m)
    \end{aligned} \tag{4.10}
@@ -213,8 +214,8 @@ $$\min \quad \Omega(x) = \max_{m \in M_{\text{veh}},\, (i,j) \in E:\, x_{ij}^m =
    $$
    \begin{aligned}
    \sum_{m \in M_{\text{veh}}} \sum_{j \in N_{\text{virt}}} x_{ij}^m &= 1 \qquad \forall i \in V_{\text{farm}}, \\
-   \sum_{j \in N_{\text{virt}}} x_{\text{start}(m), j}^m &\le 1 \qquad \forall m \in M_{\text{veh}}, \\
-   \sum_{i \in N_{\text{virt}}} x_{ij}^m &= \sum_{l \in N_{\text{virt}}} x_{jl}^m \qquad \forall j \in N_{\text{virt}},\; m \in M_{\text{veh}}
+   \sum_{j \in N_{\text{virt}}} x_{\text{start}(m), j}^m &= \sum_{i \in N_{\text{virt}}} x_{i, \text{end}(m)}^m \le 1 \qquad \forall m \in M_{\text{veh}}, \\
+   \sum_{i \in N_{\text{virt}}} x_{ij}^m &= \sum_{l \in N_{\text{virt}}} x_{jl}^m \qquad \forall j \in N_{\text{virt}} \setminus \{\text{start}(m), \text{end}(m)\},\; m \in M_{\text{veh}}
    \end{aligned} \tag{4.12}
    $$
 
@@ -243,7 +244,7 @@ $$
 \end{aligned} \tag{4.14}
 $$
 
-where $a_{ir} \in \{0,1\}$ indicates whether route $r$ serves farm $i$, $w_{hr} \in \{0,1,2\}$ counts wash visits of route $r$ at active station $h \in \bar{W}$, $c_r$ is the exact route cost, and $\omega_r = \max_{(u,v) \in r} R_{uv}(\rho_u)$ is its exact peak arc biosecurity risk.
+where $a_{ir} \in \{0,1\}$ indicates whether route $r$ serves farm $i$, $w_{hr} \in \{0,1,2\}$ counts wash visits of route $r$ at active station $h \in \bar{W}$, $c_r$ is the exact route cost, and $\omega_r = \max_{(u,v) \in r} R_{uv}(\rho_u)$ is its exact peak arc biosecurity risk. For multi-depot, multi-trip instances (`Sections 5.9.2, 5.9.4–5.9.5`), the master problem additionally enforces per-vehicle-group trip-count and shift-duration bounds alongside exact `G8` multi-trip reload packing verification (via lazy no-good cuts in SP-MILP and exact multi-trip packing backup in `A2-Profile-9C`, `solvers_eps_and_a2.py`).
 
 ### 4.5.2 Exact Zero-MILP Solver for Small-to-Medium Instances (`A2-Profile`)
 
@@ -265,7 +266,7 @@ When $n \ge 20$ exceeds the $O(2^n)$ bitmask cover-join memory/time envelope, **
 
 ## 4.6 Canonical Benchmark Dataset Tables
 
-Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json`, represented on a **calibrated synthetic planar provincial grid** preserving realistic Vietnamese regional distances and East/West biosecurity zoning rather than raw road-network GPS telemetry) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55, 100` suites in Chapter 5. For head-to-head solver benchmarking in Chapter 5 (`Exp 2` and `Track 1A/1B`), the canonical instance uses the single-mill reduction ($|D| = 1$, capacity $Q = 40$ or $Q = 100$ on `ba_n12_s01`), while multi-depot coordination and heterogeneous fleet capacities (`3 t / 4 t / 6 t`) are evaluated directly in `Exp 4`, Section 5.5.3, Section 5.6, and `independent_validator.py`.
+Tables 4.1–4.5 document the canonical 12-farm provincial benchmark parameters (`ch4_cg_instance.json`, represented on a **calibrated synthetic planar provincial grid** preserving realistic Vietnamese regional distances and East/West biosecurity zoning rather than raw road-network GPS telemetry) used alongside the expanded $M = 55$ (`n = 12, 16, 20`) and Solomon `n = 35, 55, 100` suites in Chapter 5. For head-to-head solver benchmarking in Chapter 5 (`Exp 2` and `Track 1A/1B`), the canonical instance uses the single-mill reduction ($|D| = 1$, capacity $Q = 40$ or $Q = 100$ on `ba_n12_s01`), while multi-depot coordination and heterogeneous fleet capacities (`3 t / 4 t / 6 t`) are evaluated directly in `Exp 4`, Section 5.5.3, Section 5.6, and `independent_validator.py`. In the full multi-depot nine-constraint suite (`vrp9_ch4_canonical_n12`, `generate_benchmark.py`), Table 4.1's normalised planar coordinates $(X, Y)$ are mapped onto a `[0, 100]^2` km provincial grid via $(\text{round}(50 + 8X),\, \text{round}(50 + 10Y))$, with travel cost and transit duration evaluated using integer-truncated Euclidean distances $\lfloor d_{uv} \rfloor$ while exponential pathogen decay $e^{-\lambda d_{uv}}$ uses exact continuous $d_{uv}$.
 
 Table 4.1. Calibrated synthetic planar provincial network layout, biosecurity risk tiers, and rural road-access rules.
 
@@ -347,4 +348,5 @@ Table 4.5. Operational cost, time, and biosecurity system constants for Fixed-St
 | $t_{\text{wash}}, t_{\text{service}}, t_{\text{reload}}$ | Wash stop, farm service, and depot reload buffer | **20, 10, 30** | Minutes |
 | $\text{ws\_cap}, w_{\max}$ | Per-station slot cap & max washes per route | **2–4, 2** | Visits / station & washes / route |
 | $\lambda$ | Natural exponential pathogen decay rate | **0.005** | $\text{km}^{-1}$ |
+| $\kappa_{\text{GIS}}$ | Optional high-density zone corridor uplift factor | **0** / **0.35** | `0` canonical `§5.2–5.9.1`; `0.35` multi-depot 9C `§5.9.2, §5.9.4–5.9.5` |
 | $\alpha$ | Default right $\alpha$-cut level (swept over $[0, 1]$ in Ch. 5) | **0.80** | Credibility / upper-cut parameter |
