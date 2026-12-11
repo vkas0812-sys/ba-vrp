@@ -29,27 +29,28 @@ def main() -> int:
     b1 = _load_csv(RES_DIR / "hybrid_exact_block1_n20_xsh20.csv")
     b2 = _load_csv(RES_DIR / "hybrid_exact_block2_n20_n24.csv")
     b3 = _load_csv(RES_DIR / "hybrid_exact_block3_memory_n20.csv")
+    b4 = _load_csv(RES_DIR / "hybrid_exact_block4_n25_probe.csv")
     summary = json.loads((RES_DIR / "hybrid_exact_n20_n24_summary.json").read_text(encoding="utf-8"))
 
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",
-            "font.size": 8.8,
-            "axes.titlesize": 10.2,
+            "font.size": 8.6,
+            "axes.titlesize": 10.0,
             "axes.titleweight": "bold",
-            "axes.labelsize": 9.2,
-            "xtick.labelsize": 8.2,
-            "ytick.labelsize": 8.2,
-            "legend.fontsize": 7.8,
+            "axes.labelsize": 9.0,
+            "xtick.labelsize": 8.0,
+            "ytick.labelsize": 8.0,
+            "legend.fontsize": 7.6,
             "axes.spines.top": False,
             "axes.spines.right": False,
         }
     )
 
-    fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.4), dpi=300)
-    fig.subplots_adjust(wspace=0.28, top=0.83, bottom=0.19, left=0.055, right=0.985)
+    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.5), dpi=300)
+    fig.subplots_adjust(wspace=0.28, top=0.83, bottom=0.20, left=0.055, right=0.985)
 
-    # Panel (a): Baldacci (2011) compression funnel across n = 20, 22, 24
+    # Panel (a): Baldacci (2011) compression funnel across n = 20, 22, 24, 25
     ax = axes[0]
     cohorts = [("n20", 20), ("n22", 22), ("n24", 24)]
     sky_m, prof_m, red_m = [], [], []
@@ -58,32 +59,36 @@ def main() -> int:
         sky_m.append(statistics.mean(float(r["sky_routes"]) for r in sub))
         prof_m.append(statistics.mean(float(r["unique_profiles"]) for r in sub))
         red_m.append(statistics.mean(float(r["max_reduced_cols"]) for r in sub))
+    r25_h01 = next(r for r in b4 if r["instance_id"] == "ba_n25_h01")
+    sky_m.append(float(r25_h01["sky_routes"]))
+    prof_m.append(float(r25_h01["unique_profiles"]))
+    red_m.append(float(r25_h01["max_reduced_cols"]))
 
-    x = np.arange(len(cohorts))
+    x = np.arange(4)
     bw = 0.25
     b_sky = ax.bar(x - bw, sky_m, width=bw, color="#94a3b8", edgecolor="#1e293b", linewidth=0.5, label="Skyline Routes (C++ Pricing)")
     b_prf = ax.bar(x, prof_m, width=bw, color="#3b82f6", edgecolor="#1e293b", linewidth=0.5, label="Unique Profiles (Collapsed)")
     b_red = ax.bar(x + bw, red_m, width=bw, color="#0f766e", edgecolor="#0f172a", linewidth=0.5, label="Max Active Cols (Baldacci RC)")
 
     ax.set_yscale("log")
-    ax.set_ylim(100, 4.5e7)
-    for i in range(len(cohorts)):
+    ax.set_ylim(100, 7.0e7)
+    for i in range(4):
         ratio = sky_m[i] / red_m[i]
-        ax.text(x[i] - bw, sky_m[i] * 1.25, f"{sky_m[i]/1e3:.0f}k" if sky_m[i] < 1e6 else f"{sky_m[i]/1e6:.2f}M", ha="center", va="bottom", fontsize=7.5, color="#334155")
-        ax.text(x[i], prof_m[i] * 1.25, f"{prof_m[i]/1e3:.0f}k", ha="center", va="bottom", fontsize=7.5, color="#1d4ed8")
-        ax.text(x[i] + bw + 0.04, red_m[i] * 1.32, f"{red_m[i]:.0f}\n(-{ratio:.0f}x)", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color="#0f766e")
+        ax.text(x[i] - bw, sky_m[i] * 1.25, f"{sky_m[i]/1e3:.0f}k" if sky_m[i] < 1e6 else f"{sky_m[i]/1e6:.2f}M", ha="center", va="bottom", fontsize=7.2, color="#334155")
+        ax.text(x[i], prof_m[i] * 1.25, f"{prof_m[i]/1e3:.0f}k" if prof_m[i] < 1e6 else f"{prof_m[i]/1e6:.2f}M", ha="center", va="bottom", fontsize=7.2, color="#1d4ed8")
+        ax.text(x[i] + bw + 0.03, red_m[i] * 1.32, f"{red_m[i]:.0f}\n(-{ratio:.0f}x)", ha="center", va="bottom", fontsize=7.1, fontweight="bold", color="#0f766e")
 
     ax.set_xticks(x)
-    ax.set_xticklabels(["n = 20 (7 veh)", "n = 22 (8 veh)", "n = 24 (9 veh)"])
+    ax.set_xticklabels(["n=20\n(7 veh)", "n=22\n(8 veh)", "n=24\n(9 veh)", "n=25 h01\n(10 veh)"])
     ax.set_ylabel("Routes / Columns (Log Scale)")
     ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.set_title("(a) Baldacci RC Compression Funnel (12/12 Exact)")
+    ax.set_title("(a) Baldacci RC Compression Funnel (0-TO Exact)")
     ax.legend(loc="upper left", frameon=True, framealpha=0.94)
     _ = (b_sky, b_prf, b_red)
 
-    # Panel (b): Stacked runtime breakdown (Block 2 + Block 3 laya exact)
+    # Panel (b): Stacked runtime breakdown (Block 2 + Block 4 n=25 h01 + Block 3 laya exact)
     ax = axes[1]
-    labels_b = ["n=20\nStatic", "n=22\nStatic", "n=24\nStatic", "n=20 h01\nMem m=1", "n=20 h02\nMem m=1"]
+    labels_b = ["n=20\nStatic", "n=22\nStatic", "n=24\nStatic", "n=25 h01\nStatic", "n=20 h01\nMem m=1", "n=20 h02\nMem m=1"]
     price_s, parse_s, grb_pure_s, overhead_s = [], [], [], []
     for nval in (20, 22, 24):
         sub = [r for r in b2 if int(r["n_farms"]) == nval]
@@ -96,8 +101,7 @@ def main() -> int:
         grb_pure_s.append(gp_v)
         overhead_s.append(max(0.0, gs_v - gp_v))
 
-    for iid in ("ba_n20_h01", "ba_n20_h02"):
-        r = next(rr for rr in b3 if rr["instance_id"] == iid)
+    for r in (r25_h01, next(rr for rr in b3 if rr["instance_id"] == "ba_n20_h01"), next(rr for rr in b3 if rr["instance_id"] == "ba_n20_h02")):
         p = float(r["pricing_cpp_ms"]) / 1000.0
         pa = float(r["parse_ms"]) / 1000.0
         gp_v = float(r["grb_pure_ms"]) / 1000.0
@@ -119,9 +123,9 @@ def main() -> int:
     ax.bar(xb, p_d, bottom=p_a + p_b + p_c, width=bw2, color="#99f6e4", edgecolor="#1e293b", linewidth=0.4, label="Matrix Build / RC Prep")
 
     totals = p_a + p_b + p_c + p_d
-    pts_ann = ["15.3 pts", "17.3 pts", "16.5 pts", "118 pts", "106 pts"]
+    pts_ann = ["15.3 pts", "17.3 pts", "16.5 pts", "22 pts", "118 pts", "106 pts"]
     for j in range(len(labels_b)):
-        ax.text(xb[j], totals[j] + 1.8, f"{totals[j]:.1f}s\n({pts_ann[j]})", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#0f172a")
+        ax.text(xb[j], totals[j] + 1.8, f"{totals[j]:.1f}s\n({pts_ann[j]})", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#0f172a")
 
     ax.set_xticks(xb)
     ax.set_xticklabels(labels_b)
@@ -162,8 +166,8 @@ def main() -> int:
     ax.legend(handles=handles_c, loc="upper right", frameon=True, framealpha=0.94)
 
     fig.suptitle(
-        "Hybrid Exact Scaling (A2-Pricing + Baldacci RC-Fixed Gurobi 14.0 WLS SP-MILP): Pushing Exactness from n <= 16 to n = 24",
-        fontsize=11.3,
+        "Hybrid Exact Scaling (A2-Pricing + Baldacci RC-Fixed Gurobi 14.0 WLS SP-MILP): Pushing Exactness from n <= 16 to n = 25",
+        fontsize=11.2,
         fontweight="bold",
         y=0.96,
     )

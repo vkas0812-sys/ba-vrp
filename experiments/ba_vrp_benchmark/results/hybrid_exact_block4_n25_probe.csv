@@ -1,0 +1,3 @@
+instance_id,n_farms,geometry_kind,nveh,complete_exact,total_labels,raw_routes,sky_routes,unique_profiles,max_collapsed_cols,max_reduced_cols,rc_zero_gap_hits,pareto_pts,sp_solves,grb_timeouts,peak_child_rss_gib,pricing_cpp_ms,parse_ms,grb_pure_ms,grb_sweep_total_ms,hybrid_total_ms
+ba_n25_h01,25,uniform,10,True,56305575,28003699,4367321,1311417,1311417,2184,1,22,24,0,4.163,17799.47,3759.16,38988.28,59746.91,81305.54
+ba_n25_h02,25,clustered,10,True,63463794,28718633,4268166,1300473,1300473,933223,6,14,16,2,4.994,18672.44,3468.39,100876.15,114772.17,136913.0

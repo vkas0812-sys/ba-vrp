@@ -16,7 +16,9 @@ Lagrangian Reduced-Cost variable elimination unlocks certified exact Pareto fron
 from __future__ import annotations
 
 import os
+import resource
 import signal
+import tempfile
 
 for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_var] = "1"
@@ -36,8 +38,16 @@ import time
 from typing import Any
 import warnings
 
-import gurobipy as gp
-from gurobipy import GRB
+try:
+    import gurobipy as gp
+    from gurobipy import GRB
+
+    HAS_GUROBIPY = True
+except ImportError:
+    gp = None  # type: ignore[assignment]
+    GRB = None  # type: ignore[assignment]
+    HAS_GUROBIPY = False
+
 import numpy as np
 from scipy.sparse import coo_matrix
 
@@ -161,10 +171,7 @@ def run_hybrid_a2_gurobi(
         lines.append(f"{sc_d['sc']} {sc_d['dH']}")
 
     t_price0 = time.perf_counter()
-    proc = subprocess.run([str(BIN_MAIN)], input="\n".join(lines) + "\n", text=True, capture_output=True, check=True)
-    pricing_wall_ms = (time.perf_counter() - t_price0) * 1000.0
-
-    t_parse0 = time.perf_counter()
+    t_parse0 = t_price0
     total_labels = raw_routes = 0
     pricing_cpp_ms = 0.0
     complete = False
@@ -175,21 +182,54 @@ def run_hybrid_a2_gurobi(
     omegas_l: list[float] = []
     raw_tails: list[str] = []
 
-    for ln in proc.stdout.splitlines():
-        if ln.startswith("ROUTE "):
-            pts = ln.split(None, 6)
-            masks_l.append(int(pts[2]))
-            wcodes_l.append(int(pts[3]))
-            costs_l.append(int(pts[4]))
-            om_val = float(int(round(float(pts[5])))) if mode == 0 else float(pts[5])
-            omegas_l.append(om_val)
-            raw_tails.append(pts[6])
-        elif ln.startswith("STATS "):
-            pts = ln.split()
-            total_labels = int(pts[1])
-            raw_routes = int(pts[2])
-            pricing_cpp_ms = float(pts[4])
-            complete = (int(pts[7]) == 1)
+    if nf >= 24:
+        with tempfile.NamedTemporaryFile(mode="w+", suffix=".txt", prefix="bavrp_routes_", encoding="utf-8", delete=True) as tmp_f:
+            subprocess.run(
+                [str(BIN_MAIN)],
+                input="\n".join(lines) + "\n",
+                text=True,
+                stdout=tmp_f,
+                check=True,
+            )
+            pricing_wall_ms = (time.perf_counter() - t_price0) * 1000.0
+            t_parse0 = time.perf_counter()
+            tmp_f.seek(0)
+            for ln in tmp_f:
+                if ln.startswith("ROUTE "):
+                    pts = ln.split(None, 6)
+                    masks_l.append(int(pts[2]))
+                    wcodes_l.append(int(pts[3]))
+                    costs_l.append(int(pts[4]))
+                    om_val = float(int(round(float(pts[5])))) if mode == 0 else float(pts[5])
+                    omegas_l.append(om_val)
+                    raw_tails.append(pts[6].rstrip("\n"))
+                elif ln.startswith("STATS "):
+                    pts = ln.split()
+                    total_labels = int(pts[1])
+                    raw_routes = int(pts[2])
+                    pricing_cpp_ms = float(pts[4])
+                    complete = (int(pts[7]) == 1)
+    else:
+        proc = subprocess.run([str(BIN_MAIN)], input="\n".join(lines) + "\n", text=True, capture_output=True, check=True)
+        pricing_wall_ms = (time.perf_counter() - t_price0) * 1000.0
+        t_parse0 = time.perf_counter()
+        for ln in proc.stdout.splitlines():
+            if ln.startswith("ROUTE "):
+                pts = ln.split(None, 6)
+                masks_l.append(int(pts[2]))
+                wcodes_l.append(int(pts[3]))
+                costs_l.append(int(pts[4]))
+                om_val = float(int(round(float(pts[5])))) if mode == 0 else float(pts[5])
+                omegas_l.append(om_val)
+                raw_tails.append(pts[6])
+            elif ln.startswith("STATS "):
+                pts = ln.split()
+                total_labels = int(pts[1])
+                raw_routes = int(pts[2])
+                pricing_cpp_ms = float(pts[4])
+                complete = (int(pts[7]) == 1)
+
+    peak_child_rss_gib = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / (1024 ** 3)
 
     n_sky = len(masks_l)
     if n_sky == 0:
@@ -206,6 +246,7 @@ def run_hybrid_a2_gurobi(
             "grb_timeouts": 0,
             "pricing_cpp_ms": pricing_cpp_ms,
             "pricing_wall_ms": pricing_wall_ms,
+            "peak_child_rss_gib": round(peak_child_rss_gib, 3),
             "parse_ms": (time.perf_counter() - t_parse0) * 1000.0,
             "grb_pure_ms": 0.0,
             "grb_sweep_total_ms": 0.0,
@@ -544,6 +585,7 @@ def run_hybrid_a2_gurobi(
         "grb_timeouts": grb_timeouts,
         "pricing_cpp_ms": pricing_cpp_ms,
         "pricing_wall_ms": pricing_wall_ms,
+        "peak_child_rss_gib": round(peak_child_rss_gib, 3),
         "parse_ms": parse_ms,
         "grb_pure_ms": grb_pure_ms,
         "grb_sweep_total_ms": grb_sweep_total_ms,
@@ -575,9 +617,20 @@ def main(argv: list[str] | None = None) -> int:
     global GRB_ENV
     parser = argparse.ArgumentParser(description="Hybrid Exact A2-Pricing + Baldacci RC-Fixed Gurobi WLS scaling")
     parser.add_argument("--out-dir", type=Path, default=HERE / "results", help="Output directory for CSV/JSON")
+    parser.add_argument("--include-n25-probe", action="store_true", help="Also run Block 4 n=25 physical-RAM limit probe (seeds 25101, 25102)")
+    parser.add_argument("--dry-run-ci", action="store_true", help="Run dependency-free C++ pricing smoke check without Gurobi or overwriting results/")
     args = parser.parse_args(argv)
     out_dir = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.dry_run_ci or not HAS_GUROBIPY:
+        if not args.dry_run_ci and not HAS_GUROBIPY:
+            print("[SKIP] gurobipy not installed; executing C++17 A2-Profile n=16 pricing sanity check.", flush=True)
+        inst = json.loads((SUITE_DIR / "ba_n16_s01.json").read_text(encoding="utf-8"))
+        ref_f, ref_ok, ref_p, ref_j = run_a2_full_reference(inst, inst["fixed_active_ws"], mode=0, eps_max=100.0)
+        assert ref_ok and len(ref_f) == 11, f"CI pricing smoke check failed: ok={ref_ok} pts={len(ref_f)}"
+        print(f"[DRY-RUN-CI PASS] ba_n16_s01 A2-Profile 11/11 pts in {ref_p + ref_j:.1f} ms", flush=True)
+        return 0
 
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     try:
@@ -782,6 +835,54 @@ def main(argv: list[str] | None = None) -> int:
                 "hybrid_total_ms": safe_stats([float(r["hybrid_total_ms"]) for r in sub]),
             }
 
+        b4_rows: list[dict[str, Any]] = []
+        if args.include_n25_probe:
+            print("\n=== BLOCK 4: Physical-Memory Limit Probe n=25 (mode=0, max_labels=85M, TL=30s) ===", flush=True)
+            b4_csv_path = out_dir / "hybrid_exact_block4_n25_probe.csv"
+            b4_fields = [
+                "instance_id", "n_farms", "geometry_kind", "nveh", "complete_exact", "total_labels",
+                "raw_routes", "sky_routes", "unique_profiles", "max_collapsed_cols", "max_reduced_cols",
+                "rc_zero_gap_hits", "pareto_pts", "sp_solves", "grb_timeouts", "peak_child_rss_gib",
+                "pricing_cpp_ms", "parse_ms", "grb_pure_ms", "grb_sweep_total_ms", "hybrid_total_ms",
+            ]
+            b4_summary_rows: list[dict[str, Any]] = []
+            with b4_csv_path.open("w", newline="", encoding="utf-8") as b4_fh:
+                b4_writer = csv.DictWriter(b4_fh, fieldnames=b4_fields)
+                b4_writer.writeheader()
+                b4_fh.flush()
+                for k_idx, (kind, seed) in enumerate((("uniform", 25101), ("clustered", 25102)), 1):
+                    inst25 = make_scaling_instance(25, kind, seed, 10, 8, 7, k_idx)
+                    hyb25 = run_hybrid_a2_gurobi(
+                        inst25, inst25["fixed_active_ws"], mode=0, eps_max=100.0, max_labels=85_000_000, mip_time_limit_s=30.0
+                    )
+                    row = {
+                        "instance_id": inst25["instance_id"],
+                        "n_farms": 25,
+                        "geometry_kind": kind,
+                        "nveh": 10,
+                        "complete_exact": hyb25["complete"],
+                        "total_labels": hyb25["total_labels"],
+                        "raw_routes": hyb25["raw_routes"],
+                        "sky_routes": hyb25["sky_routes"],
+                        "unique_profiles": hyb25["unique_profiles"],
+                        "max_collapsed_cols": hyb25["max_collapsed_cols"],
+                        "max_reduced_cols": hyb25["max_reduced_cols"],
+                        "rc_zero_gap_hits": hyb25["rc_zero_gap_hits"],
+                        "pareto_pts": len(hyb25["front"]),
+                        "sp_solves": hyb25["sp_solves"],
+                        "grb_timeouts": hyb25["grb_timeouts"],
+                        "peak_child_rss_gib": hyb25["peak_child_rss_gib"],
+                        "pricing_cpp_ms": round(hyb25["pricing_cpp_ms"], 2),
+                        "parse_ms": round(hyb25["parse_ms"], 2),
+                        "grb_pure_ms": round(hyb25["grb_pure_ms"], 2),
+                        "grb_sweep_total_ms": round(hyb25["grb_sweep_total_ms"], 2),
+                        "hybrid_total_ms": round(hyb25["hybrid_total_ms"], 2),
+                    }
+                    b4_rows.append(row)
+                    b4_summary_rows.append({**row, "front": hyb25["front"]})
+                    b4_writer.writerow(row)
+                    b4_fh.flush()
+
         summary = {
             "versions": {"gurobi": grb_ver, "threads": 1, "binary": BIN_MAIN.name},
             "block1_n20_xsh20": {
@@ -810,6 +911,19 @@ def main(argv: list[str] | None = None) -> int:
                 "rows": b3_rows,
             },
         }
+        if b4_rows:
+            summary["block4_n25_limit_probe"] = {
+                "instances": len(b4_rows),
+                "complete_pricing_count": sum(1 for r in b4_rows if r["complete_exact"]),
+                "zero_timeout_exact_count": sum(1 for r in b4_rows if r["complete_exact"] and r["grb_timeouts"] == 0),
+                "max_labels_budget": 85000000,
+                "mip_time_limit_s": 30.0,
+                "peak_rss_gib_range": [
+                    min(r["peak_child_rss_gib"] for r in b4_rows),
+                    max(r["peak_child_rss_gib"] for r in b4_rows),
+                ],
+                "rows": b4_summary_rows,
+            }
         (out_dir / "hybrid_exact_n20_n24_summary.json").write_text(
             json.dumps(summary, indent=2) + "\n", encoding="utf-8"
         )

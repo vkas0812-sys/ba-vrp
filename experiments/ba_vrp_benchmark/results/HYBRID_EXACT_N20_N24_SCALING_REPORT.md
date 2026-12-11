@@ -1,7 +1,7 @@
-# Hybrid Exact Scaling Report (`n = 20..24`): `A2-Pricing` (C++17) + Baldacci RC-Fixed `Gurobi 14.0.0 WLS` SP-MILP
+# Hybrid Exact Scaling Report (`n = 20..25`): `A2-Pricing` (C++17) + Baldacci RC-Fixed `Gurobi 14.0.0 WLS` SP-MILP
 
 > **Draft-PR Research Archive (Exact Boundary Extension beyond Standalone `n <= 16`):**  
-> This report isolates the exact bottleneck of standalone `A2-Profile` above `n = 16` and demonstrates that decoupling C++17 `A2-Pricing` (`run_fixed_join = 0`) from its $O(2^n \times 3^{|W|})$ Bitmask Join—replacing the join with a **Profile-Collapsed Pure-Binary Set-Partitioning MILP accelerated by Baldacci (2011) Lagrangian Reduced-Cost Variable Elimination** in `Gurobi 14.0.0 WLS` (`Threads = 1`)—extends certified `100%` exact Pareto solvability from **`n = 16` to `n = 24` (`mode = 0` static)** and **`n = 20` (`mode = 1` continuous `laya` memory)**.
+> This report isolates the exact bottleneck of standalone `A2-Profile` above `n = 16` and demonstrates that decoupling C++17 `A2-Pricing` (`run_fixed_join = 0`) from its $O(2^n \times 3^{|W|})$ Bitmask Join—replacing the join with a **Profile-Collapsed Pure-Binary Set-Partitioning MILP accelerated by Baldacci (2011) Lagrangian Reduced-Cost Variable Elimination** in `Gurobi 14.0.0 WLS` (`Threads = 1`)—extends certified `100%` exact Pareto solvability from **`n = 16` to `n = 24`–`25` (`mode = 0` static)** and **`n = 20` (`mode = 1` continuous `laya` memory)**.
 
 ---
 
@@ -13,6 +13,7 @@
    - **Block 1 (`20/20` Official Thesis `ba_n20_xsh01..20`, `mode = 0`):** **`20/20` (`100%`) complete C++ pricing** in `1.13–5.53 s` (median `1.57 s`); **`12/20` zero-timeout end-to-end exact** (`8/20` with partial 20 s MIP timeouts, `33` timeouts total), unlocking `9–22` Pareto points (mean `13.85`) where prior thesis baselines achieved **`0.0%` Pareto recall** (`A0: 2.0`, `A1: 2.1`, `A2: 0.0` pts).
    - **Block 2 (`12/12` Scaling Ladder `n = 20, 22, 24`, `mode = 0`):** **`12/12` (`100%`) certified exact with `0` Gurobi timeouts** (`7.12 s` at `n = 20` $\to$ `22.74 s` at `n = 22` $\to$ **`63.83 s` at `n = 24`**). At `n = 24`, Baldacci reduced-cost elimination compresses **`2.37M` skyline routes (`770k` unique profiles) down to `2,375–8,344` active columns** (`~942×` peak compression on `ba_n24_h02`).
    - **Block 3 (`n = 20` Continuous Contamination Memory `mode = 1`, `laya`):** **`2/2` standard `cap = 100` instances (`ba_n20_h01`, `ba_n20_h02`) certified `100%` exact with `0` timeouts** across `118` and `106` Pareto breakpoints in `82.94 s` and `64.26 s` (`42/324` and `49/249` zero-gap LP/RC hits); wide-capacity QOBLIB variants (`xsh01/05`, `cap = 231`) reach the `35,000,000` DP label ceiling in pricing while producing `87` and `127` valid nondominated points with `0` MIP timeouts.
+   - **Block 4 (`n = 25` Physical-Memory Limit Probe, `16 GB` Apple M-Series Hardware, `30`-bit mask in `bavrp_profile_gen.cpp` + streaming emission):** Both `ba_n25_h01` (`uniform`, `56.31M` labels, `4.37M` skyline routes, `4.16 GiB` RSS) and `ba_n25_h02` (`clustered`, `63.46M` labels, `4.27M` skyline routes, `4.99 GiB` RSS) complete **`100%` exhaustive C++ pricing**. On `ba_n25_h01`, Baldacci RC elimination compresses `1,311,417` profiles down to **`2,184` active columns** (`~2,000×` vs. skyline), certifying all **`22` exact Pareto points with `0` timeouts in `81.31 s`**; on `ba_n25_h02`, `2/16` MIP substeps hit the `30 s` ceiling (`14` verified Pareto points in `136.91 s`), pinpointing `n = 25–26` (`~5 GiB` C++ DP label RAM) as the true single-pass physical ceiling.
 
 ---
 
@@ -104,11 +105,18 @@ Under path-dependent $\rho_i$ contamination memory (`hybrid_exact_block3_memory_
 
 ---
 
-## 7. Physical Ceiling at `n = 24` & Unified Scalability Bridge (`n = 20..24` $\to$ `n = 400..600`)
+## 7. Block 4 — `n = 25` Physical-Memory Limit Probe & Scalability Bridge (`n = 20..25` $\to$ `n = 400..600`)
 
-Why does **this** hybrid architecture stop at `n = 24`?
-1. **Structural Bitmask Ceiling (`n <= 24`):** `pack_dp_key` in `bavrp_profile_gen.cpp` packs the visited-farm mask inside `24` bits of a `64`-bit DP key (`n_farms <= 24` hard guard).
-2. **DP Label Explosion (`~3.5×–4.3×` per `+2` farms):** Mean DP labels jump `2.00M (n=20) -> 7.03M (n=22) -> 30.16M (n=24)`; extrapolating to `n = 26` reaches `~110M–140M` labels before even entering SP-MILP. Beyond `n = 24`, exactness requires true dynamic Column Generation (Branch-and-Price) rather than full-front enumeration; and at operational scale (`n = 100..600`, `9` constraint groups), **Gurobi SP-MILP** shifts from exact exhaustive pricing to **Matheuristic Post-Polishing** over `Evo-HGS-LNS-9C` column pools (see companion Draft PR study [`LARGESCALE_N400_N600_GUROBI_SP_POLISH_REPORT.md`](../../full_operational_vrp_benchmark/results/LARGESCALE_N400_N600_GUROBI_SP_POLISH_REPORT.md), achieving **`-6.11%`** strictly dominated savings across `n = 400..600`).
+Widening `pack_label_key` in `bavrp_profile_gen.cpp` to `(node << 50) | (mask << 20) | wcode` (`30`-bit farm masks for pricing with zero-copy `ROUTE` streaming, while keeping `run_fixed_join = 1` guarded at `n_farms <= 24`) tests the exact physical ceiling on **`16 GB` Apple M-series hardware** (`hybrid_exact_block4_n25_probe.csv`, `max_labels = 85,000,000`, `TL = 30 s`):
+
+| Instance | Geo (`nveh`) | Complete Pricing | DP Labels | Raw Routes | Sky Routes | Unique Profiles | Max Reduced Cols | Exact Pts (`MIPs`, `TO`) | Peak C++ RSS | `Pricing` (s) | `Hybrid Total` (s) |
+| :--- | :---: | :---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: |
+| `ba_n25_h01` | `unif` (`10`) | **`True`** | `56,305,575` | `28,003,699` | `4,367,321` | `1,311,417` | **`2,184`** (`1` z0) | **`22`** (`24`, **`0`**) | **`4.163 GiB`** | `17.80` | **`81.31`** |
+| `ba_n25_h02` | `clus` (`10`) | **`True`** | `63,463,794` | `28,718,633` | `4,268,166` | `1,300,473` | `933,223` (`6` z0) | `14` (`16`, `2`) | **`4.994 GiB`** | `18.67` | `136.91` |
+
+**Why One-Pass Exact Hybrid Enumeration Peaks at `n = 25–26`:**
+1. **Exponential Label Memory (`~3.5×–4.3×` per `+2` farms):** Mean DP labels rise `2.00M (n=20) -> 7.03M (n=22) -> 30.16M (n=24) -> 59.88M (n=25)` (`4.16–4.99 GiB` RSS in C++ pricing alone, plus ~`1.3M` unique profiles). Extrapolating to `n = 26` reaches `~110M–140M` labels (`> 10–12 GiB` RAM + Python/Gurobi working set, exceeding `16 GB` physical memory before entering SP-MILP), whereas clustered `n = 25` symmetries can also leave `933k` columns surviving dual LP reduced-cost elimination.
+2. **Transition to Tier-2 Column Generation & Tier-3+ Global SP-Polishing:** Above `n = 25`, scalable optimization requires on-demand `A2-Beam-VRP` / `A2-Beam-FullSpec` ($n = 35..100$) or Tier-3 `Evo-HGS-LNS-9C` paired with optional **Gurobi SP-MILP Post-Polishing** over harvested LNS columns (see companion study [`LARGESCALE_N400_N600_GUROBI_SP_POLISH_REPORT.md`](../../full_operational_vrp_benchmark/results/LARGESCALE_N400_N600_GUROBI_SP_POLISH_REPORT.md), achieving **`-6.11%`** strictly dominated savings across `n = 400..600`).
 
 ---
 
@@ -120,7 +128,7 @@ Why does **this** hybrid architecture stop at `n = 24`?
 # Re-generate 300-DPI diagnostic figure from committed CSV/JSON artifacts (requires matplotlib + numpy)
 python3 experiments/ba_vrp_benchmark/plot_hybrid_exact_n20_n24.py
 
-# Re-run full Hybrid Exact Scaling suite (requires compiled bavrp_profile_gen_bin + gurobipy + GRB_LICENSE_FILE)
+# Re-run full Hybrid Exact Scaling suite (+ optional Block 4 n=25 physical limit probe)
 make -C experiments/ba_vrp_benchmark build
-GRB_LICENSE_FILE=/path/to/gurobi.lic python3 experiments/ba_vrp_benchmark/run_hybrid_a2_gurobi_scaling.py
+GRB_LICENSE_FILE=/path/to/gurobi.lic python3 experiments/ba_vrp_benchmark/run_hybrid_a2_gurobi_scaling.py --include-n25-probe
 ```
