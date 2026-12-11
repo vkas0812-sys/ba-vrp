@@ -9,7 +9,7 @@ Edit **only Markdown** (`front_matter/`, `chapters/`, `appendices/`), then rende
 ```text
 doc/thesis/
 ├── AGENTS.md                             # Directory-scoped IEM-IU & Advisor (Dr. Hà Thị Xuân Chi) authoring rules
-├── Makefile                              # make check | make docx | make pdf | make all | make clean
+├── Makefile                              # make check | make docx | make word-pdf | make pdf | make all | make clean
 ├── front_matter/
 │   ├── cover.yaml                        # BA-VRP Master's Thesis cover metadata
 │   ├── abstract.md
@@ -30,7 +30,7 @@ doc/thesis/
 ├── appendices/appendix.md
 ├── templates/Thesis_format_template.docx
 ├── scripts/
-│   ├── build_thesis.py                   # Markdown + IU template -> Word DOCX (native OMML math)
+│   ├── build_thesis.py                   # Markdown + IU template -> Word DOCX (OMML math) + optional Word IU PDF
 │   └── build_thesis_latex.py             # Markdown -> canonical .tex -> XeLaTeX PDF (A4 IEM margins)
 └── output/                               # Generated .docx / .tex / .pdf (gitignored)
 ```
@@ -39,7 +39,8 @@ doc/thesis/
 
 ```bash
 make -C doc/thesis check
-make -C doc/thesis all   # -> doc/thesis/output/BA_VRP_Master_Thesis.{docx,pdf}
+make -C doc/thesis all       # -> BA_VRP_Master_Thesis.docx + BA_VRP_Master_Thesis_IU_Word.pdf (when Word/LibreOffice installed) + canonical XeLaTeX BA_VRP_Master_Thesis.pdf
+make -C doc/thesis word-pdf  # -> Build IU DOCX and strictly export BA_VRP_Master_Thesis_IU_Word.pdf via Word/LibreOffice
 
 # Run 25-gate IEM-IU & OR/VRP Referee rubric & scope audit
 python3 .agents/skills/iem-thesis-rubric-audit/scripts/audit_thesis_rubric.py --thesis-dir doc/thesis --referee
