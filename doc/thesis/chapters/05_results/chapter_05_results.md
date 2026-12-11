@@ -277,9 +277,9 @@ Table 5.10. Applied multi-regime operational dispatch policy and solver selectio
 2. **RQ2 (Conservative Right $\alpha$-Cut, Pre-Defuzzification Audit & In-Solver TFN Propagation):** Sweeping $\alpha \in [0.00, 1.00]$ with ex-post $[\Omega_L, \Omega_M, \Omega_R]$ evaluation (Table 5.7, Figure 5.4b) and benchmarking `A2-Fuzzy-InSolver` against `A2-PreDefuzz` across `50,000`-draw eight-regime Monte Carlo stress scenarios (Section 5.9.3, Table 5.13) confirms that in-solver TFN propagation eliminates nonlinear multi-hop underestimation (`134/469` false-feasible dispatches; `52.56%` overall MC exceedance cut to `14.38%` overall and `0.06%` on endemic `R1` at $\text{Cr} \ge 0.90$).
 3. **RQ3 (Unified Three-Tier Multi-Scale Solver Architecture):** Exact zero-MILP **`A2-Profile`** dominates `A0` and Wang et al. (2023) `A1` by up to `223.1×` (Static) and `13.46×` (Track 1B `n = 12` Memory) up to its $n = 16$ bitmask horizon; **`A2-Beam-VRP`** (`0.28%` calibrated gap, `17/20` exact hits, single-pass Friedman $p = 7.35 \times 10^{-7}$, deepest $\min \Omega = 10.89$ under equal budgets) and 128-bit **`A2-Beam-FullSpec`** (`6/6` Full Solomon `n = 100` wins, Table 5.11) bridge across regional networks; and zero-MILP **`Evo-HGS-LNS-9C`** scales the full nine-constraint late-defuzzified model to multi-depot networks up to $n = 400$ (`#1` Best Cost `6066.4`, Holm $p = 9.31 \times 10^{-9}$, Table 5.12).
 
-## 5.9 Full-Specification Scaling ($n = 100$–$400$) and Deep Monte Carlo Epistemic Validation
+## 5.9 Full-Specification Multi-Scale Validation ($n = 8$–$400$) and Deep Monte Carlo Epistemic Stress
 
-To bridge the remaining gap between Chapter 4's full nine-constraint operational formulation (`(G1)–(G9)` + Multi-Depot + Epistemic TFN propagation) and large-scale regional deployment, three additional verified suites extend Sections 5.2–5.8 beyond `n = 55`.
+To bridge Chapter 4's full nine-constraint operational formulation (`(G1)–(G9)` + Multi-Depot + Epistemic TFN propagation) across the entire spectrum from small exact networks matching Wang et al. (2023) (`n = 8`–`13`) to ultra-large provincial fleets (`n = 100`–`400`), four verified full-specification suites extend Sections 5.2–5.8.
 
 ### 5.9.1 Full SINTEF Solomon `n = 100` Nine-Constraint Operational Benchmark (`A2-Beam-FullSpec`)
 
@@ -320,3 +320,24 @@ Table 5.13. Pre-MIP defuzzification (`PreDefuzz_a080`) vs. native in-solver TFN 
 | `InSolver_3cut` (`Theorem 19`) | `240/240` | 665.0 | 28.78 | 27.89 | 40.34 | 22.08% | 2.47% | 19.25% | 4.71% |
 | `InSolver_cr090` ($\text{Cr} \ge 0.90$) | `224/240` | 707.3 | 30.11 | 26.83 | 39.15 | **14.38%** | **0.06%** | **0.87%** | 3.81% |
 | `InSolver_cr100` ($\text{Cr} = 1.00$) | `208/240` | 730.9 | 31.22 | 25.90 | 37.76 | **11.32%** | **0.00%** | **0.00%** | **2.77%** |
+
+### 5.9.4 Small-Scale Exact Nine-Constraint Validation Matching Wang et al. (2023) (`#1`–`#6`, $n = 8$–$13$)
+
+To mirror the exact small-instance validation protocol of key paper Wang et al. (2023, Instances `#1–#6` across `8–13` customers and `R/C/RC` geometries) under **all nine Chapter 4 constraint groups `(G1)–(G9)`** and Late-Defuzzification ($\alpha = 0.80$), `run_wang2023_small_9c_benchmark.py` (`experiments/full_operational_vrp_benchmark/results/WANG2023_SMALL_9C_BENCHMARK_REPORT.md`) evaluates six algorithms head-to-head on six fixed multi-depot instances (`#1–#6`: $n \in \{8, 9, 10, 11, 12, 13\}$, `2` depots, `2–3` active C&D stations, heterogeneous 3-class fleet, multi-compartment + backhaul, time windows, GIS zones, `V_small` road bans, and 30-min multi-trip reloads). Every single returned solution across all `36` solver runs passed independent verification in `validator.py` (`defuzz_timing='late'`) with zero cost or risk drift.
+
+As summarised in Table 5.14 and visualised in Figure 5.5 (matching Wang et al., 2023, Fig. 11), exact zero-MILP **`A2-Profile-9C`** covers **100% (`6/6`)** of `A1-Wang2023`'s Pareto frontiers while recovering **`+33` additional dense Pareto points** (`32.67` vs. `27.17` mean points per instance) with **`0.0` MILPs** (vs. `27.8` mean MILPs for `A1-Wang2023`) and `0` weakly dominated solutions. At the same scale, **`A2-Beam-9C`** closely tracks the exact frontier (`+0.14%` mean best-cost gap; `0.00%` exact cost on `4/6` instances in `0.536 s`), clearly outperforming fixed-grid `A0-Standard` (`5.33` sparse points, `+11.1%` min-risk lag) and `ALNS-Base-9C` (`+1.76%` mean cost gap, `594` weakly dominated intermediate points). Companion nine-constraint validation on `7` additional `n = 12` instances (`LOCAL_A2_BENCHMARK_REPORT.md`: `A2-Profile-9C` covers `7/7` of `A1-Wang2023` with `+51` extra points and **`3.85×`** speedup) and controlled `(G4)–(G8)` ablation on `ch4_full_operational_instance.json` (`FULL_CH4_G1_G9_BENCHMARK_REPORT.md`, `validate_full_ch4_solution` `100%` PASS) confirm identical exactness across every operational constraint block.
+
+Table 5.14. Small-scale exact nine-constraint (`G1`–`G9`) benchmark across Instances `#1–#6` ($n = 8$–$13$, Late-Defuzzification $\alpha = 0.80$, `WANG2023_SMALL_9C_BENCHMARK_REPORT.md`).
+
+| Algorithm | Mean Norm. HV | Mean Pareto Pts | Total Weakly Dom | Mean Best Cost | Mean Cost Gap | Mean Min $\Omega_{\text{late}}$ | Mean MILP Calls | Mean Time (s) |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `A0-Standard` | 0.4134 | 5.33 | 0 | 494.8 | +0.00% | 16.98 | 8.7 | 0.459 |
+| `A0-Lex` | 0.4136 | 5.33 | 0 | 494.8 | +0.00% | 16.98 | 17.2 | 0.836 |
+| `A1-Wang2023` | 0.4251 | 27.17 | 0 | 494.8 | +0.00% | 15.29 | 27.8 | 1.557 |
+| **`A2-Profile-9C` (Exact)** | **0.4251** | **32.67** | **0** | **494.8** | **+0.00%** | **15.29** | **0.0** | **1.493** |
+| **`A2-Beam-9C` (Matheuristic)** | 0.4177 | 23.33 | 0 | 495.3 | +0.14% | 16.85 | 23.5 | 0.536 |
+| `ALNS-Base-9C` (Metaheuristic) | 0.3944 | 11.17 | 594 | 504.2 | +1.76% | 19.67 | 0.0 | 0.178 |
+
+![Pareto frontiers obtained by different algorithms across Instances #1-#6 (n=8..13) under all nine constraint groups (G1)-(G9).](fig_5_5_wang2023_small_9c_frontiers.png)
+
+**Figure 5.5.** Pareto frontiers obtained by exact `A2-Profile-9C`, `A2-Beam-9C`, `A0-Standard`, and `ALNS-Base-9C` across Instances `#1–#6` ($n = 8$–$13$) under all nine operational and biosecurity constraint groups (`G1`–`G9`), structured in the 3×2 comparative format of Wang et al. (2023, Fig. 11).
