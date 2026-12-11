@@ -1,7 +1,8 @@
 # Large-Scale (`n = 400..600`) Matheuristic Study: `Evo-HGS-LNS-9C` + Global Gurobi Set-Partitioning Polishing
 
 > **Draft-PR Research Archive (Experimental Extension beyond Thesis Core `n <= 400`):**  
-> This study extends the locked `0`-MILP Tier-3 architecture (`Evo-HGS-LNS-9C`, `Ch. 4 §4.5.4` & `Ch. 5 §5.9.2`) to an optional Tier-3+ matheuristic coupling **`Evo-HGS-LNS-9C` + Gurobi `14.0.0` Set-Partitioning Polishing** across `n = 400, 500, 600` farms (`5` depots, `13–18` active C&D wash stations, `110–160` heterogeneous trucks) under **strictly Pure Fixed-Station 9-Constraint BA-VRP (`y_bar_w` exogenous, ZERO LRP)** and **Late-Defuzzification ($\alpha = 0.80$)**.
+> This study extends the locked `0`-MILP Tier-3 architecture (`Evo-HGS-LNS-9C`, `Ch. 4 §4.5.4` & `Ch. 5 §5.9.2`) to an optional Tier-3+ matheuristic coupling **`Evo-HGS-LNS-9C` + Gurobi `14.0.0` Set-Partitioning Polishing** across `n = 400, 500, 600` farms (`5` depots, `13–18` active C&D wash stations, `110–160` heterogeneous trucks) under **strictly Pure Fixed-Station 9-Constraint BA-VRP (`y_bar_w` exogenous, ZERO LRP)** and **Late-Defuzzification ($\alpha = 0.80$)**.  
+> For the companion exact-regime extension pushing certified `A2-Pricing + Baldacci RC-Fixed Gurobi WLS SP-MILP` from `n = 16` up to `n = 24` (`mode = 0`) and `n = 20` (`mode = 1`), see [`HYBRID_EXACT_N20_N24_SCALING_REPORT.md`](../../ba_vrp_benchmark/results/HYBRID_EXACT_N20_N24_SCALING_REPORT.md).
 
 ---
 
