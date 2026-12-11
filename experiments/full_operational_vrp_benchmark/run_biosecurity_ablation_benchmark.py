@@ -277,19 +277,29 @@ def plot_ablation_figure(
             bar_colors.append("#38A169")
 
     xb = np.arange(len(stress_ids))
-    ax2.bar(xb, paired_pcts_b, 0.56, color=bar_colors, edgecolor="#222222", linewidth=0.65, zorder=3)
+    cap_y = 115.0
+    heights_b = [min(p, cap_y) for p in paired_pcts_b]
+    bars_b = ax2.bar(xb, heights_b, 0.56, color=bar_colors, edgecolor="#222222", linewidth=0.65, zorder=3)
+    for bar, pct in zip(bars_b, paired_pcts_b):
+        if pct > cap_y:
+            bar.set_hatch("///")
     ax2.axhline(b4_pct, color="#1A365D", linestyle=":", linewidth=1.2, zorder=4, label=f"Full B4 ref. (+{b4_pct:.2f}%)")
 
-    for xi, pct, rid in zip(xb, paired_pcts_b, stress_ids):
+    for xi, h_val, pct, rid in zip(xb, heights_b, paired_pcts_b, stress_ids):
         feas_cnt = sum(1 for r in rows if r["regime_id"] == rid and r["feasible"])
         tot_cnt = sum(1 for r in rows if r["regime_id"] == rid)
-        label_txt = f"+{pct:.1f}%\n[{feas_cnt}/{tot_cnt} feas]" if feas_cnt > 0 else f"INFEAS\n[0/{tot_cnt}]"
-        ax2.text(xi, pct + 2.2, label_txt, ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#222222")
+        if feas_cnt == 0:
+            label_txt = f"INFEAS\n[0/{tot_cnt}]"
+        elif pct > cap_y:
+            label_txt = f"+{pct:.0f}%\n[{feas_cnt}/{tot_cnt} feas;\n3PL +2000]"
+        else:
+            label_txt = f"+{pct:.1f}%\n[{feas_cnt}/{tot_cnt} feas]"
+        ax2.text(xi, h_val + 2.2, label_txt, ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#222222")
 
     ax2.set_xticks(xb)
     ax2.set_xticklabels(stress_labels, fontsize=7.9)
     ax2.set_ylabel(r"Paired cost premium vs. B0 ($\Delta Z_{\mathrm{cost}}$ %)")
-    ax2.set_ylim(0, max(max(paired_pcts_b), b4_pct) * 1.24)
+    ax2.set_ylim(0, 148.0)
     ax2.grid(axis="y", alpha=0.75, zorder=0)
     ax2.set_title(r"(b) G1 Wash-Infrastructure Capacity Stress (B5, $\varepsilon = 25$)")
     ax2.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#CCCCCC", fontsize=7.6)
@@ -319,24 +329,31 @@ def main() -> None:
         for spec in REGIME_SPECS:
             rid = spec["id"]
             reg_inst = _make_regime_instance(orig_inst, spec)
-            cache_key = (
+            # Owned-only exact check first: any outsourced trip carries F_out = 2000.0, so any
+            # owned-only optimum < 2000.0 is provably globally optimal across the unbounded pool.
+            cache_owned = (
                 iid,
                 spec["enforce_g3"],
                 reg_inst["max_washes_per_trip"],
                 reg_inst["max_crossings"],
                 reg_inst["ws_cap"],
                 tuple(reg_inst["active_stations"]),
+                "owned",
             )
-            if cache_key in pool_cache:
-                p_reg, exact_pool, enum_s = pool_cache[cache_key]
+            if cache_owned in pool_cache:
+                p_reg, exact_pool, enum_s = pool_cache[cache_owned]
             else:
                 t_e0 = time.perf_counter()
                 p_reg = prepare_instance(reg_inst)
                 exact_pool = enumerate_exact_routes_9c(
-                    p_reg, alpha=ALPHA, enforce_g3=spec["enforce_g3"]
+                    p_reg,
+                    alpha=ALPHA,
+                    enforce_g3=spec["enforce_g3"],
+                    unbounded_exact=True,
+                    max_trip_fixed_cost=0.0,
                 )
                 enum_s = time.perf_counter() - t_e0
-                pool_cache[cache_key] = (p_reg, exact_pool, enum_s)
+                pool_cache[cache_owned] = (p_reg, exact_pool, enum_s)
 
             t_s0 = time.perf_counter()
             sol_rec, milp_calls = solve_sp_milp_late(
@@ -346,8 +363,33 @@ def main() -> None:
                 mode="A1",
                 alpha=ALPHA,
                 theta=1e-4,
-                time_limit=15.0,
+                time_limit=60.0,
             )
+            if sol_rec is None or sol_rec["cost"] >= 2000.0:
+                cache_all = cache_owned[:-1] + ("all",)
+                if cache_all in pool_cache:
+                    p_reg, full_pool, _ = pool_cache[cache_all]
+                else:
+                    p_reg = prepare_instance(reg_inst)
+                    full_pool = enumerate_exact_routes_9c(
+                        p_reg,
+                        alpha=ALPHA,
+                        enforce_g3=spec["enforce_g3"],
+                        unbounded_exact=True,
+                        max_trip_fixed_cost=None,
+                    )
+                    pool_cache[cache_all] = (p_reg, full_pool, 0.0)
+                exact_pool = full_pool
+                sol_rec, milp_all = solve_sp_milp_late(
+                    p_reg,
+                    exact_pool,
+                    eps=spec["eps"],
+                    mode="A1",
+                    alpha=ALPHA,
+                    theta=1e-4,
+                    time_limit=60.0,
+                )
+                milp_calls += milp_all
             solve_s = time.perf_counter() - t_s0
 
             if sol_rec is None:

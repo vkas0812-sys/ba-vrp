@@ -353,6 +353,7 @@ def solve_a2_profile_9c(
     cols: list[RouteCol],
     alpha: float = 0.80,
     max_states_per_bucket: int = 200,
+    unbounded_exact: bool = False,
 ) -> dict[str, Any]:
     """A2-Profile-9C: Zero-MILP symmetry-broken bitmask 3D-skyline (cost, omM, omR) cover join.
 
@@ -377,7 +378,12 @@ def solve_a2_profile_9c(
         )
         alts_by_sig.setdefault(sig, []).append(c)
 
-    pruned_cols = skyline_prune_3d(cols, by_group=False, check_timing=False)
+    pruned_cols = (
+        group_cols
+        if unbounded_exact
+        else skyline_prune_3d(cols, by_group=False, check_timing=False)
+    )
+    eff_max_states = 0 if unbounded_exact else max_states_per_bucket
     by_lsb: dict[int, list[int]] = {}
     for idx, col in enumerate(pruned_cols):
         lsb = col.farm_mask & -col.farm_mask
@@ -406,9 +412,9 @@ def solve_a2_profile_9c(
             if not (c0 <= k[0] + 1e-9 and m0 <= k[1] + 1e-9 and r0 <= k[2] + 1e-9)
         ]
         filtered.append(cand)
-        if len(filtered) > max_states_per_bucket:
+        if eff_max_states > 0 and len(filtered) > eff_max_states:
             filtered.sort(key=lambda z: (z[0], alpha * z[1] + (1.0 - alpha) * z[2], z[2]))
-            filtered = filtered[:max_states_per_bucket]
+            filtered = filtered[:eff_max_states]
         return filtered
 
     for pop in range(n_f):
@@ -449,7 +455,7 @@ def solve_a2_profile_9c(
                         ncost = scost + col.cost
                         nomM = c_omM if c_omM > somM else somM
                         nomR = c_omR if c_omR > somR else somR
-                        if nwuse_t != zero_w and zero_bucket:
+                        if (not unbounded_exact) and nwuse_t != zero_w and zero_bucket:
                             if any(
                                 k[0] <= ncost + 1e-9 and k[1] <= nomM + 1e-9 and k[2] <= nomR + 1e-9
                                 for k in zero_bucket
@@ -500,7 +506,7 @@ def solve_a2_profile_9c(
         attempts = [0]
 
         def _bt_alt(pos: int, cur: list[RouteCol], changed: bool) -> tuple[dict[str, Any], list[RouteCol]] | None:
-            if attempts[0] >= 32:
+            if (not unbounded_exact) and attempts[0] >= 32:
                 return None
             if pos == len(choices):
                 if not changed:

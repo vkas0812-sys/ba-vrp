@@ -368,7 +368,9 @@ def main() -> None:
 
         p = prepare_instance(inst)
         t_enum0 = time.perf_counter()
-        exact_pool = enumerate_exact_routes_9c(p, alpha=ALPHA, witness_entry=w_ent)
+        exact_pool = enumerate_exact_routes_9c(
+            p, alpha=ALPHA, witness_entry=w_ent, unbounded_exact=True
+        )
         enum_s = time.perf_counter() - t_enum0
 
         # Solve all 6 algorithms on the identical fixed 9-constraint problem
@@ -376,7 +378,7 @@ def main() -> None:
             "A0-Standard": solve_a0_standard(p, exact_pool, eps_grid=STANDARD_EPS_GRID, alpha=ALPHA),
             "A0-Lex": solve_a0_lex(p, exact_pool, eps_grid=STANDARD_EPS_GRID, alpha=ALPHA),
             "A1-Wang2023": solve_a1_wang2023(p, exact_pool, alpha=ALPHA, max_iters=80),
-            "A2-Profile-9C": solve_a2_profile_9c(p, exact_pool, alpha=ALPHA),
+            "A2-Profile-9C": solve_a2_profile_9c(p, exact_pool, alpha=ALPHA, unbounded_exact=True),
             "A2-Beam-9C": solve_a2_beam_9c(p, alpha=ALPHA, seed=cfg["seed"], witness_entry=w_ent, max_iters=60),
             "ALNS-Base-9C": solve_biobjective_alns(
                 p,

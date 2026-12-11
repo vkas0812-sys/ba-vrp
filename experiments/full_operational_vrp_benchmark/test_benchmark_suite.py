@@ -442,6 +442,28 @@ class TestBiObjectiveParetoAndSuiteIntegrity(unittest.TestCase):
         all_seen = split_ids["reference"] | split_ids["train"] | split_ids["val"] | split_ids["test"]
         self.assertEqual(len(all_seen), 56)
 
+    def test_unbounded_exact_a2_profile_9c_parity(self) -> None:
+        from route_engine_9c import enumerate_exact_routes_9c, prepare_instance
+        from solvers_eps_and_a2 import solve_a1_wang2023, solve_a2_profile_9c
+
+        wang1_path = DATA_DIR / "wang2023_small_9c" / "wang9c_inst1_n8.json"
+        inst = json.loads(wang1_path.read_text(encoding="utf-8"))
+        p = prepare_instance(inst)
+        cols = enumerate_exact_routes_9c(p, alpha=0.80, unbounded_exact=True)
+        r_a2 = solve_a2_profile_9c(p, cols, alpha=0.80, unbounded_exact=True)
+        r_a1 = solve_a1_wang2023(p, cols, alpha=0.80, max_iters=80)
+        f_a2 = [(round(rec["cost"], 4), round(rec["omega_defuzz"], 4)) for rec in r_a2["front_records"]]
+        f_a1 = [(round(rec["cost"], 4), round(rec["omega_defuzz"], 4)) for rec in r_a1["front_records"]]
+        self.assertGreaterEqual(len(f_a2), len(f_a1))
+        for c1, o1 in f_a1:
+            self.assertTrue(any(c2 <= c1 + 1e-4 and o2 <= o1 + 1e-4 for c2, o2 in f_a2))
+        for rec in r_a2["front_records"]:
+            rep = validate_pure_vrp_solution(
+                inst, rec["solution"], eps=float("inf"), alpha=0.80,
+                defuzz_method="right_alpha_cut", defuzz_timing="late",
+            )
+            self.assertTrue(rep.feasible, rep.violations)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -500,6 +500,8 @@ def enumerate_exact_routes_9c(
     max_labels_per_bucket: int = 36,
     witness_entry: dict[str, Any] | None = None,
     enforce_g3: bool = True,
+    unbounded_exact: bool = False,
+    max_trip_fixed_cost: float | None = None,
 ) -> list[RouteCol]:
     """Label-setting elementary 9-constraint route enumerator for small-scale (n <= 14) benchmarks."""
     farm_set = set(p.farms)
@@ -510,10 +512,15 @@ def enumerate_exact_routes_9c(
         for c in witness_to_cols(p, witness_entry, alpha=alpha):
             cols_by_key[(c.group_key, c.route)] = c
 
+    eff_bucket_cap = 0 if unbounded_exact else max_labels_per_bucket
     for gk in sorted(p.group_specs):
         dep, vtype = gk
         gspec = p.group_specs[gk]
-        max_f = max_farms_outsourced if gspec["fixed_cost_per_trip"] > 0 else max_farms_owned
+        if max_trip_fixed_cost is not None and gspec["fixed_cost_per_trip"] > max_trip_fixed_cost + 1e-9:
+            continue
+        max_f = p.n_farms if unbounded_exact else (
+            max_farms_outsourced if gspec["fixed_cost_per_trip"] > 0 else max_farms_owned
+        )
         valid_farms = [f for f in p.farms if vtype in p.allowed_types[f]]
 
         # Label: (node, path, mask, qp, qa, qb, cur_net, max_net, wuse, dirty, washes, crossings, tm, cost, rho, om_M, om_R)
@@ -583,8 +590,8 @@ def enumerate_exact_routes_9c(
                         nrho = fuzzy_farm_accumulate(nrho, p.fuzzy_prof["S_tfn"][b])
                         nomM = max(omM, r_tfn.M)
                         nomR = max(omR, r_tfn.R)
-                        # Only track paths that have feasible max eps=120 to bound combinatorics
-                        if 0.80 * nomM + 0.20 * nomR > 120.0:
+                        # Only track paths that have feasible max eps=120 to bound combinatorics (disabled in unbounded_exact)
+                        if (not unbounded_exact) and (0.80 * nomM + 0.20 * nomR > 120.0):
                             continue
                         ndirty = dirty or (b in p.high_farms)
                         nmask = mask | bit
@@ -649,7 +656,7 @@ def enumerate_exact_routes_9c(
                             break
                     if not dom:
                         kept.append(lbl)
-                        if len(kept) >= max_labels_per_bucket:
+                        if eff_bucket_cap > 0 and len(kept) >= eff_bucket_cap:
                             break
                 new_frontier.extend(kept)
             frontier = new_frontier

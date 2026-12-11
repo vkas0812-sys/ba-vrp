@@ -865,51 +865,137 @@ theorem theorem29_exact_fleet_slack_lower_bound
     dsimp [delta] at hneg
     omega
 
-private theorem list_sum_nonneg (xs : List Int) (hnonneg : ∀ q, q ∈ xs → 0 ≤ q) :
-    0 ≤ xs.sum := by
+private def dropFirst (a : Nat) : List Nat → List Nat
+  | [] => []
+  | x :: t => if x = a then t else x :: dropFirst a t
+
+private theorem map_sum_nonneg (xs : List Nat) (q : Nat → Int)
+    (hnn : ∀ x, x ∈ xs → 0 ≤ q x) : 0 ≤ (xs.map q).sum := by
   induction xs with
   | nil => simp
   | cons a t ih =>
-    have ha : 0 ≤ a := hnonneg a (by simp)
-    have ht : 0 ≤ t.sum := ih (fun x hx => hnonneg x (by simp [hx]))
-    simp only [List.sum_cons]
+    have ha : 0 ≤ q a := hnn a (by simp)
+    have ht : 0 ≤ (t.map q).sum := ih (fun x hx => hnn x (by simp [hx]))
+    simp only [List.map_cons, List.sum_cons]
     omega
 
-private theorem mem_le_sum_of_nonneg (xs : List Int) (hnonneg : ∀ q, q ∈ xs → 0 ≤ q) :
-    ∀ q, q ∈ xs → q ≤ xs.sum := by
+private theorem mem_le_map_sum (xs : List Nat) (q : Nat → Int)
+    (hnn : ∀ x, x ∈ xs → 0 ≤ q x) : ∀ a, a ∈ xs → q a ≤ (xs.map q).sum := by
   induction xs with
   | nil => intro _ h; contradiction
-  | cons a t ih =>
-    intro q hq
-    have ha : 0 ≤ a := hnonneg a (by simp)
-    have ht_nn : 0 ≤ t.sum := list_sum_nonneg t (fun x hx => hnonneg x (by simp [hx]))
-    simp only [List.mem_cons] at hq
-    rcases hq with rfl | htq
-    · simp only [List.sum_cons]; omega
-    · have hqt := ih (fun x hx => hnonneg x (by simp [hx])) q htq
-      simp only [List.sum_cons]; omega
+  | cons x t ih =>
+    intro a ha
+    have hx : 0 ≤ q x := hnn x (by simp)
+    have ht : 0 ≤ (t.map q).sum := map_sum_nonneg t q (fun z hz => hnn z (by simp [hz]))
+    simp only [List.mem_cons] at ha
+    rcases ha with rfl | hta
+    · simp only [List.map_cons, List.sum_cons]; omega
+    · have hle := ih (fun z hz => hnn z (by simp [hz])) a hta
+      simp only [List.map_cons, List.sum_cons]; omega
 
-/-- **Theorem 30 (Soundness of Early Prefix Pruning `can_reach_min_load`):**
-Let `load` be the cumulative load of a partial path, `ext` be any non-negative list of remaining
-farm demands visited on the completion of that route (`∀ q ∈ ext, 0 ≤ q`), and assume the
-total completed load fits capacity (`load + ext.sum ≤ Q`).
-Then every demand `q ∈ ext` fits `rem_cap := Q - load`, so if `ext.sum ≤ avail_fitting`
-(the sum of ALL unvisited positive demands `≤ Q - load`), then:
-`load + avail_fitting < min_route_load → load + ext.sum < min_route_load`.
-Hence pruning partial labels where `can_reach_min_load` returns `false` removes ZERO
-routes satisfying `final_load ≥ min_route_load`. -/
-theorem theorem30_can_reach_min_load_soundness
-    (load Q min_route_load avail_fitting : Int) (ext : List Int)
-    (hnonneg : ∀ q, q ∈ ext → 0 ≤ q)
-    (hfit : load + ext.sum ≤ Q)
-    (hsub : ext.sum ≤ avail_fitting)
-    (hcant : load + avail_fitting < min_route_load) :
-    (∀ q, q ∈ ext → q ≤ Q - load) ∧ load + ext.sum < min_route_load := by
-  constructor
-  · intro q hq
-    have hq_le := mem_le_sum_of_nonneg ext hnonneg q hq
+private theorem dropFirst_spec (xs : List Nat) (q : Nat → Int) (a : Nat) (ha : a ∈ xs) :
+    ((dropFirst a xs).map q).sum + q a = (xs.map q).sum ∧
+    (∀ y, y ∈ dropFirst a xs → y ∈ xs) ∧
+    (∀ y, y ∈ xs → y ≠ a → y ∈ dropFirst a xs) := by
+  induction xs with
+  | nil => contradiction
+  | cons x t ih =>
+    simp only [List.mem_cons] at ha
+    by_cases hxa : x = a
+    · subst hxa
+      refine ⟨?_, ?_, ?_⟩
+      · simp [dropFirst, List.map_cons, List.sum_cons]; omega
+      · intro y hy
+        have : y ∈ t := by simpa [dropFirst] using hy
+        exact List.mem_cons_of_mem x this
+      · intro y hy hne
+        simp only [List.mem_cons] at hy
+        rcases hy with rfl | hyt
+        · exact False.elim (hne rfl)
+        · simpa [dropFirst] using hyt
+    · have hat : a ∈ t := by
+        rcases ha with rfl | hat
+        · exact False.elim (hxa rfl)
+        · exact hat
+      rcases ih hat with ⟨hsum, hsub_in, hkeep⟩
+      refine ⟨?_, ?_, ?_⟩
+      · simp only [dropFirst, hxa, ↓reduceIte, List.map_cons, List.sum_cons]
+        omega
+      · intro y hy
+        simp only [dropFirst, hxa, ↓reduceIte, List.mem_cons] at hy
+        rcases hy with rfl | hyt
+        · exact List.mem_cons_self
+        · exact List.mem_cons_of_mem x (hsub_in y hyt)
+      · intro y hy hne
+        simp only [dropFirst, hxa, ↓reduceIte, List.mem_cons]
+        simp only [List.mem_cons] at hy
+        rcases hy with rfl | hyt
+        · exact Or.inl rfl
+        · exact Or.inr (hkeep y hyt hne)
+
+private theorem nodup_subset_map_sum_le (ext ys : List Nat) (q : Nat → Int)
+    (hnd : ext.Nodup) (hsub : ∀ x, x ∈ ext → x ∈ ys) (hnn : ∀ y, y ∈ ys → 0 ≤ q y) :
+    (ext.map q).sum ≤ (ys.map q).sum := by
+  induction ext generalizing ys with
+  | nil =>
+    simp only [List.map_nil, List.sum_nil]
+    exact map_sum_nonneg ys q hnn
+  | cons a t ih =>
+    have ha_nd : a ∉ t := (List.nodup_cons.mp hnd).1
+    have ht_nd : t.Nodup := (List.nodup_cons.mp hnd).2
+    have ha_ys : a ∈ ys := hsub a (by simp)
+    rcases dropFirst_spec ys q a ha_ys with ⟨hsum_eq, hdrop_in, hdrop_keep⟩
+    have hsub' : ∀ x, x ∈ t → x ∈ dropFirst a ys := by
+      intro x hx
+      have hx_ys : x ∈ ys := hsub x (by simp [hx])
+      have hx_ne : x ≠ a := fun h => by subst h; exact ha_nd hx
+      exact hdrop_keep x hx_ys hx_ne
+    have hnn' : ∀ y, y ∈ dropFirst a ys → 0 ≤ q y := fun y hy => hnn y (hdrop_in y hy)
+    have hrec := ih (dropFirst a ys) ht_nd hsub' hnn'
+    simp only [List.map_cons, List.sum_cons]
     omega
-  · omega
+
+/-- Filtered unvisited fitting demand sum mirroring `avail` in `bavrp_profile_gen.cpp`. -/
+def availFitting (farms : List Nat) (q : Nat → Int) (mask : UInt32) (rem_cap : Int) : Int :=
+  ((farms.filter (fun f => ((mask &&& ((1 : UInt32) <<< UInt32.ofNat f)) == 0) && decide (q f ≤ rem_cap))).map q).sum
+
+/-- **Theorem 30 (Bitmask-Verified Soundness of Early Prefix Pruning `can_reach_min_load`):**
+Let `load` be the cumulative load of a partial path with visited bitmask `mask`, and `ext` be ANY
+elementary (`Nodup`) list of unvisited farm indices (`f ∈ farms`, bit `f` clear in `mask`) completing
+that route within capacity (`load + (ext.map q).sum ≤ Q`, `∀ f ∈ farms, 0 ≤ q f`).
+Then every `f ∈ ext` fits `rem_cap := Q - load`, so `(ext.map q).sum` is bounded above by the exact
+bitmask-filtered sum `availFitting farms q mask (Q - load)` computed in `bavrp_profile_gen.cpp`.
+Hence `load + availFitting < min_route_load → load + (ext.map q).sum < min_route_load`: pruning labels
+where `can_reach_min_load` returns `false` removes ZERO routes satisfying `final_load ≥ min_route_load`. -/
+theorem theorem30_can_reach_min_load_soundness
+    (farms ext : List Nat) (q : Nat → Int) (mask : UInt32) (load Q min_route_load : Int)
+    (hnd : ext.Nodup)
+    (hsub_farms : ∀ f, f ∈ ext → f ∈ farms)
+    (hunvis : ∀ f, f ∈ ext → (mask &&& ((1 : UInt32) <<< UInt32.ofNat f)) == 0)
+    (hnonneg : ∀ f, f ∈ farms → 0 ≤ q f)
+    (hfit : load + (ext.map q).sum ≤ Q)
+    (hcant : load + availFitting farms q mask (Q - load) < min_route_load) :
+    (∀ f, f ∈ ext → q f ≤ Q - load) ∧
+    (ext.map q).sum ≤ availFitting farms q mask (Q - load) ∧
+    load + (ext.map q).sum < min_route_load := by
+  have hq_le : ∀ f, f ∈ ext → q f ≤ Q - load := by
+    intro f hf
+    have hnn_ext : ∀ x, x ∈ ext → 0 ≤ q x := fun x hx => hnonneg x (hsub_farms x hx)
+    have hle := mem_le_map_sum ext q hnn_ext f hf
+    omega
+  let ys := farms.filter (fun f => ((mask &&& ((1 : UInt32) <<< UInt32.ofNat f)) == 0) && decide (q f ≤ Q - load))
+  have hsub_ys : ∀ f, f ∈ ext → f ∈ ys := by
+    intro f hf
+    apply List.mem_filter.mpr
+    refine ⟨hsub_farms f hf, ?_⟩
+    simp [hunvis f hf, decide_eq_true (hq_le f hf)]
+  have hnn_ys : ∀ y, y ∈ ys → 0 ≤ q y := by
+    intro y hy
+    exact hnonneg y (List.mem_filter.mp hy).1
+  have hsum_le : (ext.map q).sum ≤ availFitting farms q mask (Q - load) := by
+    unfold availFitting
+    exact nodup_subset_map_sum_le ext ys q hnd hsub_ys hnn_ys
+  exact ⟨hq_le, hsum_le, by omega⟩
 
 /-- **Theorem 31 (Exact-Mask Bucket Dominance Invariance & Zero-Slack Join Collapse):**
 (a) Because `bavrp_profile_gen.cpp` buckets labels by exact `mask`, any two labels `a, b` in

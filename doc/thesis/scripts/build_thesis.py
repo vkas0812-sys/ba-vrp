@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import zipfile
 from copy import deepcopy
 from dataclasses import dataclass
@@ -699,9 +700,31 @@ def require_pandoc() -> str:
     return found
 
 
+def _split_text_math_tokens(body: str) -> str:
+    """Move escaped & or % out of \\text{...} so older Pandoc texmath releases emit OMML cleanly."""
+    if r"\&" not in body and r"\%" not in body:
+        return rf"\text{{{body}}}"
+    parts: list[str] = []
+    for token in re.split(r"(\\&|\\%)", body):
+        if token == r"\&":
+            parts.append(r"\,\&\,")
+        elif token == r"\%":
+            parts.append(r"\%")
+        elif token:
+            parts.append(rf"\text{{{token}}}")
+    return "".join(parts)
+
+
 def word_math_tex(tex: str) -> str:
-    """Keep equation numbers visible; Pandoc OMML does not honour \\tag."""
-    return re.sub(r"\\tag\{([^{}]+)\}", r"\\qquad (\1)", tex.strip())
+    """Normalize display/inline TeX for universal Pandoc -> Word OMML compatibility."""
+    cleaned = textwrap.dedent(tex).strip()
+    cleaned = re.sub(r"\\tag\{([^{}]+)\}", r"\\qquad (\1)", cleaned)
+    cleaned = cleaned.replace(r"\Bigl(", r"\big(").replace(r"\Bigr)", r"\big)")
+    cleaned = cleaned.replace(r"\bigl(", r"\big(").replace(r"\bigr)", r"\big)")
+    cleaned = cleaned.replace(r"\bigl[", r"\big[").replace(r"\bigr]", r"\big]")
+    cleaned = cleaned.replace(r"\tfrac", r"\frac")
+    cleaned = re.sub(r"\\text\{([^{}]*)\}", lambda m: _split_text_math_tokens(m.group(1)), cleaned)
+    return cleaned
 
 
 def unique_tex(items: Iterable[str]) -> list[str]:
@@ -787,11 +810,76 @@ class OmmlLibrary:
             raise RuntimeError(f"Missing inline OMML for fragment: ${tex}$")
         return deepcopy(self._inline[key])
 
+    def _pandoc_version(self) -> str:
+        proc = subprocess.run(
+            [require_pandoc(), "--version"],
+            text=True,
+            capture_output=True,
+        )
+        return (proc.stdout or proc.stderr or "unknown").splitlines()[0]
+
+    def _compile_single_fallback(self, tex: str, *, is_display: bool) -> etree._Element | None:
+        """Retry one failed TeX fragment with conservative Pandoc-compatible macro fallbacks."""
+        variants = [
+            tex,
+            tex.replace(r"\mathbb{I}", r"\mathbf{1}").replace(r"\!", ""),
+            (
+                tex.replace(r"\mathbb{I}", r"\mathbf{1}")
+                .replace(r"\!", "")
+                .replace(r"\big(", "(")
+                .replace(r"\big)", ")")
+                .replace(r"\big[", "[")
+                .replace(r"\big]", "]")
+            ),
+        ]
+        pandoc_exe = require_pandoc()
+        for idx_v, cand in enumerate(variants):
+            if idx_v > 0 and cand == tex:
+                continue
+            snippet = f"$$\n{cand}\n$$" if is_display else f"${cand}$"
+            with tempfile.TemporaryDirectory(prefix="ba_vrp_omml_fb_") as td:
+                workdir = Path(td)
+                mp = workdir / "eq.md"
+                dp = workdir / "eq.docx"
+                mp.write_text(snippet + "\n", encoding="utf-8")
+                comp = subprocess.run(
+                    [pandoc_exe, str(mp), "--from", "markdown+tex_math_dollars", "--to", "docx", "--output", str(dp)],
+                    text=True,
+                    capture_output=True,
+                )
+                if comp.returncode or not dp.exists():
+                    continue
+                with zipfile.ZipFile(dp) as archive:
+                    xml = archive.read("word/document.xml")
+                tree = etree.fromstring(xml)
+                body = tree.find("w:body", MATH_NSMAP)
+                if body is None:
+                    continue
+                for child in body:
+                    if child.tag != f"{{{WORD_NS}}}p":
+                        continue
+                    if is_display:
+                        para = child.find("m:oMathPara", MATH_NSMAP)
+                        if para is not None:
+                            return para
+                        math = child.find("m:oMath", MATH_NSMAP)
+                        if math is not None:
+                            return _wrap_display_omml(math)
+                    else:
+                        math = child.find("m:oMath", MATH_NSMAP)
+                        if math is not None:
+                            return math
+        return None
+
     def _compile(self, displays: list[str], inlines: list[str]) -> None:
-        markdown_parts = ["# BA_VRP_DISPLAY_MATH"]
-        markdown_parts.extend(f"$$\n{tex}\n$$" for tex in displays)
-        markdown_parts.append("# BA_VRP_INLINE_MATH")
-        markdown_parts.extend(f"${tex}$" for tex in inlines)
+        markdown_parts: list[str] = []
+        for idx, tex in enumerate(displays):
+            markdown_parts.append(f"# BA_VRP_D_{idx}")
+            markdown_parts.append(f"$$\n{tex}\n$$")
+        for idx, tex in enumerate(inlines):
+            markdown_parts.append(f"# BA_VRP_I_{idx}")
+            markdown_parts.append(f"${tex}$")
+        pandoc_stderr = ""
         with tempfile.TemporaryDirectory(prefix="ba_vrp_omml_") as temporary_directory:
             workdir = Path(temporary_directory)
             markdown_path = workdir / "equations.md"
@@ -811,9 +899,11 @@ class OmmlLibrary:
                 text=True,
                 capture_output=True,
             )
+            pandoc_stderr = completed.stderr or ""
             if completed.returncode:
                 raise RuntimeError(
-                    "Pandoc failed to convert thesis mathematics to Word OMML:\n"
+                    "Pandoc failed to convert thesis mathematics to Word OMML "
+                    f"({self._pandoc_version()}):\n"
                     + (completed.stderr or completed.stdout or "No Pandoc output.")
                 )
             with zipfile.ZipFile(docx_path) as archive:
@@ -822,56 +912,61 @@ class OmmlLibrary:
         body = self._tree.find("w:body", MATH_NSMAP)
         if body is None:
             raise RuntimeError("Pandoc DOCX has no document body.")
-        mode: str | None = None
-        display_index = 0
-        inline_index = 0
+
+        sentinel_re = re.compile(r"^BA_VRP_([DI])_(\d+)$")
+        current: tuple[str, int] | None = None
         for child in body:
             if child.tag != f"{{{WORD_NS}}}p":
                 continue
             heading = "".join(child.itertext()).strip()
-            if heading == "BA_VRP_DISPLAY_MATH":
-                mode = "display"
+            m_sent = sentinel_re.match(heading)
+            if m_sent:
+                current = (m_sent.group(1), int(m_sent.group(2)))
                 continue
-            if heading == "BA_VRP_INLINE_MATH":
-                mode = "inline"
+            if current is None:
                 continue
-            has_display = child.find("m:oMathPara", MATH_NSMAP) is not None
-            has_inline = child.find("m:oMath", MATH_NSMAP) is not None
-            if not has_display and not has_inline:
-                continue
-            if mode == "display":
+            kind, idx = current
+            if kind == "D":
                 node = child.find("m:oMathPara", MATH_NSMAP)
                 if node is None:
                     math = child.find("m:oMath", MATH_NSMAP)
-                    if math is None:
-                        raise RuntimeError(
-                            "Pandoc did not emit display OMML for:\n"
-                            + displays[display_index]
-                        )
-                    node = _wrap_display_omml(math)
-                if display_index >= len(displays):
-                    raise RuntimeError("Pandoc emitted extra display equations.")
-                self._display[displays[display_index]] = node
-                display_index += 1
-            elif mode == "inline":
+                    if math is not None:
+                        node = _wrap_display_omml(math)
+                if node is not None:
+                    self._display[displays[idx]] = node
+                    current = None
+            elif kind == "I":
                 node = child.find("m:oMath", MATH_NSMAP)
-                if node is None:
-                    raise RuntimeError(
-                        "Pandoc did not emit inline OMML for: $"
-                        + inlines[inline_index]
-                        + "$"
-                    )
-                if inline_index >= len(inlines):
-                    raise RuntimeError("Pandoc emitted extra inline equations.")
-                self._inline[inlines[inline_index]] = node
-                inline_index += 1
-        if display_index != len(displays):
+                if node is not None:
+                    self._inline[inlines[idx]] = node
+                    current = None
+
+        for idx, tex in enumerate(displays):
+            if tex in self._display:
+                continue
+            fb = self._compile_single_fallback(tex, is_display=True)
+            if fb is None:
+                raise RuntimeError(
+                    f"Pandoc ({self._pandoc_version()}) could not emit display OMML for D_{idx}:\n"
+                    f"{tex}\nstderr: {pandoc_stderr}"
+                )
+            self._display[tex] = fb
+
+        for idx, tex in enumerate(inlines):
+            if tex in self._inline:
+                continue
+            fb = self._compile_single_fallback(tex, is_display=False)
+            if fb is None:
+                raise RuntimeError(
+                    f"Pandoc ({self._pandoc_version()}) could not emit inline OMML for I_{idx}: ${tex}$\n"
+                    f"stderr: {pandoc_stderr}"
+                )
+            self._inline[tex] = fb
+
+        if len(self._display) != len(displays) or len(self._inline) != len(inlines):
             raise RuntimeError(
-                f"Pandoc converted {display_index} display equations; expected {len(displays)}."
-            )
-        if inline_index != len(inlines):
-            raise RuntimeError(
-                f"Pandoc converted {inline_index} inline fragments; expected {len(inlines)}."
+                f"OMML equation count mismatch ({len(self._display)}/{len(displays)} display, "
+                f"{len(self._inline)}/{len(inlines)} inline)."
             )
 
 

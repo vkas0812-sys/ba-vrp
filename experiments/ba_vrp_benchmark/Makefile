@@ -5,7 +5,7 @@ WORKERS_FLAG := $(if $(WORKERS),--workers $(WORKERS),)
 
 BINS := bavrp_profile_bin join_only_bin libch4srprice.so bavrp_profile_gen_bin join_only_gen_bin libbavrpsrprice_gen.so libbavrpbeam.so libbavrpfullspec.so bavrp_fuzzy_engine_bin bavrp_full_ch4_bin
 
-.PHONY: all build test test-fullspec exp2 exp4 scaling-gen scaling exact-verify large-n55 fullspec-n100 sensitivity fuzzy-bench full-ch4 test-full-ch4 stateful-sa-mc mc-deep clean
+.PHONY: all build test test-fullspec exp2 exp4 scaling-gen scaling exact-verify large-n55 fullspec-n100 sensitivity fuzzy-bench full-ch4 test-full-ch4 stateful-sa-mc mc-deep qoblib-xsh20 clean
 
 all: build
 
@@ -92,6 +92,9 @@ stateful-sa-mc: build scaling-gen
 
 mc-deep: build scaling-gen
 	$(PYTHON) run_montecarlo_deep_stress.py $(WORKERS_FLAG)
+
+qoblib-xsh20: build
+	$(PYTHON) run_qoblib_xsh20_ablation.py
 
 clean:
 	rm -f $(BINS)

@@ -18,7 +18,7 @@ Machine-checked formal verification of the **Biosecurity-Aware Vehicle Routing P
    - Weak-dominance failure of `A0` & scaling/mis-scaling theorem for Wang et al. (2023) `A1` (`Theorems 16–17`)
    - Route skyline sufficiency & 3-component fuzzy $\varepsilon$-cut scalar reduction for `A2-Profile` (`Theorems 18–19`)
    - Non-negativity of Price of Biosecurity, exact strict Pareto optimality of two-stage lexicographic $\varepsilon$-constraint, & strict bi-objective cost–risk conflict (`Theorems 24, 26–27`)
-   - `SplitMix64Hash` zero-`wcode` bucket-collapse repair & 64-bit bijection, exact global fleet-slack lower bound $L \ge Q - \Delta$, prefix pruning soundness, and multiplicative join reduction (`Theorems 28–31`)
+   - `SplitMix64Hash` zero-`wcode` bucket-collapse repair & 64-bit bijection, exact global fleet-slack lower bound $L \ge Q - \Delta$, bitmask-verified prefix pruning soundness (`availFitting`), and multiplicative join reduction (`Theorems 28–31`)
 
 ## Local Verification
 
