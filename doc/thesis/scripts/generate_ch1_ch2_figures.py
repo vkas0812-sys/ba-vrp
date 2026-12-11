@@ -507,7 +507,7 @@ def plot_fig_2_1() -> Path:
 
     draw_box(ax, 0.06, 0.07, 0.26, 0.155, "Thesis SSOT Bibliography\n40 Q1/Q2 Audited References\n(references.bib + 40-row matrix;\n65% published in 2021–2026;\nincludes foundational OR/SVNS/FAO)", fc="white", ec=C_BLUE, fs=8.3, fw="bold")
     draw_box(ax, 0.37, 0.07, 0.26, 0.155, "Table 2.1 Comparative Matrix\n14 Representative Studies\n(4 Streams: Feed, Vet C&D,\nInfectious Risk, Fuzzy/Neutrosophic;\nexcludes endogenous LRP)", fc="white", ec=C_GREEN, fs=8.3, fw="bold")
-    draw_box(ax, 0.68, 0.07, 0.26, 0.155, "Table 2.2 Locked Key Papers\n3 Pure-VRP Benchmarks\n1. Raba et al. (2022) — Feed VRP\n2. Wang et al. (2023) — Max-Risk\n3. Ghosh & Roy (2023) — Neutros. VRP", fc="#ECFDF5", ec=C_GREEN, lw=2.0, fs=8.2, fw="bold", tc="#065F46")
+    draw_box(ax, 0.68, 0.07, 0.26, 0.155, "Table 2.2 Locked Key Papers\n3 Pure-VRP Benchmarks\n1. Sessomboon (2025) — Feed VRP\n2. Wang et al. (2023) — Max-Risk\n3. Ghosh & Roy (2023) — Neutros. VRP", fc="#ECFDF5", ec=C_GREEN, lw=2.0, fs=8.1, fw="bold", tc="#065F46")
     draw_arrow(ax, (0.325, 0.145), (0.365, 0.145), C_BLUE, lw=1.8)
     draw_arrow(ax, (0.635, 0.145), (0.675, 0.145), C_GREEN, lw=1.8)
 
@@ -777,7 +777,7 @@ def plot_fig_2_4() -> Path:
         ax.text(cj, ri - 0.36, "★", ha="center", va="center", fontsize=11, color="#059669", zorder=8)
 
     # Key paper badges placed cleanly at top of their own cells (never colliding with row D3 stars!)
-    axes[0, 0].text(1, 1 - 0.37, "Raba '22", ha="center", va="center", fontsize=6.9, fontweight="bold", color=C_PURPLE, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec=C_PURPLE, lw=0.8), zorder=9)
+    axes[0, 0].text(1, 0 - 0.37, "Sessomboon '25", ha="center", va="center", fontsize=6.1, fontweight="bold", color=C_PURPLE, bbox=dict(boxstyle="round,pad=0.11", fc="white", ec=C_PURPLE, lw=0.8), zorder=9)
     axes[0, 0].text(2, 2 - 0.37, "Wang '23", ha="center", va="center", fontsize=6.9, fontweight="bold", color="#B45309", bbox=dict(boxstyle="round,pad=0.12", fc="white", ec=C_AMBER, lw=0.8), zorder=9)
     axes[1, 0].text(2, 0 - 0.37, "Ghosh '23", ha="center", va="center", fontsize=6.9, fontweight="bold", color=C_BLUE, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec=C_BLUE, lw=0.8), zorder=9)
 
@@ -801,16 +801,16 @@ def plot_fig_2_4() -> Path:
 def plot_fig_2_5() -> Path:
     """Figure 2.5 (Ch.2): Objective capability matrix comparing the 3 locked VRP key papers (Table 2.2) vs. BA-VRP."""
     rows = [
-        ("Raba et al. (2022)\n[INFORMS JAA — Feed VRP]", "Pillar 1:\nFeed Fleet", "#7C3AED"),
+        ("Sessomboon et al. (2025)\n[JIPE — Feed VRP MILP]", "Pillar 1:\nFeed MILP", "#7C3AED"),
         ("Wang et al. (2023)\n[ESWA — Med. Waste VRP]", "Pillar 2:\nMin-Max", "#B45309"),
         ("Ghosh & Roy (2023)\n[Appl. Soft Comput. — Waste]", "Pillar 3:\nFuzzy U2", "#0369A1"),
         ("This Thesis: BA-VRP (VN)\n[Fixed-Station Biosecure VRP]", "Unified +\n5 New Cores", "#065F46"),
     ]
 
     cols = [
-        "Rich Feed\n(MD/HF/MC)",
-        "Static D1\nVisit Order",
-        "Fixed Sites\n(Exog.)",
+        "Feed Fleet\n(MD / HF / MP)",
+        "Backhaul &\n3PL Outsource",
+        "Shared Fixed\nService Sites",
         "Bi-Obj Min-Max\nRisk ($\\Omega$)",
         "Fuzzy / Neutr.\nInput (U2)",
         "Memory $\\rho$ &\nImperf. C&D",
@@ -820,13 +820,13 @@ def plot_fig_2_5() -> Path:
         "Lean 4 (23)\n& 3-L Oracle",
     ]
 
-    # Objective binary encoding directly from Table 2.2: 1 = Present (✓), 0 = Absent (·), -1 = Superseded (–)
+    # Objective binary encoding directly from Table 2.2: 1 = Present (✓), 0 = Absent (·)
     mat = np.array(
         [
-            [1, 1, 0, 0, 0, 0, 0, 0, 0, 0],  # Raba et al. (2022)
+            [1, 1, 0, 0, 0, 0, 0, 0, 0, 0],  # Sessomboon et al. (2025)
             [0, 0, 1, 1, 0, 0, 0, 0, 0, 0],  # Wang et al. (2023)
             [0, 0, 1, 0, 1, 0, 0, 0, 0, 0],  # Ghosh & Roy (2023)
-            [1, -1, 1, 1, 1, 1, 1, 1, 1, 1],  # This Thesis: Fixed-Station BA-VRP
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],  # This Thesis: Fixed-Station BA-VRP
         ],
         dtype=int,
     )
@@ -953,8 +953,8 @@ def plot_fig_2_5() -> Path:
     fig.text(
         0.52,
         -0.02,
-        "Note: Derived objectively from Table 2.2 (no subjective scoring). Wang et al. (2023) solve exact A1 via iterative MILPs (not zero-MILP); "
-        "Ghosh & Roy (2023) use average-ranking pre-defuzzification (U2a) without biosecurity risk; BA-VRP supersedes static D1 order via dynamic D3 carryover $\\rho$.",
+        "Note: Derived objectively from Table 2.2 (no subjective scoring). Sessomboon et al. (2025) solve single-objective feed MILP + EAGWO (allowing split delivery, 0 biosecurity/C&D); "
+        "Wang et al. (2023) solve exact A1 via iterative MILPs (not zero-MILP); Ghosh & Roy (2023) use average-ranking pre-defuzzification (U2a) without biosecurity risk.",
         ha="center",
         va="top",
         fontsize=8.0,

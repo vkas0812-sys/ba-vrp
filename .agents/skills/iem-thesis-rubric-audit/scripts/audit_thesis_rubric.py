@@ -1080,7 +1080,7 @@ def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
         for name, pat in (
             ("4 thematic streams (2.2.1-2.2.4)", r"###\s+2\.2\.1[\s\S]*###\s+2\.2\.4"),
             ("VRP feature matrix columns (MD/HF/MT/MC)", r"\bMD\b[\s\S]*\bHF\b[\s\S]*\bMT\b"),
-            ("3 locked pure-VRP key papers (Raba, Wang, Ghosh)", r"Raba[\s\S]*Wang[\s\S]*Ghosh"),
+            ("3 locked pure-VRP key papers (Sessomboon, Wang, Ghosh)", r"Sessomboon[\s\S]*Wang[\s\S]*Ghosh"),
             ("'This study (BA-VRP)' anchor row", r"This study\s*\(BA-VRP\)"),
         )
         if not re.search(pat, ch2, re.IGNORECASE)
@@ -1092,7 +1092,7 @@ def check_rubric_chapters(thesis_dir: Path) -> list[CheckResult]:
             "WARN" if ch2_missing else "PASS",
             f"Missing Ch.2 advisor signals: {', '.join(ch2_missing)}"
             if ch2_missing
-            else "Ch.2 covers 4 thematic streams, VRP characteristic columns, all 3 locked key papers (Raba 2022, Wang 2023, Ghosh & Roy 2023), and 'This study (BA-VRP)'.",
+            else "Ch.2 covers 4 thematic streams, VRP characteristic columns, all 3 locked key papers (Sessomboon 2025, Wang 2023, Ghosh & Roy 2023), and 'This study (BA-VRP)'.",
             [ch2_rel] if ch2_missing else [],
         )
     )

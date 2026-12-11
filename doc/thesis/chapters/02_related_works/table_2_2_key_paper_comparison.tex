@@ -1,5 +1,5 @@
 % Standalone publication-grade LaTeX Table 2.2: Head-to-Head Fixed-Station VRP Key-Paper Comparison
-% Key Paper 1: Raba et al. (2022), Key Paper 2: Wang et al. (2023), Key Paper 3: Ghosh & Roy (2023) vs. BA-VRP
+% Key Paper 1: Sessomboon et al. (2025), Key Paper 2: Wang et al. (2023), Key Paper 3: Ghosh & Roy (2023) vs. BA-VRP
 % Required packages in preamble: booktabs, tabularx, array, multirow, amsmath, amssymb, xcolor, colortbl
 % Usage: \input{chapters/02_related_works/table_2_2_key_paper_comparison.tex}
 
@@ -16,79 +16,79 @@
 \begin{tabularx}{\textwidth}{@{}CKKKT@{}}
 \toprule
 \textbf{Criterion} &
-\textbf{Key Paper 1: Raba et al.\ (2022), \textit{INFORMS JAA}} &
+\textbf{Key Paper 1: Sessomboon et al.\ (2025), \textit{JIPE}} &
 \textbf{Key Paper 2: Wang et al.\ (2023), \textit{ESWA}} &
 \textbf{Key Paper 3: Ghosh \& Roy (2023), \textit{Appl.\ Soft Comput.}} &
 \textbf{This Study (\texttt{BA-VRP} --- Fixed-Station Biosecure VRP)} \\
 \midrule
 \textbf{Problem Class} &
-Rich animal-feed VRP (fixed feed mills; single cost objective, 4 tracked KPIs) &
+Rich animal-feed manufacturing VRP (\texttt{MdMpVRPB\_PcSb}: delivery-before-pickup, selective backhauling, 3PL, split) &
 Bi-objective Max-Risk VRP (single depot $v_0$; multiple fixed disposal centres $V_D$) &
 Tri-objective closed-loop waste VRP/TW under neutrosophic hesitant fuzzy sets &
 \textbf{Bi-objective Fixed-Station Biosecurity-Aware VRP ($y_w = \bar{y}$ active C\&D stations)} \\
 \addlinespace[1.2pt]
 \textbf{Decision-Maker \& Domain} &
-Commercial animal-feed producers (Batall\'{e} / ESPORC in Spain; Dugdale Nutrition in UK) &
+Commercial animal-feed manufacturer in Thailand (central mill $\Theta$, 3PL depots $D$, farms $L$, warehouses $B$) &
 Municipal medical-waste collection operator &
 Municipal closed-loop solid-waste operator (commercial, industrial \& residential zones) &
 \textbf{Vietnamese animal-feed producer serving a multi-depot provincial service zone under ASF threat} \\
 \addlinespace[1.2pt]
 \textbf{Network, Fleet \& Sharing} &
-Multi-depot ($j \in J$); heterogeneous multi-compartment fleet; farm access ($b_{ik}$) \& medicated segregation; no C\&D or split &
+Multi-depot ($\Theta$ + 2--8 3PL depots $D$); hetero internal $K_F$ \& 3PL $K_S$ trucks; multi-product $r\in R$; TW; split; no C\&D, hoppers, or $V_{\mathrm{small}}$ &
 Single depot ($v_0$); 2--5 shared fixed disposal centres ($l_j$); homogeneous fleet ($Q$); single trip; no split &
 Multiple sources \& shared transfer/treatment plants; continuous split flows; no heterogeneous fleet/compartments &
 \textbf{Multi-depot ($|D|\ge 1$); heterogeneous multi-compartment / multi-trip (up to 5 trips, 30-min reload); shared active C\&D ($\bar{W}$, \texttt{ws\_cap}); hard access; no split} \\
 \addlinespace[1.2pt]
 \textbf{Stage 1: Input \& Uncertainty (\texttt{I})} &
-IoT 3D RGB-D bin sensors (\texttt{error < 3\%}) + deterministic ADCR/ETA forecast (stochastic deferred to future work; no disease score) &
+Deterministic farm demands ($d_{jr}$), asymmetric $D_{ij}/\mathrm{tra}_{ij}$, TW $[e_i, \gamma_i]$, fuel $E$, 3PL tariffs ($P_k, H, L$); no uncertainty or disease score &
 Deterministic parameters; VanUlden box + S--I incident infectious-exposure engine (no uncertainty layer) &
 \texttt{TNHFN} on waste supply \& plant capacities ($\tilde{\check{a}}, \tilde{\check{b}}$), pre-defuzzified via average ranking $\mathfrak{R} = \frac{a+b+c}{3} s(\tilde{\hat{A}})$ &
 \textbf{SVNS $(T,I,F)$ across 5 scenarios (\texttt{baseline}, \texttt{laya}, \texttt{bart\_mnli}, \texttt{deberta\_ft}, \texttt{ensemble}) $\to$ max-Indeterminacy $\to$ TFN $\to$ right $\alpha$-cut $U_\alpha = z^R - \alpha(z^R-z^M)$ ($\alpha = 0.80$)} \\
 \addlinespace[1.2pt]
 \textbf{Facility Setting} &
-Fixed feed mills (no C\&D wash stations) &
+Fixed central mill ($\Theta$), subcontractor depots ($D$), and warehouses ($B$); no C\&D wash stations &
 Fixed capacitated disposal centres ($V_D$, exogenous) &
 Fixed transfer stations \& treatment/energy plants (no C\&D LRP) &
 \textbf{Fixed active C\&D wash stations ($y_w = \bar{y}$); zero overlap with endogenous Paper~2 (\texttt{BA-LRP}, $y_w \in \{0,1\}$)} \\
 \addlinespace[1.2pt]
 \textbf{Routing Formulation (\texttt{P})} &
-Rich multi-depot multi-compartment VRP with static visiting-order rules (solved heuristically) &
+Compact 3-index arc-flow MILP (Eqs.\ 1--20): binary $X_{ijk}$, dispatch $Y_k$, split load $Z_{jrk}$, precedence (Eq.\ 11), Big-$M$ TW, DFJ subtours &
 Two-commodity arc-flow bi-objective MIP with load-dependent infectious risk &
 Multi-echelon closed-loop network-flow MILP with VRP time windows (forward waste + reverse electricity/CNG; arc binary $\eta$) &
 \textbf{Set-Partitioning route master ($x_r$) + C++17 ESPPRC contamination-memory pricing ($n \le 62$, replacing 52\%--87\% arc-MIP gaps), separating \texttt{(G1)--(G9)}} \\
 \addlinespace[1.2pt]
 \textbf{Biosecurity, C\&D \& Compliance} &
-Static ascending priority / high-concern-last visit order ($g_i$) + medicated/nonmedicated segregation; no C\&D wash &
+Hard TW $[e_i, \gamma_i]$, delivery-before-pickup precedence (Eq.\ 11), and 3PL tariffs ($P_k, H, L$); split permitted; zero biosecurity/C\&D state &
 Hard peak-risk cap ($\max I_{ij}(T) \le \varepsilon$) from traffic incidents along arcs; no vehicle wash or memory &
 Soft TW penalty (\texttt{PCTW}), uncollected-waste penalty (\texttt{PCNW}), carbon cap-and-trade (\texttt{CAP}) \& taxes; no biosecurity/C\&D state &
 \textbf{Continuous memory $\rho \in [0,1]$: start $0.15$, $\rho \oplus s = s+(1-s)\rho$, decay $e^{-0.005 d_{ij}}$, imperfect C\&D $\delta_h \rho$, hard dirty-flag $z$, $c_{\text{wash}} = 30$, $F_{\text{out}} = 2000$} \\
 \addlinespace[1.2pt]
 \textbf{Economic / Primary Objective} &
-Minimize delivery cost (fixed route cost + flat-rate stop tariff) &
+Minimize total transport cost (Eq.\ 1: internal fuel + 3PL fixed rental \& loaded/empty km charges) &
 Minimize total transport cost &
 \textbf{Maximize total system profit} ($Z_1$: revenue minus collection, treatment, TW \& uncollected penalties) &
 \textbf{Minimize total daily logistics cost ($\sum c_r x_r$: travel, on-route wash \& dispatch)} \\
 \addlinespace[1.2pt]
 \textbf{Risk / Secondary Objectives} &
-None (biosecurity enforced solely via visit ordering; 4 operational KPIs tracked) &
+None (single-objective cost minimization; no disease or biosecurity risk metric) &
 \textbf{Min--Max} peak infectious exposure ($\max I_{ij}(T)$, VanUlden + S--I) &
 \textbf{None} for biosecurity risk; \textbf{Min workload deviation} ($Z_2$) \& \textbf{Min carbon emission charge} ($Z_3$) &
 \textbf{Min--Max peak arc biosecurity risk $\Omega = \max_r \omega_r x_r$ where $R_{ij}(r) = 100\,\rho_{\text{in}}\,g_j\,\mathrm{Sus}_j$ (catastrophe avoidance)} \\
 \addlinespace[1.2pt]
 \textbf{Multi-Objective \& Multi-Scale Solver} &
-Biased-Randomized Multi-Start 2-Stage Savings Heuristic (\texttt{Algorithms 1--2}, 60\,s pool of 4 KPI-best plans; no exact bound) &
+Exact LINGO 16.0 MILP (\texttt{1A--6A} optimal, \texttt{6B} hits 48\,h limit, \texttt{7A--11B} intractable) + \texttt{EAGWO} (Go 1.19) vs.\ \texttt{PSO}/\texttt{DE}/\texttt{ISADE}/\texttt{SCSO}/\texttt{GWO} &
 Weighted $\varepsilon$-constraint MIP (\texttt{A1}, exact \texttt{\#1--\#6}) + $O(mn^4)$ split (\texttt{A2}/\texttt{A3}: 18.8\% risk / 16.3\% cost avg.\ gap; \texttt{A4} w/o TSP) \& \texttt{NSGA-II} (\texttt{A5}) &
 Three scalarization methods --- \texttt{NHFP} (Model 4B), \texttt{NLP}, \texttt{GCM} --- ranked by \textbf{TOPSIS} (1 compromise point per method; misses full non-convex Pareto front) &
 \textbf{Exact \texttt{A2-Profile} (\texttt{0} MILPs; 14/14 Static in 0.176\,s [$223.1\times$], 147/147 Memory [$2.30\times$]) + 64-bit \texttt{A2-Beam-VRP} on Solomon $n \in \{35,55\}$ ($p{=}7.35\times 10^{-7}$)} \\
 \addlinespace[1.2pt]
 \textbf{Case Study \& Verification (\texttt{5W1H})} &
-IoFEED ($\sim$325 target bins; Batall\'{e} 225 sensors / 44-day pilot + Dugdale 50 sensors; $-4.4\%$ km, $-1.1\%$ cost) &
+8-node worked example + 22 Thai feed-industry datasets (\texttt{1A--11B}: 2--35 delivery + 2--20 pickup, 2--8 depots, 3--10 vehicles) &
 12 adapted Solomon instances (\texttt{\#1--\#6}: 11--16 vertices / 8--13 hospitals; \texttt{\#7--\#12}: 31--101 vertices / 27--95 hospitals); Wilcoxon 95\% \& HV &
 2 hypothetical numerical examples (\texttt{CAP = 1500} vs.\ \texttt{4500}; 8 sources, 2 TS, 5 plants); TOPSIS ranking (\texttt{NHFP = 1.0}) \& Table 13 benchmark &
 \textbf{VN provincial zone (12 farms, 2 depots, 10 C\&D) + $M{=}55$ ($n \in \{12,16,20\}$) + 12 Solomon ($n \in \{35,55\}$) + Full Solomon $n{=}100$; 23 core Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + 3-layer exact oracle ($28.5\times$) + 40-ref SSOT} \\
 \addlinespace[1.2pt]
 \textbf{Sensitivity \& Impact Audit} &
-Operational KPIs (cost, distance, \#routes, utilization; GBP~28k/yr runout \& EUR~30k/yr clearing savings) &
+10 runs/dataset yielding 97.6\% (\texttt{HP}) MILP proximity \& 38.1\% (\texttt{RI}) saving vs.\ practice; SPSS \texttt{v28} paired $t$-tests &
 Cost--risk frontier; vehicle capacity ($0.75Q$) \& disposal-centre capacity ($0.75/1.25\,l_j$) sensitivity &
 Sensitivity on $T_{\max}$, waste supply, plant demand \& conversion factors ($\alpha,\beta,\gamma,\delta$) &
 \textbf{\texttt{Exp\,2/4}, Track 1A/1B, Solomon $n \in \{35,55\}$, \texttt{M0/M2} Price of Biosecurity ($+23.7\%$--$+60.3\%$) \& $\alpha \in [0,1]$ ex-post TFN spread audit $[\Omega_L,\Omega_M,\Omega_R]$} \\
@@ -97,6 +97,6 @@ Sensitivity on $T_{\max}$, waste supply, plant demand \& conversion factors ($\a
 \par\smallskip
 \begin{minipage}{\textwidth}
 \fontsize{6.4pt}{7.4pt}\selectfont\raggedright
-\textit{Notes:} \textit{INFORMS JAA}: \textit{INFORMS Journal on Applied Analytics}; \textit{ESWA}: \textit{Expert Systems with Applications}; \textit{Appl.\ Soft Comput.}: \textit{Applied Soft Computing}; SVNS: single-valued neutrosophic set; TFN: triangular fuzzy number; TNHFN: triangular neutrosophic hesitant fuzzy number; NHFP: neutrosophic hesitant fuzzy programming; NLP: neutrosophic linear programming; GCM: global criterion method; C\&D: cleaning and disinfection; ESPPRC: elementary shortest path problem with resource constraints. Full 20-criterion Advisor/IEM matrix appears in Appendix~B (Table~B.2) and repository \texttt{README.md}.
+\textit{Notes:} \textit{JIPE}: \textit{Journal of Industrial and Production Engineering}; \textit{ESWA}: \textit{Expert Systems with Applications}; \textit{Appl.\ Soft Comput.}: \textit{Applied Soft Computing}; EAGWO: Extended Adaptive Grey Wolf Optimizer; SVNS: single-valued neutrosophic set; TFN: triangular fuzzy number; TNHFN: triangular neutrosophic hesitant fuzzy number; NHFP: neutrosophic hesitant fuzzy programming; NLP: neutrosophic linear programming; GCM: global criterion method; C\&D: cleaning and disinfection; ESPPRC: elementary shortest path problem with resource constraints. Full 20-criterion Advisor/IEM matrix appears in Appendix~B (Table~B.2) and repository \texttt{README.md}.
 \end{minipage}
 \end{table*}
