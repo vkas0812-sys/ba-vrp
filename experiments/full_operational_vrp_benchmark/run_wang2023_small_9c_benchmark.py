@@ -29,7 +29,7 @@ Outputs:
   - results/wang2023_small_9c_summary.csv
   - results/WANG2023_SMALL_9C_BENCHMARK_REPORT.md
   - results/fig_wang2023_small_9c_frontiers.png (600 dpi, 3x2 Wang Fig. 11 style)
-  - ../../doc/thesis/chapters/05_results/fig_5_5_wang2023_small_9c_frontiers.png (600 dpi)
+  - ../../doc/thesis/chapters/05_results/fig_5_8_wang2023_small_9c_frontiers.png (600 dpi)
 """
 from __future__ import annotations
 
@@ -481,7 +481,7 @@ def main() -> None:
 
     # Plot 600-dpi 3x2 Wang et al. (2023) Fig. 11 style chart
     fig_exp_path = RESULTS_DIR / "fig_wang2023_small_9c_frontiers.png"
-    fig_thesis_path = THESIS_CH5_DIR / "fig_5_5_wang2023_small_9c_frontiers.png"
+    fig_thesis_path = THESIS_CH5_DIR / "fig_5_8_wang2023_small_9c_frontiers.png"
     plot_wang2023_style_figure(panel_payloads, [fig_exp_path, fig_thesis_path])
 
     # Build Markdown Report
