@@ -105,6 +105,8 @@ Evolution of feedback from **Dr. Hà Thị Xuân Chi** (Thesis Advisor) and the 
 
 ```text
 ba-vrp/
+├── app/                            # Zero-bloat Interactive Web App (http://localhost:8501, VI/EN) wrapping all 11 native C++17 engines & validators
+├── docker/                         # Reproducibility verification entrypoint (verify_all.sh: Lean 4 + 11 C++17 engines + API tests)
 ├── doc/
 │   ├── handouts/                   # Compressed 12-PDF Defense & Technical Handouts Pack (BA_VRP_Defense_Handouts_Pack.zip: I-P-O, Model, Benchmarks, DevSpec, B&W Cheat Sheet)
 │   ├── paper1/                     # Paper 1 scope & standalone 3-Key-Paper VRP comparison (Sessomboon 2025, Wang 2023, Ghosh & Roy 2023)
@@ -120,8 +122,40 @@ ba-vrp/
 ├── .agents/                        # Workspace agent skills (25-gate IEM-IU + OR/VRP referee rubric & 83-form Defense Committee Q&A protocol)
 ├── AGENTS.md                       # Repository PR-only trunk-based workflow, Fixed-Station scope & 3-layer AI audit protocol
 ├── AI_POLICY.md                    # Transparent AI usage, 3-tier disclosure & human-merge-only governance (adapted from QOBLIB)
-└── .github/                        # Automated CI workflows & PR template with mandatory AI disclosure
+├── Dockerfile                      # Multi-target container build (`solver`, `app`, `verify`, `thesis`) for linux/amd64 & linux/arm64
+├── docker-compose.yml              # 1-command launcher for Interactive Web App (`docker compose up`) & verification profiles
+├── .devcontainer/                  # 1-click GitHub Codespaces / VS Code Dev Container configuration (port 8501 auto-forwarded)
+└── .github/                        # Automated CI workflows (Lean 4, C++17, Thesis build, Multi-arch Docker/GHCR) & PR template
 ```
+
+## Interactive Web App & Docker Quick Start (No-Code Demo & Reproducibility)
+
+Shareable multi-target Docker packaging lets defense committee members, reviewers, and industry partners run all **11 compiled C++17 engines** interactively in a browser (`VI / EN`, offline-ready) or reproduce every formal proof and test with one command:
+
+```bash
+# 1. Launch Interactive Web App directly from GHCR (no git clone or compiler needed!)
+docker run --rm -p 8501:8501 ghcr.io/vkas0812-sys/ba-vrp:app
+# -> Open http://localhost:8501 (Tier 1 Exact A2-Profile, Full Ch.4 G1-G9, Tier 3 n=100..400, Live Verification)
+
+# 2. Or build & run locally via Docker Compose
+docker compose up --build
+
+# 3. One-command Q1 Artifact Verification (Lean 4 v4.36.0 + 11 C++17 engines + API & BibTeX checks)
+docker compose --profile verify run --rm verify
+
+# 4. Run natively without Docker (macOS / Linux with g++ & Python 3.12+)
+make -C experiments/ba_vrp_benchmark build && make -C experiments/full_operational_vrp_benchmark build-fast
+python3 -m app.server --port 8501
+```
+
+| Docker Target | Contents | Intended Audience |
+| :--- | :--- | :--- |
+| **`app`** *(default)* | `solver` + Interactive Web Studio (`http://localhost:8501`, bilingual VI/EN, SVG maps & Pareto explorer) | Defense committee, livestock/feed industry partners |
+| **`solver`** | Slim `python:3.12-slim` + all 11 pre-compiled C++17 engines + `numpy/scipy/ortools` | OR researchers running CLI benchmarks |
+| **`verify`** | `solver` + **Lean 4 `v4.36.0`** + `docker/verify_all.sh` + GitHub Codespaces `.devcontainer` | Q1 journal referees & reproducibility audits |
+| **`thesis`** | `verify` + Pandoc + XeLaTeX + `python-docx` (`make -C doc/thesis all`) | Rebuilding `BA_VRP_Master_Thesis.{docx,pdf}` |
+
+> **Timing Note:** Containerized runs guarantee **100% exactness, validator parity, and Lean 4 equivalence** across Windows, macOS, and Linux. For absolute native wall-clock C++ benchmarking, run on bare-metal Linux (multi-arch `linux/amd64` + `linux/arm64` images avoid Rosetta emulation overhead on Apple Silicon).
 
 ## Quick Verification
 

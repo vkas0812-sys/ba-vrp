@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BA-VRP Interactive Decision &amp; Verification Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>
+        <span data-i18n="app_title">BA-VRP Interactive Studio</span>
+        <span class="badge">(D3, N3, O2, U2b)</span>
+        <span class="badge">Fixed-Station y_w = ȳ</span>
+      </h1>
+      <p data-i18n="app_subtitle">
+        Giao diện tương tác chạy trực tiếp 11 engine C++17 chuẩn xác — Định tuyến thức ăn chăn nuôi an toàn sinh học (ASF)
+      </p>
+    </div>
+    <div class="top-controls">
+      <span id="engineStatusPill" class="status-pill">Loading C++17 engines…</span>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="langVi" class="active" type="button">VI</button>
+        <button id="langEn" type="button">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="canonical" data-i18n="tab_canonical">
+      1. Exact A2-Profile (Ch.4, n = 12)
+    </button>
+    <button class="tab-btn" data-tab="fullch4" data-i18n="tab_fullch4">
+      2. Full Ch.4 (G1–G9) Đa Kho &amp; In-Solver TFN
+    </button>
+    <button class="tab-btn" data-tab="largescale" data-i18n="tab_largescale">
+      3. Quy mô lớn n = 100–400 (Evo-HGS-LNS-9C)
+    </button>
+    <button class="tab-btn" data-tab="verify" data-i18n="tab_verify">
+      4. Kiểm chứng C++17 &amp; Lean 4
+    </button>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== TAB 1: CANONICAL A2-PROFILE ==================== -->
+    <section id="tab-canonical" class="tab-panel active">
+      <div class="workspace">
+        <aside class="card">
+          <h2 data-i18n="t1_controls_title">Thiết lập bài toán (Tier 1)</h2>
+          <p class="card-sub" data-i18n="t1_controls_sub">
+            Chạy trực tiếp <code>bavrp_profile_bin</code> (0 MILP) tìm toàn bộ biên Pareto chính xác và kiểm tra lại bằng validator độc lập.
+          </p>
+
+          <div class="form-group">
+            <label for="cMode"><span data-i18n="lbl_risk_mode">Mô hình lây nhiễm</span></label>
+            <select id="cMode">
+              <option value="memory" selected>Continuous Contamination Memory (ρ ∈ [0,1], Mode 1)</option>
+              <option value="static">Static Arc-Risk (Ch.4 Mode 0, 0.18s)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cScenario"><span data-i18n="lbl_scenario">Kịch bản SVNS / TFN</span></label>
+            <select id="cScenario"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="inline-check">
+              <input id="cUseAlpha" type="checkbox" />
+              <span data-i18n="lbl_use_alpha">Tùy chỉnh trực tiếp mức bảo thủ α-cut (Table 4.4 TFN)</span>
+            </label>
+          </div>
+
+          <div id="cAlphaWrap" class="form-group hidden">
+            <label for="cAlpha">
+              <span>Right α-cut</span>
+              <span id="cAlphaVal" class="mono">0.80</span>
+            </label>
+            <input id="cAlpha" type="range" min="0" max="1" step="0.05" value="0.80" />
+            <div class="small-note" data-i18n="note_alpha">α = 0.00: cực bảo thủ (U_0 = R); α = 1.00: trung tâm (U_1 = M).</div>
+          </div>
+
+          <div class="form-group">
+            <label for="cDeltaH">
+              <span data-i18n="lbl_delta_h">Tồn dư sau rửa C&amp;D (δ_H) — bỏ trống = mặc định</span>
+            </label>
+            <input id="cDeltaH" type="number" min="0.05" max="0.90" step="0.05" placeholder="Mặc định kịch bản (vd: 0.25)" />
+          </div>
+
+          <div class="form-group">
+            <label for="cEpsMax">
+              <span data-i18n="lbl_eps_max">Trần rủi ro tìm kiếm (ε_max)</span>
+              <span id="cEpsMaxVal" class="mono">58</span>
+            </label>
+            <input id="cEpsMax" type="range" min="15" max="95" step="1" value="58" />
+          </div>
+
+          <div class="form-group">
+            <label>
+              <span data-i18n="lbl_active_ws">Trạm rửa C&amp;D cố định đang mở (y_w = ȳ)</span>
+              <span id="cWsCount" class="mono">4/10</span>
+            </label>
+            <div id="cWsGrid" class="ws-grid"></div>
+            <div class="small-note" data-i18n="note_ws_limit">Chế độ Memory hỗ trợ chọn tối đa 5 trạm cố định để giữ phản hồi nhanh.</div>
+          </div>
+
+          <button id="cRunBtn" class="btn btn-primary" type="button" data-i18n="btn_run_a2">
+            ▶ Chạy C++17 Exact A2-Profile
+          </button>
+        </aside>
+
+        <div>
+          <div id="cError" class="alert alert-error hidden"></div>
+          <div id="cKpis" class="kpi-strip"></div>
+
+          <div class="viz-grid">
+            <div class="card">
+              <h2>
+                <span data-i18n="t1_map_title">Bản đồ tuyến xe &amp; Trạm rửa C&amp;D</span>
+                <span id="cMapMeta" class="pill-info"></span>
+              </h2>
+              <div class="svg-box">
+                <svg id="cMapSvg" viewBox="0 0 620 460" aria-label="Canonical Route Map"></svg>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="dot square" style="background:var(--depot)"></span> Depot</span>
+                <span class="legend-item"><span class="dot" style="background:var(--high)"></span> High Risk (ASF)</span>
+                <span class="legend-item"><span class="dot" style="background:var(--med)"></span> Medium Risk</span>
+                <span class="legend-item"><span class="dot" style="background:var(--low)"></span> Low Risk</span>
+                <span class="legend-item"><span class="dot diamond" style="background:var(--wash)"></span> Active C&amp;D Wash</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>
+                <span data-i18n="t1_pareto_title">Biên Pareto (Chi phí vs. Rủi ro đỉnh Ω)</span>
+                <button id="cExportBtn" class="btn btn-secondary" type="button" data-i18n="btn_export">⬇ Tải JSON</button>
+              </h2>
+              <p class="card-sub" data-i18n="t1_pareto_hint">Nhấn vào bất kỳ điểm nào trên biên Pareto để đổi phương án điều phối ngay lập tức.</p>
+              <div class="svg-box">
+                <svg id="cParetoSvg" viewBox="0 0 460 320" aria-label="Pareto Frontier"></svg>
+              </div>
+              <div id="cPointNote" class="small-note"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>
+              <span data-i18n="t1_routes_title">Chi tiết từng tuyến xe &amp; Diễn biến nhiễm bẩn ρ(t)</span>
+              <button id="cClearHighlight" class="btn btn-secondary" type="button" data-i18n="btn_show_all">Hiện tất cả tuyến</button>
+            </h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th data-i18n="col_route">Hành trình (Click để tô sáng)</th>
+                    <th data-i18n="col_cost">Chi phí</th>
+                    <th data-i18n="col_time">Thời gian</th>
+                    <th data-i18n="col_load">Tải Piglet</th>
+                    <th data-i18n="col_wash">Lần rửa</th>
+                    <th data-i18n="col_peak">Rủi ro đỉnh Ω</th>
+                  </tr>
+                </thead>
+                <tbody id="cRouteTbody"></tbody>
+              </table>
+            </div>
+            <div id="cRhoTrace" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FULL CH.4 G1-G9 ==================== -->
+    <section id="tab-fullch4" class="tab-panel">
+      <div class="workspace">
+        <aside class="card">
+          <h2 data-i18n="t2_controls_title">Full Ch.4 (G1–G9) Đa Kho</h2>
+          <p class="card-sub" data-i18n="t2_controls_sub">
+            2 Kho (Nam/Bắc), 3 ngăn cám (Piglet/Adult/Backhaul), khung giờ TW, vùng Tây/Đông, đường nhỏ V_small (Q_small = 3t), đa chuyến &amp; In-Solver TFN.
+          </p>
+
+          <div class="form-group">
+            <label for="fFuzzyMode"><span data-i18n="lbl_fuzzy_mode">Cơ chế xử lý mờ (TFN)</span></label>
+            <select id="fFuzzyMode">
+              <option value="2" selected>In-Solver TFN Credibility (Cr ≥ β) — Khuyên dùng</option>
+              <option value="0">In-Solver TFN Post-α (U_α trên đỉnh Ω̃)</option>
+              <option value="-1">Pre-Defuzz Right α-cut (Cơ sở đối chứng)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="fEps">
+              <span data-i18n="lbl_risk_cap">Ngưỡng trần rủi ro ε</span>
+              <span id="fEpsVal" class="mono">35</span>
+            </label>
+            <input id="fEps" type="range" min="15" max="65" step="1" value="35" />
+          </div>
+
+          <div class="form-group">
+            <label for="fAlpha">
+              <span>α-cut</span>
+              <span id="fAlphaVal" class="mono">0.80</span>
+            </label>
+            <input id="fAlpha" type="range" min="0" max="1" step="0.05" value="0.80" />
+          </div>
+
+          <div class="form-group">
+            <label for="fBeta">
+              <span>Credibility β (chế độ Cr ≥ β)</span>
+              <span id="fBetaVal" class="mono">0.90</span>
+            </label>
+            <input id="fBeta" type="range" min="0.50" max="1.00" step="0.05" value="0.90" />
+          </div>
+
+          <div class="form-group">
+            <label for="fCross">
+              <span data-i18n="lbl_cross">Giới hạn vượt vùng Tây↔Đông (C_max^cross)</span>
+              <span id="fCrossVal" class="mono">2</span>
+            </label>
+            <input id="fCross" type="range" min="0" max="4" step="1" value="2" />
+          </div>
+
+          <div class="form-group">
+            <label><span data-i18n="lbl_active_ws">Trạm rửa C&amp;D cố định (y_w = ȳ)</span></label>
+            <div id="fWsGrid" class="ws-grid"></div>
+          </div>
+
+          <button id="fRunBtn" class="btn btn-primary" type="button" data-i18n="btn_run_ch4">
+            ▶ Chạy C++17 Full Ch.4 (G1–G9)
+          </button>
+        </aside>
+
+        <div>
+          <div id="fError" class="alert alert-error hidden"></div>
+          <div id="fKpis" class="kpi-strip"></div>
+
+          <div class="card" style="margin-bottom:14px;">
+            <h2>
+              <span data-i18n="t2_map_title">Bản đồ 2 Kho — Vùng Tây/Đông &amp; Nông trại đường hẹp V_small</span>
+              <button id="fExportBtn" class="btn btn-secondary" type="button" data-i18n="btn_export">⬇ Tải JSON</button>
+            </h2>
+            <div class="svg-box">
+              <svg id="fMapSvg" viewBox="0 0 760 440" aria-label="Full Ch4 Map"></svg>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot square" style="background:var(--depot)"></span> Depot (South D0 / North D16)</span>
+              <span class="legend-item"><span class="dot" style="background:var(--high)"></span> High Risk</span>
+              <span class="legend-item"><span class="dot" style="background:var(--med)"></span> Medium Risk</span>
+              <span class="legend-item"><span class="dot" style="background:var(--low)"></span> Low Risk</span>
+              <span class="legend-item"><span class="dot diamond" style="background:var(--wash)"></span> Active C&amp;D</span>
+              <span class="legend-item">◯ Viền nét đứt = V_small (chỉ xe nhỏ ≤ 3t)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="t2_sched_title">Lịch điều phối đa chuyến (Savelsbergh Multi-Trip + 3 ngăn cám)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Xe</th>
+                    <th>Loại xe / Kho</th>
+                    <th>Chuyến</th>
+                    <th>Hành trình</th>
+                    <th>Ngăn (P / A / B)</th>
+                    <th>Rửa C&amp;D</th>
+                    <th>Chi phí</th>
+                  </tr>
+                </thead>
+                <tbody id="fSchedTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: LARGE-SCALE N=100..400 ==================== -->
+    <section id="tab-largescale" class="tab-panel">
+      <div class="workspace">
+        <aside class="card">
+          <h2 data-i18n="t3_controls_title">Quy mô công nghiệp (Tier 3)</h2>
+          <p class="card-sub" data-i18n="t3_controls_sub">
+            Chạy trực tiếp <code>Evo-HGS-LNS-9C</code> + <code>libvrp9c_fast.so</code> (0 MILP) trên bộ dữ liệu đa kho 9 ràng buộc n = 100–400 trang trại.
+          </p>
+
+          <div class="form-group">
+            <label for="lInstance"><span data-i18n="lbl_instance">Bộ dữ liệu thực nghiệm</span></label>
+            <select id="lInstance"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="lBudget">
+              <span data-i18n="lbl_budget">Ngân sách thời gian chạy (giây)</span>
+              <span id="lBudgetVal" class="mono">2.0 s</span>
+            </label>
+            <input id="lBudget" type="range" min="1.0" max="8.0" step="0.5" value="2.0" />
+          </div>
+
+          <div class="form-group">
+            <label for="lAlpha">
+              <span>Right α-cut</span>
+              <span id="lAlphaVal" class="mono">0.80</span>
+            </label>
+            <input id="lAlpha" type="range" min="0" max="1" step="0.05" value="0.80" />
+          </div>
+
+          <div class="form-group">
+            <label for="lSeed">Random Seed</label>
+            <input id="lSeed" type="number" min="1" max="9999" value="42" />
+          </div>
+
+          <button id="lRunBtn" class="btn btn-primary" type="button" data-i18n="btn_run_ls">
+            ▶ Chạy Evo-HGS-LNS-9C (C++17)
+          </button>
+
+          <div class="alert alert-info" style="margin-top:14px;" data-i18n="t3_note">
+            Mọi điểm Pareto trả về đều được kiểm định độc lập lại bằng <code>validator.py</code> (9 nhóm ràng buộc G1–G9, Late Defuzzification).
+          </div>
+        </aside>
+
+        <div>
+          <div id="lError" class="alert alert-error hidden"></div>
+          <div id="lKpis" class="kpi-strip"></div>
+
+          <div class="viz-grid">
+            <div class="card">
+              <h2>
+                <span data-i18n="t3_map_title">Bản đồ mạng lưới đa kho quy mô lớn</span>
+                <span id="lMapMeta" class="pill-info"></span>
+              </h2>
+              <div class="svg-box">
+                <svg id="lMapSvg" viewBox="0 0 640 460" aria-label="Large Scale Map"></svg>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="dot square" style="background:var(--depot)"></span> Depots</span>
+                <span class="legend-item"><span class="dot" style="background:var(--high)"></span> High Risk</span>
+                <span class="legend-item"><span class="dot" style="background:var(--med)"></span> Medium Risk</span>
+                <span class="legend-item"><span class="dot" style="background:var(--low)"></span> Low Risk</span>
+                <span class="legend-item"><span class="dot diamond" style="background:var(--wash)"></span> Active C&amp;D</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>
+                <span data-i18n="t3_pareto_title">Biên Pareto Đa Kho (Click để xem tuyến)</span>
+                <button id="lExportBtn" class="btn btn-secondary" type="button" data-i18n="btn_export">⬇ Tải JSON</button>
+              </h2>
+              <div class="svg-box">
+                <svg id="lParetoSvg" viewBox="0 0 460 320" aria-label="Large Scale Pareto"></svg>
+              </div>
+              <div id="lPointNote" class="small-note"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: VERIFICATION & LEAN 4 ==================== -->
+    <section id="tab-verify" class="tab-panel">
+      <div class="kpi-strip" id="vSummaryKpis"></div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <h2 data-i18n="t4_live_title">Chạy kiểm chứng trực tiếp (Dành cho Hội đồng &amp; Phản biện Q1)</h2>
+        <p class="card-sub" data-i18n="t4_live_sub">
+          Nhấn bất kỳ nút nào bên dưới để tự tay kiểm chứng lại độ đúng của các engine C++17, bộ kiểm tra lỗi (fault-injection), hoặc chứng minh hình thức Lean 4.
+        </p>
+        <div class="action-row">
+          <button class="btn btn-secondary verify-run-btn" data-suite="core_tests" type="button">▶ Core C++17 &amp; Fault-Injection (6/6)</button>
+          <button class="btn btn-secondary verify-run-btn" data-suite="full_ch4_tests" type="button">▶ Full Ch.4 (G1–G9) Tests (12/12)</button>
+          <button class="btn btn-secondary verify-run-btn" data-suite="largescale_tests" type="button">▶ Large-Scale n=100..400 Parity</button>
+          <button class="btn btn-secondary verify-run-btn" data-suite="lean4" type="button">▶ Machine-Check Lean 4 (0 sorry)</button>
+          <button class="btn btn-secondary verify-run-btn" data-suite="ref_sync" type="button">▶ Audit 40 Q1/Q2 BibTeX DOIs</button>
+        </div>
+        <div id="vRunStatus" style="margin-top:10px;"></div>
+        <pre id="vConsole" class="console-out hidden"></pre>
+      </div>
+
+      <div class="viz-grid">
+        <div class="card">
+          <h2 data-i18n="t4_engines_title">Trạng thái 11 Engine C++17 biên dịch sẵn</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Binary / .so</th><th>Vai trò</th><th>Trạng thái</th></tr>
+              </thead>
+              <tbody id="vEnginesTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span data-i18n="t4_lean_title">Định lý hình thức trong lean/BaVrpProofs.lean</span>
+            <span id="vLeanBadge" class="pill-info"></span>
+          </h2>
+          <div class="table-wrap" style="max-height:420px; overflow:auto;">
+            <table>
+              <thead>
+                <tr><th>Dòng</th><th>Loại</th><th>Tên định lý</th></tr>
+              </thead>
+              <tbody id="vLeanTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

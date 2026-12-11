@@ -1,0 +1,42 @@
+services:
+  # Default service: Interactive Web App for defense committee & industry partners
+  # Launch with: docker compose up --build
+  app:
+    build:
+      context: .
+      target: app
+    image: ghcr.io/vkas0812-sys/ba-vrp:app
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+
+  # One-shot Q1 reproducibility verification (Lean 4 + 11 C++17 engines + API tests)
+  # Launch with: docker compose --profile verify run --rm verify
+  verify:
+    profiles: ["verify"]
+    build:
+      context: .
+      target: verify
+    image: ghcr.io/vkas0812-sys/ba-vrp:verify
+
+  # Slim interactive shell with all 11 C++17 engines pre-compiled
+  # Launch with: docker compose --profile solver run --rm solver
+  solver:
+    profiles: ["solver"]
+    build:
+      context: .
+      target: solver
+    image: ghcr.io/vkas0812-sys/ba-vrp:solver
+    stdin_open: true
+    tty: true
+
+  # Optional full Master's Thesis Word (.docx) + XeLaTeX (.pdf) builder
+  # Launch with: docker compose --profile thesis run --rm thesis
+  thesis:
+    profiles: ["thesis"]
+    build:
+      context: .
+      target: thesis
+    image: ghcr.io/vkas0812-sys/ba-vrp:thesis
+    volumes:
+      - ./doc/thesis/output:/workspace/doc/thesis/output

@@ -1,0 +1,24 @@
+{
+  "name": "BA-VRP Interactive Studio & Verification",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "..",
+    "target": "verify"
+  },
+  "forwardPorts": [8501],
+  "portsAttributes": {
+    "8501": {
+      "label": "BA-VRP Interactive Studio",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postAttachCommand": "echo 'Run: python3 -m app.server --port 8501  (or ./docker/verify_all.sh)'",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "leanprover.lean4"
+      ]
+    }
+  }
+}
