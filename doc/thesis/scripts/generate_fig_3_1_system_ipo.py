@@ -256,7 +256,7 @@ def main() -> None:
     elements.append(bullets(X0 + 24, s3_y + 47, [
         "• Engine: bavrp_profile_*.cpp & bavrp_fuzzy_engine.cpp",
         "• Method: 1-pass skyline + 2^n bitmask join (0 MILPs)",
-        "• Zero θ-distortion (Lean 4 Thms 16–19, 26–27)",
+        "• Zero θ-distortion (Lean 4 Thms 16–19, 26–31)",
         "• Exp2: 14/14 Static 0.176s [223×]; 147/147 laya; XSH n=20",
         "• In-Solver TFN: 3-Cut / Cr≥0.90 (0.06% R1 MC exceed.)",
     ], fs=10.3, lh=18.2))
@@ -297,7 +297,7 @@ def main() -> None:
     # ROW 5: STAGE 4 — VERIFICATION, R4.3 TFN AUDIT & DISPATCH OUTPUTS
     # ==========================================================================
     elements.append(box(X0, 946, MAIN_W, 212, "#ECFDF5", "#065F46", rx=10, sw=2))
-    elements.append(header_band(X0, 946, MAIN_W, 32, "#065F46", "STAGE 4 (QA → O4) — Independent Verification, Ex-Post TFN & MC Stress Audit, Decision Outputs", "Zero-Solver Audit  |  23 Lean 4 Proofs (1–19, 24–27)  |  50k × 8-Regime MC"))
+    elements.append(header_band(X0, 946, MAIN_W, 32, "#065F46", "STAGE 4 (QA → O4) — Independent Verification, Ex-Post TFN & MC Stress Audit, Decision Outputs", "Zero-Solver Audit  |  27 Lean 4 Proofs (1–19, 24–31)  |  50k × 8-Regime MC"))
 
     s4_y, s4_h, c4_w = 990, 154, 368
     elements.append(box(X0 + 16, s4_y, c4_w, s4_h, "#FFFFFF", "#34D399", rx=8, sw=1.5))
@@ -306,7 +306,7 @@ def main() -> None:
         "• Validators: core (6/6), n100 (10/10), 9C MD (360/360)",
         "• Differential Parity: C++/Python 800+ routes (< 1e-9)",
         "• 3-Layer Exact Check: Oracle + Arc-MILP + SP (229/229)",
-        "• Formal Math: 23 Lean 4 theorems (1–19, 24–27; 0 sorry)",
+        "• Formal Math: 27 Lean 4 theorems (1–19, 24–31; 0 sorry)",
         "• Equal-Budget Control: 10-seed Solomon + TestLarge30",
     ], fs=10.7, lh=18))
 

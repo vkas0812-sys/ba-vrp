@@ -1269,7 +1269,7 @@ def check_referee_or_vrp(thesis_dir: Path) -> list[CheckResult]:
     all_thesis_txt = "\n".join(read_text(thesis_dir / rel) for rel in (*CHAPTER_MD_PATHS, "front_matter/abstract.md"))
     claimed_m = re.search(r"\b(\d+)\s+(?:machine-checked\s+)?(?:core\s+VRP[^.\n]{0,40})?Lean\s*4\b|\b(\d+)\s+(?:VRP\s+)?theorems\b", all_thesis_txt, re.IGNORECASE)
     claimed_cnt = int(claimed_m.group(1) or claimed_m.group(2)) if claimed_m else actual_theorems
-    has_numbering_note = bool(re.search(r"20[–-]23|1[–-]19,\s*24[–-]26", all_thesis_txt))
+    has_numbering_note = bool(re.search(r"20[–-]23|1[–-]19,\s*24[–-](?:26|27|31)", all_thesis_txt))
     for rel in (*CHAPTER_MD_PATHS, "front_matter/abstract.md", "appendices/appendix.md", "chapters/03_methodology/table_3_1_eps_constraint_comparison.tex"):
         txt = read_text(thesis_dir / rel)
         for lineno, ln in enumerate(txt.splitlines(), 1):

@@ -65,6 +65,17 @@ inline uint64_t pack_label_key(int node, uint32_t mask, int wcode) {
 inline uint64_t pack_mw_key(uint32_t mask, int wcode) {
     return (static_cast<uint64_t>(mask) << 20) | static_cast<uint64_t>(wcode);
 }
+
+// Mix packed 64-bit DP keys so zero-wcode keys (20 trailing 0 bits) do not collide
+// on power-of-2 unordered_map bucket tables under libc++ identity std::hash<uint64_t>.
+struct SplitMix64Hash {
+    std::size_t operator()(uint64_t x) const noexcept {
+        x += 0x9e3779b97f4a7c15ULL;
+        x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+        x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+        return static_cast<std::size_t>(x ^ (x >> 31));
+    }
+};
 } // namespace
 
 int main() {
@@ -136,18 +147,24 @@ int main() {
 
     // Base-(ws_cap + 1) encoding for per-active-station visit counts.
     const int base = ws_cap + 1;
-    std::vector<int> pbase(n_active_ws + 1, 1);
-    for (int i = 0; i < n_active_ws; ++i) pbase[i + 1] = pbase[i] * base;
+    std::vector<std::uint64_t> pbase(n_active_ws + 1, 1ULL);
+    for (int i = 0; i < n_active_ws; ++i) {
+        pbase[i + 1] = (pbase[i] > (1ULL << 40))
+            ? (1ULL << 40)
+            : (pbase[i] * static_cast<std::uint64_t>(base));
+    }
 
     // Pre-sort farms by ascending demand for exact completion-slack time clamping.
     std::vector<std::pair<int, uint32_t>> pos_farms;
     uint32_t zero_dem_mask = 0u;
     int total_demand = 0;
+    bool all_nonneg_demands = true;
     for (int f = 1; f <= n_farms; ++f) {
         total_demand += QF[f];
         if (QF[f] == 0) {
             zero_dem_mask |= (1u << (f - 1));
         } else {
+            if (QF[f] < 0) all_nonneg_demands = false;
             pos_farms.emplace_back(QF[f], 1u << (f - 1));
         }
     }
@@ -170,15 +187,42 @@ int main() {
         return (tm <= safe_threshold) ? 0 : tm;
     };
 
-    const std::uint64_t n_w_states = static_cast<std::uint64_t>(pbase[n_active_ws]);
+    // Exact global fleet-slack route-load lower bound for fixed-join homogeneous fleet:
+    // Any cover of <= nveh routes with total demand D satisfies sum_{i!=j} L_i <= (nveh - 1)*cap,
+    // so every route j must carry L_j >= D - (nveh - 1)*cap = cap - (nveh*cap - D) = cap - delta.
+    const std::int64_t delta_slack = (cap > 0 && nveh > 0)
+        ? (static_cast<std::int64_t>(nveh) * cap - total_demand)
+        : 0;
+    const int min_route_load = (run_fixed_join && all_nonneg_demands && cap > 0 && nveh > 0 && total_demand > 0)
+        ? static_cast<int>(std::max<std::int64_t>(0, static_cast<std::int64_t>(cap) - delta_slack))
+        : 0;
+
+    auto can_reach_min_load = [&](uint32_t mask, int load) -> bool {
+        if (min_route_load <= 0 || load >= min_route_load) return true;
+        const int rem_cap = cap - load;
+        int avail = 0;
+        for (const auto& [q, bit] : pos_farms) {
+            if (q > rem_cap) break;
+            if (mask & bit) continue;
+            avail += q;
+            if (load + avail >= min_route_load) return true;
+        }
+        return false;
+    };
+
+    const std::uint64_t n_w_states = pbase[n_active_ws];
     const std::uint64_t n_mw_states = (1ULL << n_farms) * n_w_states;
     const std::uint64_t n_dense_keys = static_cast<std::uint64_t>(NN) * n_mw_states;
     const bool use_dense = (n_dense_keys <= 20000000ULL);
+    if (!use_dense && n_w_states > (1ULL << 20)) {
+        std::cerr << "wcode state space exceeds 20-bit packed key limit: n_w_states=" << n_w_states << "\n";
+        return 2;
+    }
 
     std::vector<int> dense_head;
     std::vector<int> dense_completed;
-    std::unordered_map<uint64_t, int> head;
-    std::unordered_map<uint64_t, int> completed_head;
+    std::unordered_map<uint64_t, int, SplitMix64Hash> head;
+    std::unordered_map<uint64_t, int, SplitMix64Hash> completed_head;
     if (use_dense) {
         dense_head.assign(static_cast<std::size_t>(n_dense_keys), -1);
         dense_completed.assign(static_cast<std::size_t>(n_mw_states), -1);
@@ -244,7 +288,7 @@ int main() {
             const Label cur = pool[li];
 
             // Close route to depot 0
-            if (cur.node != 0 && cur.mask != 0u && (mode == 0 || cur.dirty == 0)) {
+            if (cur.node != 0 && cur.mask != 0u && cur.load >= min_route_load && (mode == 0 || cur.dirty == 0)) {
                 int t2 = cur.tm + TT[cur.node * NN + 0];
                 if (t2 <= hor) {
                     double r0 = (mode == 0) ? Rmat[cur.node * NN + 0]
@@ -307,6 +351,7 @@ int main() {
                 double om2 = std::max(cur.omega, r_arc);
                 int c2 = cur.cost + CST[cur.node * NN + b];
                 uint32_t nmask = cur.mask | bit;
+                if (!can_reach_min_load(nmask, l2)) continue;
                 int eff2 = compute_eff_tm(t2, nmask, l2, cur.nw);
                 Label cand{c2, l2, t2, eff2, nrho, om2, ndirty, b, nmask,
                            cur.nw, cur.wcode, li, -1, false};
@@ -355,9 +400,10 @@ int main() {
                     if (r_arc > eps_max + 1e-9) continue;
 
                     int s_loc = ws_to_local[h];
-                    int cnt = (cur.wcode / pbase[s_loc]) % base;
+                    int stride = static_cast<int>(pbase[s_loc]);
+                    int cnt = (cur.wcode / stride) % base;
                     if (cnt >= ws_cap) continue;
-                    int nwcode = cur.wcode + pbase[s_loc];
+                    int nwcode = cur.wcode + stride;
 
                     double nrho = (mode == 0) ? 0.0 : (cur.rho * DEC[cur.node * NN + h] * dH);
                     double om2 = std::max(cur.omega, r_arc);
@@ -473,7 +519,7 @@ int main() {
             std::map<std::pair<uint32_t, int>, std::vector<FastRoute>> grp;
             for (const auto& fr : by_first[f]) {
                 int code = 0;
-                for (int s = 0; s < n_active_ws; ++s) code += fr.wuse[s] * pbase[s];
+                for (int s = 0; s < n_active_ws; ++s) code += fr.wuse[s] * static_cast<int>(pbase[s]);
                 grp[{fr.mask, code}].push_back(fr);
             }
             by_first[f].clear();
@@ -528,7 +574,7 @@ int main() {
                         bool ok = true;
                         for (int s = 0; s < n_active_ws; ++s) {
                             if (cur_w[s] + fr.wuse[s] > ws_cap) { ok = false; break; }
-                            ncode += fr.wuse[s] * pbase[s];
+                            ncode += fr.wuse[s] * static_cast<int>(pbase[s]);
                         }
                         if (!ok) continue;
 

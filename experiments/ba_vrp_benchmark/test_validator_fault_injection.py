@@ -198,11 +198,113 @@ def test_micro_bruteforce_oracle_and_bp():
     print("MICRO BRUTE-FORCE VRP ORACLE PASSED (n=6 Static & Memory Pareto Frontiers 100% Exact Match)!")
 
 
+def test_delta_slack_and_splitmix_regression():
+    """Verify SplitMix64Hash + exact fleet-slack (Delta = K*Q - sum d_i) pruning across
+    Delta=0 (QOBLIB XSH-01), 0<Delta<Q, and Delta>=Q with zero-demand farms."""
+    import math
+    import subprocess
+
+    bin_path = HERE / "bavrp_profile_gen_bin"
+
+    # 1. Exact tight Delta=0 on repo-local QOBLIB XSH-n20-k4-01.vrp (opt=646, k=4)
+    vrp_txt = (HERE / "data" / "xsh_n20_k4" / "XSH-n20-k4-01.vrp").read_text(encoding="utf-8")
+    sec = ""
+    coords, demands, cap = {}, [], 0
+    for raw in vrp_txt.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if "NODE_COORD_SECTION" in line:
+            sec = "c"; continue
+        if "DEMAND_SECTION" in line:
+            sec = "d"; continue
+        if "DEPOT_SECTION" in line:
+            sec = "dep"; continue
+        if line in ("EOF", "-1"):
+            sec = ""; continue
+        if line.startswith("CAPACITY"):
+            cap = int(line.split(":")[1].strip())
+        elif sec == "c":
+            p = line.split()
+            coords[int(p[0]) - 1] = (float(p[1]), float(p[2]))
+        elif sec == "d":
+            p = line.split()
+            demands.append(int(p[1]))
+
+    nn = len(coords)
+    nf = nn - 1
+    qob_lines = [f"{nf} 0 0 100000 {cap} 4 0 1 0 1 100.0 10000000", "0", " ".join(map(str, demands))]
+    for i in range(nn):
+        row = []
+        for j in range(nn):
+            if i == j:
+                row.append("0")
+            else:
+                d = math.hypot(coords[i][0] - coords[j][0], coords[i][1] - coords[j][1])
+                row.append(str(int(math.floor(d + 0.5))))
+        qob_lines.append(" ".join(row))
+    qob_lines.extend([" ".join(["0"] * nn) for _ in range(2 * nn)])
+    pq = subprocess.run([str(bin_path)], input="\n".join(qob_lines) + "\n", text=True, capture_output=True, check=True)
+    stats_line = [ln for ln in pq.stdout.splitlines() if ln.startswith("STATS ")][0].split()
+    pareto_q = [int(ln.split()[1]) for ln in pq.stdout.splitlines() if ln.startswith("PARETO ")]
+    assert int(stats_line[7]) == 1 and min(pareto_q) == 646, (stats_line, pareto_q)
+
+    # 2. Moderate 0<Delta<Q (n=6, K=3, Q=40, sum(d)=105 => Delta=15, L_min=25) & loose Delta>=Q w/ zero demands vs brute force
+    from run_exact_verification import brute_force_pareto_front, make_micro_instance, run_cpp_profile_general
+
+    inst_tight = make_micro_instance(6, 701)
+    inst_tight["cap"] = 40
+    inst_tight["nveh"] = 3
+    inst_tight["demands"] = [0, 20, 15, 20, 15, 20, 15, 0, 0]  # sum=105 => Delta=15, L_min=25
+
+    inst_zero = make_micro_instance(6, 702)
+    inst_zero["cap"] = 40
+    inst_zero["nveh"] = 4
+    inst_zero["demands"] = [0, 0, 25, 0, 20, 15, 30, 0, 0]  # sum=90 => Delta=70 >= Q, 2 zero-demand farms
+
+    for label, cand_inst in (("mod_delta15", inst_tight), ("zero_dem_loose", inst_zero)):
+        for mode in ("static", "memory"):
+            bf_f, _, _ = brute_force_pareto_front(cand_inst, [7, 8], mode=mode, scen="laya", wcap=2)
+            cpp_f = run_cpp_profile_general(cand_inst, [7, 8], mode=mode, scen="laya", wcap=2)
+            assert len(bf_f) == len(cpp_f), (label, mode, bf_f, cpp_f)
+            for (c1, o1), (c2, o2) in zip(bf_f, cpp_f):
+                assert c1 == c2 and abs(o1 - o2) < 1e-4, (label, mode, (c1, o1), (c2, o2))
+
+    # 3a. Guard check: sparse-mode wcode 20-bit key-packing overflow (n_w_states = 4^11 = 4,194,304 > 2^20)
+    nn_ov = 1 + 10 + 11
+    ov_lines = [
+        "10 11 0 500 40 4 2 3 0 1 100.0 100000",
+        "11 " + " ".join(str(11 + i) for i in range(11)),
+        " ".join(["0"] + ["10"] * 10 + ["0"] * 11),
+    ]
+    zero_row = " ".join(["0"] * nn_ov)
+    ov_lines.extend([zero_row] * (3 * nn_ov))
+    p_ov = subprocess.run([str(bin_path)], input="\n".join(ov_lines) + "\n", text=True, capture_output=True)
+    assert p_ov.returncode == 2 and "exceeds 20-bit packed key limit" in p_ov.stderr, p_ov
+
+    # 3b. Guard check: negative demand disables min_route_load safely without false pruning
+    nn_neg = 5
+    neg_dem = [0, -5, 20, 20, 20]  # sum=55, cap=40, K=2 -> unguarded min_route_load=15, negative QF disables it
+    neg_cst = [[0 if i == j else 10 for j in range(nn_neg)] for i in range(nn_neg)]
+    neg_lines = ["4 0 0 500 40 2 0 1 0 1 100.0 100000", "0", " ".join(map(str, neg_dem))]
+    for r in neg_cst:
+        neg_lines.append(" ".join(map(str, r)))
+    for r in neg_cst:
+        neg_lines.append(" ".join(map(str, r)))
+    neg_lines.extend([" ".join(["0"] * nn_neg) for _ in range(nn_neg)])
+    p_neg = subprocess.run([str(bin_path)], input="\n".join(neg_lines) + "\n", text=True, capture_output=True, check=True)
+    neg_pareto = [int(ln.split()[1]) for ln in p_neg.stdout.splitlines() if ln.startswith("PARETO ")]
+    assert neg_pareto and min(neg_pareto) == 60, neg_pareto
+
+    print("DELTA SLACK + SPLITMIX64 HASH REGRESSION PASSED (QOBLIB-01=646, 0<Delta<Q, zero-demand & guard checks exact match)!")
+
+
 if __name__ == "__main__":
     test_fault_injection()
     test_cpp_engines_pareto_regression()
     test_general_validator_and_differential_engines()
     test_micro_bruteforce_oracle_and_bp()
+    test_delta_slack_and_splitmix_regression()
 
 
 
