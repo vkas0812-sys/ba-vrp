@@ -406,8 +406,9 @@ def main() -> None:
         feature_rows.append(compute_features(inst))
 
     # 3. Cohort n20: 20 QOBLIB XSH-n20-k4-inherited instances (XSH-n20-k4-01..20.vrp)
-    xsh_files = sorted(XSH_DIR.glob("XSH-n20-k4-*.vrp"))
-    assert len(xsh_files) == 20, f"Expected 20 XSH-n20-k4 files in {XSH_DIR}, found {len(xsh_files)}"
+    xsh_files = [XSH_DIR / f"XSH-n20-k4-{idx:02d}.vrp" for idx in range(1, 21)]
+    missing_xsh = [p.name for p in xsh_files if not p.is_file()]
+    assert not missing_xsh, f"Missing canonical Track-1A XSH files in {XSH_DIR}: {missing_xsh}"
     for idx, xsh_path in enumerate(xsh_files, start=1):
         parsed = parse_xsh_vrp(xsh_path)
         assert parsed["n_farms"] == 20
