@@ -1,0 +1,445 @@
+% NOTE FOR SUBMISSION PORTAL:
+% Peer-review upload uses: \documentclass[review,12pt,authoryear]{elsarticle}
+% Camera-ready 2-column ESWA layout uses [final,5p,times,twocolumn,authoryear]:
+\documentclass[final,5p,times,twocolumn,authoryear]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{
+  {../../thesis/chapters/01_introduction/figures/}
+  {../../thesis/chapters/02_related_works/figures/}
+  {../../thesis/chapters/03_methodology/figures/}
+  {../../thesis/chapters/04_solution_development/}
+  {../../thesis/chapters/05_results/}
+  {../../../experiments/full_operational_vrp_benchmark/results/}
+}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{adjustbox}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{algbox}[1]{
+  colback=gray!4,
+  colframe=black!65,
+  boxrule=0.6pt,
+  arc=1.5pt,
+  left=5pt,
+  right=5pt,
+  top=4pt,
+  bottom=4pt,
+  fonttitle=\footnotesize\bfseries,
+  coltitle=white,
+  colbacktitle=black!75,
+  title={#1}
+}
+
+\journal{Expert Systems with Applications}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{An intelligent biosecurity-aware decision support system for multi-depot swine-feed routing under neutrosophic epistemic uncertainty}
+
+\author[iu,vnuhcm]{Vuong Kha Anh Son\corref{cor1}}
+\ead{sonvka@hcmiu.edu.vn}
+\cortext[cor1]{Corresponding author. Full-length \emph{Expert Systems with Applications} (ESWA) manuscript sample generated from verified \texttt{ba-vrp} PR~\#53 outputs.}
+
+\affiliation[iu]{organization={Department of Industrial Systems Engineering, International University},
+            city={Ho Chi Minh City},
+            country={Vietnam}}
+\affiliation[vnuhcm]{organization={Vietnam National University Ho Chi Minh City},
+            city={Ho Chi Minh City},
+            country={Vietnam}}
+
+\begin{abstract}
+Infectious feed-truck movements account for a documented share of between-farm swine transmissions during African Swine Fever (ASF) outbreaks, forcing feed-mill decision support systems (DSS) to balance daily distribution costs against catastrophic herd exposure across fixed cleaning-and-disinfection (C\&D) wash stations ($\bar{y}_w \in \{0,1\}$). Existing routing optimizers fail in real epidemic dispatch because veterinary diagnostics arrive with conflicting field uncertainty and nonlinear contamination accumulates across sequential farm stops. We present an intelligent uncertainty-aware DSS unifying Single-Valued Neutrosophic Set (SVNS) fusion, exact Triangular Fuzzy Number (TFN) carryover propagation, and conservative right $\alpha$-cut late-defuzzification across all nine industrial feed-routing constraints (\texttt{G1}--\texttt{G9}). Across 50,000 out-of-sample Monte Carlo outbreak scenarios spanning eight stress regimes ($76.8\text{M}$ simulated trajectories), replacing premature pre-defuzzification with native in-solver TFN credibility control ($\text{Cr} \ge 0.90$) cuts risk-ceiling exceedance from $52.56\%$ down to $14.38\%$ overall ($0.06\%$ in endemic regime \texttt{R1}). To bridge exact guarantees and enterprise dispatch, we formalize $27$ machine-checked Lean~4 theorems ($0$ \texttt{sorry}) certifying dynamic programming dominance, hash bijectivity, and fleet-slack $\Delta$-pruning. Decoupling C++17 \texttt{A2-Pricing} from exponential bitmask cover joins via Baldacci Lagrangian reduced-cost elimination in Gurobi~14.0.0 closes $12/12$ exact benchmarks up to $n{=}24$ ($0$ timeouts, up to $942\times$ column compression) and reaches the $n{=}25$ RAM boundary ($81.31\,\text{s}$). At provincial scale ($n{=}100$--$600$, $5$ depots, $13$--$18$ C\&D stations), zero-MILP \texttt{Evo-HGS-LNS-9C} plus strict-dominance Set-Partitioning polishing (\texttt{PostPolish\_StrictDom}) reduces logistics costs by $-6.109\%$ ($8/8$ equal-time wins) with zero peak-risk escalation ($\max\Delta\Omega_{\text{late}} = 0.0000$).
+\end{abstract}
+
+\begin{highlights}
+\item SVNS-to-TFN late-defuzzification DSS cuts 50,000-draw ASF ceiling failures $3.65\times$.
+\item Machine-checked Lean~4 proofs ($27$ core theorems, $0$ \texttt{sorry}) certify dominance.
+\item Baldacci-compressed hybrid exact solver closes $12/12$ instances up to $n = 24$.
+\item Zero-MILP \texttt{Evo-HGS-LNS-9C} plus \texttt{StrictDom} saves $6.11\%$ up to $n = 600$.
+\item Multi-regime SOP and rolling-horizon re-dispatch shield smallholder farms.
+\end{highlights}
+
+\begin{keyword}
+Decision support systems \sep Biosecurity vehicle routing \sep Single-valued neutrosophic sets \sep Triangular fuzzy numbers \sep Matheuristics \sep Formal verification
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+
+During African Swine Fever (ASF) epidemics across Vietnam and Southeast Asia, feed delivery trucks serve as mechanical fomites linking infected and naive swine herds \citep{galvis2022modelling,galvis2025mitigating,dee2020risk}. Because ASF virus persists in feed and surface residue for weeks \citep{dee2018survival} and farm incursion mandates whole-herd culling \citep{fao2026asf,vov2026culling}, dispatchers cannot rely on cost-minimizing vehicle routing alone \citep{sessomboon2025multi,raba2022digital}. Conversely, excluding suspect buffer farms from feed delivery triggers distress culling and destabilizes smallholder pork supply \citep{vov2026vaccination}. Industrial dispatchers therefore require an intelligent decision support system (DSS) capable of trading off routing expenditure against worst-case farm exposure over exogenously fixed C\&D wash infrastructure ($\bar{y}_w \in \{0,1\}$) \citep{wang2023routing,martinez2025truck}.
+
+Three methodological obstacles prevent standard DSS optimizers from reliably automating this task:
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Diagnostic lag and multi-source conflict:} Preliminary clinical inspections and natural-language veterinary bulletins frequently contradict one another prior to PCR confirmation, producing indeterminate evidence best represented by Single-Valued Neutrosophic Sets (SVNS) $(T, I, F)$ rather than deterministic point scores \citep{wang2010single,ghosh2023closed}.
+\item \emph{Pre-defuzzification tail blindness:} Collapsing Triangular Fuzzy Numbers (TFNs) into crisp centroids or optimistic points before routing conceals multi-hop epistemic expansion and leads to severe risk-ceiling exceedance under stochastic outbreak realizations \citep{liu2002expected,pishvaee2012robust}.
+\item \emph{Combinatorial tractability gaps:} Full nine-constraint operational formulations (\texttt{G1}--\texttt{G9}) generate $173{,}912$ linear rows at $n = 12$ in compact arc-flow MILP form, exact dynamic programming hits an $O(2^n)$ bitmask-join wall around $n = 16$, and pure metaheuristics suffer optimality drift at $n \ge 400$.
+\end{enumerate}
+
+This study addresses all three barriers with four tightly integrated contributions: (1) an SVNS-to-TFN evidence fusion engine paired with conservative right $\alpha$-cut and in-solver credibility ($\text{Cr} \ge 0.90$) propagation validated across $50{,}000 \times 8 = 76.8\text{M}$ Monte Carlo stress trajectories; (2) a closed nine-constraint Fixed-Station \texttt{BA-VRP} model reconciled with Nguyen's Extension Theorem and certified by $27$ machine-checked Lean~4 theorems; (3) a hybrid exact architecture pairing C++17 \texttt{A2-Pricing} with \citet{baldacci2011new} Lagrangian reduced-cost elimination in Gurobi~14.0.0 WLS to reach $n{=}24$--$25$; and (4) a scalable tier combining 128-bit \texttt{A2-Beam-FullSpec} ($n{=}100$), zero-MILP \texttt{Evo-HGS-LNS-9C} ($n{=}100$--$400$), and strict-dominance Set-Partitioning polishing (\texttt{PostPolish\_StrictDom}) up to $n{=}600$.
+
+\section{Literature review}
+\label{sec:lit}
+
+Recent advances relevant to an uncertainty-aware livestock biosecurity DSS divide into uncertainty-handling routing models and veterinary-epidemiological logistics. On the uncertainty front, \citet{wang2010single} formalized SVNS to separate epistemic indeterminacy $I$ from falsity $F$, while \citet{abdelbasset2019approach} and \citet{simic2023sustainable} embedded Type-2 neutrosophic ranking in multi-criteria route and supplier selection. In mathematical programming under fuzzy parameters, \citet{inuiguchi2000possibilistic}, \citet{liu2002expected}, \citet{jimenez2007linear}, and \citet{pishvaee2012robust} established credibility constraints and robust possibilistic penalties protecting upper tails, and \citet{cao2010open} and \citet{zandieh2023comprehensive} studied open and interval Type-2 fuzzy HazMat VRP. Closest structurally, \citet{ghosh2023closed} proposed a closed-loop waste VRP in a neutrosophic hesitant fuzzy setting, yet omitted path-dependent pathogen accumulation and intermediate disinfection resets.
+
+On the animal-feed and biosecurity logistics front, \citet{oppen2010solving}, \citet{guitian2019routing}, \citet{ostermeier2021multi}, and \citet{gu2024vehicle} formalized multi-compartment and road-restricted agricultural routing, while \citet{raba2022digital} and \citet{sessomboon2025multi} advanced multi-depot swine/animal-feed VRP without C\&D wash memory. In infectious routing, \citet{wang2023routing} pioneered bi-objective Min--Max exposure over fixed disposal centers via adaptive weighted $\varepsilon$-constraint MILPs (\texttt{O2}), and \citet{zhang2024multi}, \citet{zhang2025vehicle}, and \citet{duan2025understanding} modeled epidemic drug and CVaR HazMat routing without carryover resets. Conversely, veterinary simulation frameworks \citep{galvis2022modelling,galvis2024role,galvis2025mitigating,martinez2025truck,foroutan2025gis} quantify real C\&D attenuation $\delta_w$ and corridor risk but lack exact combinatorial routing solvers. As shown in Fig.~\ref{fig:eswa_gap} and Table~\ref{tab:eswa_lit}, Fixed-Station \texttt{BA-VRP} is the first DSS unifying continuous path-dependent carryover (\texttt{D3}), exogenous C\&D stations (\texttt{N3}), Min--Max exposure (\texttt{O2}), and late-defuzzified SVNS-TFN uncertainty (\texttt{U2b}) across exact ($n \le 25$) and enterprise ($n \le 600$) horizons.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_2_4_four_axis_gap_heatmap_bavrp.png}
+\caption{Four-axis taxonomic synthesis across $n = 83$ OR and veterinary studies illustrating exact empty voids at $(\text{D3},\text{N3})$, $(\text{D3},\text{Exact})$, $(\text{D3},\text{U2b})$, and $(\text{D3},\text{O2})$ targeted by our DSS.}
+\label{fig:eswa_gap}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of intelligent uncertainty-aware and biosecurity routing DSS formulations.}
+\label{tab:eswa_lit}
+\scriptsize
+\setlength{\tabcolsep}{4.3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Reference & Domain & Epistemic Model & Propagated vs. Pre-Cut & Path Memory $\rho$ & C\&D Atten. $\delta_w$ & Ops Rules & Formal Proofs & Verified Scale \\
+\midrule
+\citet{liu2002expected} & Fuzzy Theory & Credibility \texttt{Cr} & Credibility chance & No & No & Linear prog. & Analytic & Theoretical \\
+\citet{pishvaee2012robust} & Social SCND & Robust Possib. & Spread penalty & No & No & Network & Analytic & Small MILP \\
+\citet{zandieh2023comprehensive} & HazMat VRP & Interval Type-2 & Controller defuzz. & No (\texttt{D2}) & No & Time-dep. & No & Metaheuristic \\
+\citet{ghosh2023closed} & Waste VRP & Neutr. Hesitant & Weighted score & No & No & Closed-loop & No & $n \le 30$ \\
+\citet{wang2023routing} & Med. Waste & Deterministic & N/A & No (\texttt{D2}) & Facility & Fixed centers & No & $n \le 55$ \\
+\citet{sessomboon2025multi} & Animal Feed & Deterministic & N/A & No & No & Multi-depot/back. & No & $n \le 100$ \\
+\citet{martinez2025truck} & Vet. Epi. & Stochastic & Simulation & Yes ($\rho$) & Yes ($\delta_w$) & Replay only & No & Network sim. \\
+\textbf{Proposed DSS} & \textbf{ASF Feed VRP} & \textbf{SVNS $\to$ TFN} & \textbf{In-Solver + Right $\alpha$} & \textbf{Yes ($\rho+z$)} & \textbf{Yes ($\bar{y}_w,\delta_w$)} & \textbf{Full \texttt{G1}--\texttt{G9}} & \textbf{27 Lean~4} & \textbf{Exact $n{\le}25$ / $n{=}600$} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\section{Intelligent DSS architecture and neutrosophic model}
+\label{sec:model}
+
+Fig.~\ref{fig:eswa_arch} overviews the end-to-end architecture linking raw veterinary bulletins and farm orders (Input), Stage-1 SVNS-to-TFN fusion and three-tier optimization (Process), and credibility-audited Pareto dispatch plans (Output). Notation is standardized in Table~\ref{tab:eswa_nom}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_3_1_research_framework.png}
+\caption{End-to-end Intelligent DSS architecture: Stage-1 SVNS-to-TFN inference feeds either native in-solver TFN label propagation (\texttt{A2-Fuzzy-InSolver}) or exact/matheuristic Set-Partitioning engines across $n = 8$--$600$.}
+\label{fig:eswa_arch}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Nomenclature for the neutrosophic Fixed-Station \texttt{BA-VRP} decision support model.}
+\label{tab:eswa_nom}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lp{5.7cm}lp{6.2cm}@{}}
+\toprule
+Symbol & Description & Symbol & Description \\
+\midrule
+$V_{\text{depot}}, V_{\text{farm}}, V_{\text{high}}$ & Depots, all farms, and red (\texttt{F3}) farms & $W, \bar{W}, \mathcal{W}_w^{\text{slot}}$ & Candidate stations, active ($\bar{y}_w{=}1$), and $\text{ws\_cap}$ slots \\
+$V_{\text{small}}, K, M_{\text{veh}}$ & Small-truck-only farms, fleet $K$, virtual trips $m$ & $(T_k,I_k,F_k), \tilde{z}$ & Source-$k$ SVNS rating and aggregated TFN $(z^L,z^M,z^R)$ \\
+$q_i^c, q_i^{\text{backhaul}}$ & Compartment feed ($c{\in}\{\text{piglet},\text{adult}\}$) \& backhaul & $Q_m^c, Q_m^{\text{total}}$ & Compartment and total payload capacities ($3\text{--}6\,\text{t}$) \\
+$[a_i,b_i], \tau_i, H, t_{\text{reload}}$ & Windows, stop duration ($10/20\,\text{m}$), shift, $30\,\text{m}$ reload & $\lambda, \kappa_{\text{GIS}}, C_{\max}^{\text{cross}}$ & Decay ($0.005$), corridor uplift ($0/0.35$), zone cap ($2$) \\
+$\tilde{s}_i, \tilde{g}_i, \widetilde{\text{Sus}}_j, \tilde{\delta}_w$ & TFN viral load, shedding, susceptibility, wash residual & $x_{ij}^m, x_r \in \{0,1\}$ & Arc-flow and Set-Partitioning binary decisions \\
+$u_{i,m}^c, t_i^m, \tilde{\rho}_i^m, z_i^m$ & Payload, time, TFN contamination state, dirty flag & $U_\alpha(\cdot), \Omega_{\text{late}}$ & Conservative right $\alpha$-cut and peak exposure \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\subsection{SVNS-to-TFN fusion, right $\alpha$-cut, and Theorem 11 reconciliation}
+
+Multi-source veterinary assessments and NLI bulletin probabilities across $K_{\text{src}}$ sources (\texttt{notebook\_baseline}, \texttt{deberta\_ft}, \texttt{bart\_mnli}, \texttt{laya}, \texttt{ensemble}) are represented as SVNS triples $(T_k, I_k, F_k) \in [0,1]^3$. Disagreement-sensitive max-indeterminacy fusion yields a bounded TFN $\tilde{z} = (z^L, z^M, z^R)$ ($\gamma = 0.50$, Table~\ref{tab:eswa_tfn}):
+\begin{align}
+T_{\text{agg}} &= \frac{1}{K_{\text{src}}} \sum_{k=1}^{K_{\text{src}}} T_k, \qquad
+F_{\text{agg}} = \frac{1}{K_{\text{src}}} \sum_{k=1}^{K_{\text{src}}} F_k, \nonumber\\
+I_{\text{agg}} &= \min\!\Bigl(1,\; \max_k I_k + \tfrac{1}{2}\max_{a,b}\bigl(|T_a - T_b| + |F_a - F_b|\bigr)\Bigr), \label{eq:eswa_svns}\\
+z^M &= \tfrac{1}{2}(T_{\text{agg}} + 1 - F_{\text{agg}}), \qquad h = \tfrac{1}{2}\gamma I_{\text{agg}}, \nonumber\\
+\tilde{z} &= \bigl(\max(0, z^M - h),\; z^M,\; \min(1, z^M + h)\bigr), \nonumber
+\end{align}
+with dual sanitation residual $\tilde{\delta}_w = (1 - \eta_w^R, 1 - \eta_w^M, 1 - \eta_w^L)$ preventing sign-inversion anti-conservatism (Lean~4 Theorem~9). Risk-increasing TFNs use the conservative right $\alpha$-cut (Fig.~\ref{fig:eswa_tfn}):
+\begin{equation}
+U_\alpha(\tilde{z}) = z^R - \alpha(z^R - z^M) = \alpha z^M + (1-\alpha)z^R, \qquad \alpha \in [0,1]. \label{eq:eswa_rcut}
+\end{equation}
+
+\textbf{Reconciling Nguyen's Theorem (1978) with Lean~4 Theorem~11:} Every algebraic contamination operator below is continuous and monotone non-decreasing on $[0,1]^p$. By Nguyen's Theorem, evaluating the single-point upper $\alpha$-cut before optimization yields the identical exact Zadeh $\alpha$-cut upper bound as propagating all points inside $[0,1]^p$ and cutting afterwards. However, Lean~4 Theorem~11 proves that componentwise \textbf{secant-triangular TFN arithmetic} constructs a strictly conservative *outer triangular envelope* $(\Omega^L, \Omega^M, \Omega^R)$ across multi-hop nonlinear products ($\rho_{\text{arr}} \cdot g_j \cdot \text{Sus}_j$). Evaluating \textbf{3-Cut} dominance (\texttt{L, M, R} vertices, Theorem~19) or fuzzy \textbf{Credibility} constraint $\text{Cr}(\tilde{\Omega} \le \varepsilon) \ge \theta_{\text{Cr}}$ \citep{liu2002expected} captures correlated tail dispersion missed by single-point $U_{0.80}$ scalarization—explaining why \texttt{InSolver\_cr090} drastically outperforms \texttt{PreDefuzz\_a080} under stochastic stress (Section~\ref{sec:exp}).
+
+\begin{table*}[t]
+\centering
+\caption{Stage-1 TFN epidemiological parameters and crisp right $\alpha$-cut values at $\alpha = 0.80$.}
+\label{tab:eswa_tfn}
+\scriptsize
+\setlength{\tabcolsep}{7pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Biosecurity Parameter & Symbol & Risk Tier & Input TFN $(z^L, z^M, z^R)$ & $U_{0.80}$ \\
+\midrule
+Viral Load & $s_{\text{high}}, s_{\text{med}}, s_{\text{low}}$ & \texttt{F3} / \texttt{F2} / \texttt{F1} & $(0.60,0.70,0.90)$ / $(0.20,0.30,0.45)$ / $(0.15,0.25,0.40)$ & $0.740 / 0.330 / 0.280$ \\
+Shedding Factor & $g_{\text{high}}, g_{\text{med}}, g_{\text{low}}$ & \texttt{F3} / \texttt{F2} / \texttt{F1} & $(0.70,0.85,0.95)$ / $(0.35,0.48,0.60)$ / $(0.18,0.28,0.40)$ & $0.870 / 0.520 / 0.320$ \\
+Susceptibility & $\text{Sus}_{\text{high}}, \text{Sus}_{\text{med}}, \text{Sus}_{\text{low}}$ & \texttt{F3} / \texttt{F2} / \texttt{F1} & $(0.80,0.90,0.98)$ / $(0.50,0.62,0.75)$ / $(0.30,0.42,0.55)$ & $0.916 / 0.670 / 0.470$ \\
+Wash Residual / Clean & $\delta_h$ / $s_{\text{clean}}$ & Station / Depot & $(0.15,0.25,0.35)$ / Crisp & $0.270$ / $0.150$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{fig_4_3_tfn_alpha_cut.png}
+\caption{Right $\alpha$-cut ($\alpha = 0.80$) separating asymmetric right-tail risk buffers across all ten TFN parameters.}
+\label{fig:eswa_tfn}
+\end{figure}
+
+\subsection{Contamination carryover and complete 9-constraint model}
+
+For crisp or TFN-interval component $\rho_0 = s_{\text{clean}} = 0.150$ and $z_0 = 0$:
+\begin{align}
+\rho_{\text{arr}}(u \to v) &= \rho_u e^{-\lambda d_{uv}}, \qquad \lambda = 0.005, \label{eq:eswa_dec}\\
+R_{uj}(\rho_u) &= 100 \rho_{\text{arr}}(u \to j) g_j \text{Sus}_j, \nonumber\\
+R_{u,d}(\rho_u) &= 100 \rho_{\text{arr}}(u \to d), \label{eq:eswa_risk}\\
+\rho_j &= s_j + (1 - s_j)\rho_{\text{arr}}(u \to j), \nonumber\\
+z_j &= \max\!\bigl(z_u, \mathbb{I}[j \in V_{\text{high}}]\bigr), \label{eq:eswa_acc}\\
+\rho_w &= \delta_w \rho_{\text{arr}}(u \to w), \qquad z_w = 0, \qquad R_{uw}(\rho_u) = 0, \label{eq:eswa_wsh}
+\end{align}
+with optional GIS corridor uplift $\rho \leftarrow \rho \oplus \min(1, \kappa_{\text{GIS}} g_u)$ ($\kappa_{\text{GIS}} = 0.35$ in extended 9-constraint multi-depot networks). Bi-objective optimization balances travel, C\&D wash ($c_{\text{wash}} = 30$), and 3PL outsourcing ($F_{\text{out}} = 2{,}000$) expenses against bottleneck risk $\Omega$:
+\begin{align}
+\min\; Z_{\text{cost}}(x) &= \sum_{m,(i,j)} c_{ij}x_{ij}^m + \sum_{m,i,w} c_{\text{wash}} x_{iw}^m \nonumber\\
+&\quad + \sum_{m:\,\text{out}(m)=1} F_{\text{out}} \sum_j x_{\text{start}(m),j}^m, \label{eq:eswa_obj1}\\
+\min\; \Omega(x) &= \max_{m,(i,j):\, x_{ij}^m = 1} R_{ij}(\rho_i^m), \label{eq:eswa_obj2}
+\end{align}
+subject to Block~A biosecurity (\texttt{G1}: $\text{ws\_cap}\,\bar{y}_w$, virtual slot uniqueness, $w_{\max}$ cap; \texttt{G2}: $\Omega \le \varepsilon$; \texttt{G3}: inductive $z$-propagation and $x_{ud}^m + z_u^m \le 1$; \texttt{G6}: $\le C_{\max}^{\text{cross}}$ zone crossings) and Block~B logistics (\texttt{G4}: compartment + backhaul load bounds with mill-gate total load anchor; \texttt{G5}: $[a_i,b_i]$ windows and shift $H$; \texttt{G7}: $V_{\text{small}}$ bans; \texttt{G8}: $30$-min multi-trip reloads + symmetry breaking; \texttt{G9}: exact single-visit coverage and flow conservation). Embedding \eqref{eq:eswa_dec}--\eqref{eq:eswa_wsh} and \texttt{G2}--\texttt{G8} inside elementary route pricing collapses $173{,}912$ linearized rows into Set-Partitioning over columns $r \in \mathcal{R}$:
+\begin{align}
+\min_{x_r \in \{0,1\}} \sum_{r \in \mathcal{R}} c_r x_r, &\qquad \min_{x_r \in \{0,1\}} \max_{r:\, x_r=1} \omega_r, \nonumber\\
+\text{s.t.}\; \sum_{r \ni i} x_r = 1,\;\; &\sum_r w_{hr}x_r \le \text{ws\_cap},\;\; \sum_r x_r \le |M_{\text{veh}}|. \label{eq:eswa_sp}
+\end{align}
+
+\section{Multi-scale inference, optimization engine, and Lean~4 proofs}
+\label{sec:algo}
+
+Our DSS deploys three scale-matched algorithms across $n = 8$--$600$ (Algorithms~1--3) unified by $27$ core machine-checked theorems ($31$ declarations, $0$ \texttt{sorry}) in Lean~4 (\texttt{v4.36.0}, Table~\ref{tab:eswa_lean}).
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+\begin{algbox}{Algorithm 1: \texttt{A2-Fuzzy-InSolver} / \texttt{A2-Profile} Exact Core}
+\scriptsize
+\textbf{Input:} Network, TFN triples \eqref{eq:eswa_svns}, policy (\texttt{3-Cut} or \texttt{Cr >= 0.90}).\\
+\textbf{Output:} Complete exact Pareto frontier $\mathcal{P}^*$.\\[-4pt]
+\hrule\vspace{2pt}
+\begin{enumerate}[leftmargin=12pt,nosep]
+\item Propagate TFN triples $(\rho^L, \rho^M, \rho^R)$ via \eqref{eq:eswa_dec}--\eqref{eq:eswa_wsh} inside C++17 ESPPRC (\texttt{bavrp\_fuzzy\_engine.cpp} / \texttt{bavrp\_profile\_gen.cpp}).
+\item Prune impossible branches using $\Delta$-slack lookahead ($L_r + \text{avail\_fit} \ge Q - \Delta$); index keys via bijective \texttt{SplitMix64Hash}.
+\item Enforce dominance in \texttt{(mask, wcode)} buckets over $(c, z, \rho^L,\rho^M,\rho^R, \omega^L,\omega^M,\omega^R)$ for \texttt{3-Cut}, or scalar credibility score $\text{Cr}(\tilde{\omega} \le \varepsilon) \ge \theta_{\text{Cr}}$.
+\item Retain strict Pareto skyline $\mathcal{R}_{\text{sky}}$ per $(M_r, W_r)$ on depot return with $z=0$.
+\item Run symmetry-broken \texttt{lsb} subset cover DP across $S \subseteq \{1,\dots,n\}$ to emit $\mathcal{P}^*$.
+\end{enumerate}
+\end{algbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\begin{algbox}{Algorithm 2: Baldacci Hybrid Exact ($n{=}20$--$25$) \& \texttt{StrictDom} ($n{\le}600$)}
+\scriptsize
+\textbf{Input:} Large network ($n \ge 20$), Gurobi 14.0.0 WLS.\\
+\textbf{Output:} Certified exact $\mathcal{P}^*$ ($n{\le}25$) or strictly dominated polish ($n{\le}600$).\\[-4pt]
+\hrule\vspace{2pt}
+\begin{enumerate}[leftmargin=12pt,nosep]
+\item \textbf{[Tier 2 Exact, $n{\le}25$]:} Run streaming C++17 \texttt{A2-Pricing} (\texttt{run\_fixed\_join=0}) with $50$-bit packed key to harvest $(M_r,W_r)$ skylines.
+\item For each $\varepsilon$, solve SP-LP \eqref{eq:eswa_sp} $\to (Z_{\text{LP}}, \pi)$, build core MIP upper bound $Z_{\text{UB}}$, drop all columns with $\bar{c}_r(\pi) > Z_{\text{UB}} - Z_{\text{LP}}$, and solve reduced Gurobi SP-MILP to $0.00\%$ gap.
+\item \textbf{[Tier 3+ Matheuristic, $n{=}100$--$600$]:} Run zero-MILP \texttt{Evo-HGS-LNS-9C} for budget $T_{\max}$ to obtain archive $\mathcal{P}$ and harvested trips $\mathcal{H}$.
+\item Filter $\mathcal{H}_{\text{safe}} = \{r \in \mathcal{H} : \omega_r \le \Omega_{1\times} + 10^{-4}\}$ and solve 1-second Gurobi SP-MILP warm-started at $Z_{1\times}$ enforcing $\Delta\Omega_{\text{late}} \le 0$.
+\end{enumerate}
+\end{algbox}
+\end{minipage}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Summary of the $27$ machine-checked Lean~4 formal theorems ($31$ declarations, $0$ \texttt{sorry}) in \texttt{BaVrpProofs.lean}.}
+\label{tab:eswa_lean}
+\scriptsize
+\setlength{\tabcolsep}{6pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Proof Cluster & Theorem IDs & Formally Verified Mathematical \& Algorithmic Guarantee \\
+\midrule
+Biosecurity Structural Guard & Thms~1--8, 24--27 & Unwashed red-to-depot infeasibility, laundering-loophole closure, MTZ slot cycles, \texttt{G2}/\texttt{G3} dominance, \texttt{G4} load, conflict \\
+Neutrosophic \& Fuzzy Theory & Thms~9--12, 19 & Dual sanitation $\tilde{\delta}_w$ sign preservation, strict $U_\alpha$ right-tail penalty, secant-triangular outer envelope, SVNS fusion, 3-Cut \\
+Dynamics \& Skyline Sufficiency & Thms~13--18 & Algebraic-sum $[0,1]$ closure, $\delta_w \rho_{\text{arr}} < \rho_{\text{arr}}$, \emph{Route Skyline Sufficiency} for lossless zero-MILP DP cover \\
+Engine Acceleration Soundness & Thms~28--31 & Bucket-$0$ identity collapse \& \texttt{SplitMix64Hash} bijection, global slack lower bound $Q{-}\Delta$, lookahead soundness \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\section{Experimental evaluation and deep epistemic stress testing}
+\label{sec:exp}
+
+All experiments were conducted under single-thread execution (\texttt{Threads = 1}) and independently audited with zero-violation feasibility checks.
+
+\subsection{Deep 50,000-draw $\times$ 8-regime Monte Carlo stress and $\alpha$-cut audit}
+
+To quantify the exact operational value of in-solver TFN propagation (\texttt{bavrp\_fuzzy\_engine.cpp}, certified $9/9 = 100\%$ against a pure-Python brute-force fuzzy oracle), we benchmarked \texttt{A2-Fuzzy-InSolver} against \texttt{A2-PreDefuzz} across $480$ evaluations on \texttt{ba\_n12\_s01..s10} and stressed all returned policies across $50{,}000$ Monte Carlo outbreak draws $\times$ $8$ regimes (\texttt{76.8M} trajectories in $40.2\,\text{s}$, Table~\ref{tab:eswa_mc}, Figs.~\ref{fig:eswa_mc}--\ref{fig:eswa_sens}). Whereas pre-MIP scalarization (\texttt{PreDefuzz\_a080}) breaches the true outer TFN envelope on $133/469$ routes ($20.0\%$ at $\alpha = 0.80$) and fails the empirical risk ceiling on \textbf{$52.56\%$} of stochastic draws ($25.23\%$ on endemic \texttt{R1} and $78.12\%$ on right-skewed \texttt{R2}), \textbf{\texttt{InSolver\_3cut}} (Theorem~19) slashes overall exceedance to $22.08\%$ and \textbf{\texttt{InSolver\_cr090}} ($\text{Cr} \ge 0.90$) drops breaches down to \textbf{$14.38\%$ overall}, \textbf{$0.06\%$ in endemic \texttt{R1}}, and \textbf{$0.87\%$ in epidemic \texttt{R2}} at an operational knee cost of $+14.3\%$ (\texttt{707.3} vs. \texttt{618.7}). Fig.~\ref{fig:eswa_heat} disaggregates all eight stress regimes: across all four in-support epistemic regimes (\texttt{R1}, \texttt{R2}, \texttt{R3} spatial cluster $r{=}0.75$, \texttt{R7} systemic correlation $r{=}0.65$), \texttt{InSolver\_cr090} maintains $<0.9\%$ failure, isolating residual exposure strictly to external structural shocks (\texttt{R4} wet-decay slowing, \texttt{R5} wash-station outage, \texttt{R6} silent misclassification, \texttt{R8} compound crisis) handled by rolling-horizon re-dispatch. Accompanying $\alpha$-cut sweeps (Fig.~\ref{fig:eswa_sens}b) confirm that tightening $\alpha = 0.80 \to 0.25$ at $\varepsilon = 50$ costs just $+1$ unit (\texttt{634 -> 635}) while capping worst-case $\Omega_R = 49.15 \le 50$.
+
+\begin{table*}[t]
+\centering
+\caption{Fifty-thousand-draw $\times$ 8-regime Monte Carlo stress audit ($76.8\text{M}$ trajectories, \texttt{ba\_n12}).}
+\label{tab:eswa_mc}
+\scriptsize
+\setlength{\tabcolsep}{4.8pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Uncertainty / Solver Policy & Feasible & Mean Cost & Nom. $\Omega_{\text{ana}}$ & MC Mean $\Omega$ & MC $\text{CVaR}_{95}$ & Overall $P(\Omega{>}\varepsilon)$ & Endemic \texttt{R1} & Epidemic \texttt{R2} & $P(\Omega{>}50)$ \\
+\midrule
+\texttt{M0\_CostOnly} & 240/240 & 435.4 & 85.00 & 86.11 & 87.84 & 100.00\% & 100.00\% & 100.00\% & 100.00\% \\
+\texttt{PreDefuzz\_a080} & 240/240 & 618.7 & 29.84 & 33.38 & 46.69 & 52.56\% & 25.23\% & 78.12\% & 15.55\% \\
+\texttt{InSolver\_a080} & 240/240 & 622.4 & 30.05 & 33.17 & 46.38 & 51.20\% & 23.22\% & 76.56\% & 15.33\% \\
+\texttt{InSolver\_3cut} (Thm~19) & 240/240 & 665.0 & 28.78 & 27.89 & 40.34 & 22.08\% & 2.47\% & 19.25\% & 4.71\% \\
+\textbf{\texttt{InSolver\_cr090} ($\text{Cr} \ge 0.90$)} & 224/240 & \textbf{707.3} & 30.11 & \textbf{26.83} & \textbf{39.15} & \textbf{14.38\%} & \textbf{0.06\%} & \textbf{0.87\%} & \textbf{3.81\%} \\
+\texttt{InSolver\_cr100} ($\text{Cr} = 1.00$) & 208/240 & 730.9 & 31.22 & 25.90 & 37.76 & \textbf{11.32\%} & \textbf{0.00\%} & \textbf{0.00\%} & \textbf{2.77\%} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_5_6_montecarlo_exceedance_and_knee.png}
+\caption{Fifty-thousand-draw Monte Carlo stress audit ($76.8\text{M}$ trajectories): (a) reduction in risk-ceiling exceedance from $52.56\%$ (\texttt{PreDefuzz\_a080}) down to $14.38\%$ (\texttt{InSolver\_cr090}, $0.06\%$ in \texttt{R1}, $0.87\%$ in \texttt{R2}); (b) cost--reliability Pareto knee identifying \texttt{InSolver\_cr090}.}
+\label{fig:eswa_mc}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_5_7_montecarlo_8regime_heatmap.png}
+\caption{Eight-regime $\times$ six-policy Monte Carlo exceedance heatmap isolating $<0.9\%$ violation across all in-support epistemic regimes (\texttt{R1}, \texttt{R2}, \texttt{R3}, \texttt{R7}) under \texttt{InSolver\_cr090}.}
+\label{fig:eswa_heat}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_5_4_sensitivity_policy_alpha.png}
+\caption{Policy sensitivity and ex-post TFN audit: (a) five-scenario SVNS Price of Biosecurity (\texttt{M0} vs. \texttt{M2}); (b) right $\alpha$-cut sweep ($\alpha \in [0,1]$) quantifying compressed right-tail spread $(\Omega_R - \Omega_M)$ at $\varepsilon = 25$.}
+\label{fig:eswa_sens}
+\end{figure*}
+
+\subsection{Exact small-to-hybrid scaling ($n = 8$--$25$) and commercial solver verification}
+
+Table~\ref{tab:eswa_exact} and Figs.~\ref{fig:eswa_wang9c}--\ref{fig:eswa_hybrid} report exact validation from $n = 8$ up to $n = 25$. Under full nine constraints (\texttt{\#1}--\texttt{\#6}, $n{=}8$--$13$, matching \citet{wang2023routing}, Fig.~\ref{fig:eswa_wang9c}), zero-MILP \texttt{A2-Profile-9C} recovers $100\%$ (\texttt{6/6}) of \texttt{A1-Wang2023}'s frontiers plus $+33$ extra Pareto breakpoints (\texttt{32.67} vs. \texttt{27.17} pts) with \texttt{0.0} MILPs. On archived QOBLIB \texttt{XSH-n20-k4}, \texttt{A2-Profile} solves $55/55$ (\texttt{100\%}) in $30.21\,\text{ms}$ median ($60.26\times$ faster join than Gurobi~14.0 Q-L3, whereas standalone Gurobi~Q-L2 2-index SCF achieves $0/55$ in $5\,\text{s}$ and $0/6$ in $60\,\text{s}$). Beyond the $n{=}16$ bitmask wall, decoupled \texttt{A2-Pricing + Baldacci SP-MILP} unlocks $20/20$ thesis \texttt{ba\_n20\_xsh} frontiers ($13.85$ pts vs. $0\%$ prior recall), closes $12/12$ scaling instances up to $n = 24$ with $0$ timeouts (up to $942\times$ column pruning, Fig.~\ref{fig:eswa_hybrid}), closes $2/2$ continuous-memory \texttt{n20} instances ($118$ and $106$ pts), and certifies $22$ exact points at $n = 25$ (\texttt{ba\_n25\_h01}, $81.31\,\text{s}$, $4.16\,\text{GiB}$ RSS).
+
+\begin{table*}[t]
+\centering
+\caption{Exact verification across full 9-constraint (\texttt{G1}--\texttt{G9}), QOBLIB, 5-solver CPLEX/Gurobi, and Hybrid ($n{=}20$--$25$) suites.}
+\label{tab:eswa_exact}
+\scriptsize
+\setlength{\tabcolsep}{4.8pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Suite / Cohort & Method & Scope & Cert. / Match & Cols / Pruning & Runtime / Speedup \\
+\midrule
+Wang2023 9C (\texttt{\#1}--\texttt{\#6}) & \texttt{A2-Profile-9C} vs. \texttt{A1} & $n{=}8$--$13$ ($6$ inst.) & \textbf{6/6 (100\%)} + 33 pts & 0 vs. 27.8 MILPs & $1.49\,\text{s}$ vs. $1.56\,\text{s}$ \\
+Track 1B Memory (\texttt{laya}) & \texttt{A2-Profile} vs. \texttt{A1} & $n{=}12,16$ ($35$ inst.) & \textbf{35/35} (vs. 17/35) & 100\% vs. 66.5\% recall & $0.075\,\text{s}$ ($n{=}12$, $11.1{\times}$) / $10.4\,\text{s}$ ($n{=}16$) \\
+5-Solver Layer 2/3 & \texttt{A2-Profile}, Gurobi, CPLEX, HiGHS & $n{=}12,16$ ($20$ inst.) & \textbf{18/20} Arc; \textbf{229/229} SP & 100\% objective match & \textbf{43.5$\times$} GRB / \textbf{53.6$\times$} CPLEX ($n{=}12$) \\
+QOBLIB 55/55 ($\Delta{=}0$) & \texttt{A2-Profile} vs. Gurobi Q-L3 / L2 & $n{=}20$ ($55$ inst.) & \textbf{55/55 OPT} (0/6 60 s L2) & $536$ med. ($49.4\times$ no-$\Delta$) & \textbf{30.21 ms med.} (\textbf{60.26$\times$} Q-L3 join) \\
+Hybrid Block 1 (\texttt{n20\_xsh}) & \texttt{A2-Pricing} + Baldacci GRB & $n{=}20$ ($20$ inst.) & \textbf{20/20 pricing}, 12/20 0-TO & $13.85$ pts (0\% prior) & $1.57\,\text{s}$ med. pricing ($91.1\,\text{s}$ total) \\
+Hybrid Block 2 ($n{=}20$--$24$) & \texttt{A2-Pricing} + Baldacci GRB & $12$ inst. ($m{=}0$) & \textbf{12/12 (0 TO)} & Up to \textbf{942$\times$} RC ($2.37\text{M}{\to}2.4\text{k}$) & $7.12 \to 22.74 \to 63.83\,\text{s}$ \\
+Hybrid Block 3 \& 4 ($n{=}20$ $m{=}1$; $n{=}25$) & \texttt{A2-Pricing} + Baldacci GRB & $2$ ($m{=}1$) + $2$ ($n{=}25$) & \textbf{118/106} pts ($m{=}1$); \textbf{22} (\texttt{h01}) & $4.37\text{M}{\to}2{,}184$ (\texttt{h01}) & $64$--$83\,\text{s}$ ($m{=}1$); $81.31\,\text{s}$ (\texttt{h01}) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_5_8_wang2023_small_9c_frontiers.png}
+\caption{Exact Pareto frontiers across Instances \texttt{\#1}--\texttt{\#6} ($n = 8$--$13$) under all nine operational and biosecurity constraints (\texttt{G1}--\texttt{G9}) plus Late-Defuzzification $\alpha = 0.80$.}
+\label{fig:eswa_wang9c}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_5_10_hybrid_exact_n20_n25_scaling.png}
+\caption{Baldacci hybrid exact scaling ($n = 20$--$25$): (a) column compression funnel; (b) single-thread runtime decomposition; (c) newly unlocked exact Pareto points on \texttt{ba\_n20\_xsh01..20}.}
+\label{fig:eswa_hybrid}
+\end{figure*}
+
+\subsection{Enterprise scaling (\texorpdfstring{$n = 100$--$600$}{n=100-600}) and forensic \texttt{StrictDom} audit}
+
+At large regional and provincial scales (Table~\ref{tab:eswa_enterprise}, Fig.~\ref{fig:eswa_polish}), 128-bit \texttt{A2-Beam-FullSpec} wins $6/6$ Solomon $n = 100$ families (\texttt{0.8150} HV, \texttt{2804.5} cost in $5.86\,\text{s}$), and zero-MILP \texttt{Evo-HGS-LNS-9C} achieves rank~\#1 Best Cost (\texttt{6066.4}) and peak $n{=}400$ HV (\texttt{0.5309}, $30/0/0$ vs. \texttt{ALNS-Base-9C}, $p = 9.31 \times 10^{-9}$) across $360$ equal-budget runs on \texttt{TestLarge30}. Appending $<1\,\text{s}$ \texttt{PostPolish\_StrictDom} across $n = 400$--$600$ ($67/67$ validator passes) eliminates the $+3.12$ risk creep observed under unconstrained polishing ($\max\Delta\Omega = 0.0000$) while cutting total cost by $-6.109\%$ ($8/8$ wins vs. \texttt{HGS\_SameTime}, $7/8$ vs. \texttt{HGS\_2x}, $9/9$ multi-seed) via $51.43\%$ global trip recombination.
+
+\begin{table*}[t]
+\centering
+\caption{Enterprise multi-depot evaluation ($n = 100$--$600$, \texttt{G1}--\texttt{G9} + Late-Defuzzification $\alpha = 0.80$).}
+\label{tab:eswa_enterprise}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Cohort & Algorithm / Variant & Runs & Mean HV & Best Cost & Min / $\Delta\Omega_{\text{late}}$ & Time / Statistical Wins \\
+\midrule
+Solomon $n{=}100$ (\texttt{G1}--\texttt{G9}) & \texttt{A2-Beam-FullSpec} vs. \texttt{A3}/\texttt{A4} & 6 & \textbf{0.8150} vs. 0.761 / 0.495 & \textbf{2804.5} (0.00\% gap) & 19.65 & $5.86\,\text{s}$; \textbf{6/6} HV \& Cost \\
+\texttt{TestLarge30} ($n{=}100$--$400$) & \texttt{Evo-HGS-LNS-9C} vs. \texttt{ALNS} & 360 & 0.4634 (\textbf{0.5309} $n{=}400$) & \textbf{6066.4} vs. 7663.3 & 20.13 vs. 46.35 & $6.85\,\text{s}$; \textbf{30/0/0} ($p{=}9.31{\times}10^{-9}$) \\
+Audit $n{=}400$--$600$ & \texttt{HGS\_SameTime} / \texttt{HGS\_2x} & 8 & --- & 11{,}069.8 / 10{,}813.8 & +0.471 / +0.391 & $13$--$24\,\text{s}$ / $20$--$36\,\text{s}$ \\
+Audit $n{=}400$--$600$ & \textbf{\texttt{PostPolish\_StrictDom}} & 8+9 & \textbf{0.1854} (EqB +23.3\%) & \textbf{10{,}538.8 (-6.109\%)} & \textbf{-0.573 (max 0.000)} & \textbf{8/8} \texttt{SameTime}, \textbf{7/8} \texttt{2x}, \textbf{9/9} seeds \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_5_11_sp_polish_n400_n600_audit.png}
+\caption{Causal audit of \texttt{Evo-HGS-LNS-9C + PostPolish\_StrictDom} at $n = 400$--$600$ confirming zero risk escalation ($\max\Delta\Omega_{\text{late}} = 0.0000$) and $51.43\%$ global trip recombination across five depots.}
+\label{fig:eswa_polish}
+\end{figure*}
+
+\section{Practical DSS deployment, regimes, and limitations}
+\label{sec:deploy}
+
+For real-world feed-mill deployment, the DSS maps local ASF conditions onto three operating policies: (i) \emph{Routine Surveillance} ($\varepsilon = 50, \alpha = 0.80$ or $0.25$, $+23.7\%$--$+27.1\%$ Price of Biosecurity, halving peak hazard); (ii) \emph{Regional Elevated Alert} ($\varepsilon = 25$, \texttt{InSolver\_cr090}, keeping endemic ceiling failures at $0.06\%$); and (iii) \emph{Active Outbreak Wave} ($\varepsilon \in [15,20]$, \texttt{Evo-HGS-LNS-9C + StrictDom} at $n \ge 400$, $-82\%$ to $-87\%$ peak exposure). Because solvers return verified frontiers within $4$--$18\,\text{s}$, mid-shift wash-bay outages or positive PCR alerts trigger rolling-horizon re-dispatch over remaining unserved farms with live vehicle loads $\rho_{\text{curr}}$.
+
+\textbf{Limitations.} Three scope boundaries are left for future research: (1) replacing calibrated synthetic planar networks with real commercial GPS/OSRM distance telemetry; (2) validating the source-separated kernel refinement (\texttt{M1}) alongside explicit dirty-to-clean bans on field outbreak data; and (3) endogenizing C\&D station siting ($y_w \in \{0,1\}$) inside Companion Paper~2 (\texttt{BA-LRP}).
+
+\FloatBarrier
+\section{Conclusions}
+\label{sec:conc}
+
+This paper delivered an intelligent, formally verified DSS for multi-depot swine-feed routing under neutrosophic epistemic uncertainty. Combining SVNS-to-TFN credibility control ($3.65\times$ reduction in Monte Carlo ceiling violations), $27$ Lean~4 proofs, Baldacci hybrid exactness up to $n = 25$, and strict-dominance Set-Partitioning polishing up to $n = 600$ resolves the trade-off between mathematical rigor, uncertainty resilience, and industrial scalability.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Vuong Kha Anh Son:} Conceptualization, Methodology, Software, Formal analysis, Investigation, Validation, Writing -- original draft, Writing -- review \& editing, Visualization.
+
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+All verified datasets, Lean~4 proofs, C++17 solvers, and Monte Carlo stress logs are available in the companion archive \texttt{vkas0812-sys/ba-vrp}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+AI-assisted programming and editing tools were used during manuscript preparation for LaTeX table formatting and automated cross-verification. All scientific claims, algorithms, formal proofs, and experiments were formulated and verified by the author.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}

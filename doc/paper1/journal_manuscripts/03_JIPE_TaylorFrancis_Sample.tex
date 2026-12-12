@@ -1,0 +1,511 @@
+\documentclass[a4paper,9.5pt]{article}
+
+\usepackage[top=22mm,bottom=18mm,left=15.5mm,right=15.5mm,headheight=36pt,headsep=10pt]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{
+  {../../thesis/chapters/01_introduction/figures/}
+  {../../thesis/chapters/02_related_works/figures/}
+  {../../thesis/chapters/03_methodology/figures/}
+  {../../thesis/chapters/04_solution_development/}
+  {../../thesis/chapters/05_results/}
+  {../../../experiments/full_operational_vrp_benchmark/results/}
+}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{adjustbox}
+\usepackage{placeins}
+\usepackage{xurl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+\tcbuselibrary{skins,breakable}
+
+\definecolor{tfnavy}{HTML}{1B365D}
+\definecolor{tfgray}{HTML}{F1F3F5}
+\definecolor{tfrule}{HTML}{B8C2CC}
+\definecolor{orcidgreen}{HTML}{A6CE39}
+
+\newcommand{\orcidbadge}{\textsuperscript{\colorbox{orcidgreen}{\textcolor{white}{\textbf{\scriptsize iD}}}}}
+
+\newtcolorbox{algbox}[1]{
+  colback=tfgray,
+  colframe=tfnavy,
+  boxrule=0.6pt,
+  arc=1pt,
+  left=5pt,
+  right=5pt,
+  top=4pt,
+  bottom=4pt,
+  fonttitle=\sffamily\footnotesize\bfseries,
+  coltitle=white,
+  colbacktitle=tfnavy,
+  title={#1}
+}
+
+% Section styling matching published Taylor & Francis JIPE layout
+\titleformat{\section}{\sffamily\bfseries\normalsize\color{tfnavy}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\sffamily\bfseries\small\color{black}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.0em}{0.35em}
+\titlespacing*{\subsection}{0pt}{0.75em}{0.25em}
+
+% Running headers
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\sffamily\color{gray} JOURNAL OF INDUSTRIAL AND PRODUCTION ENGINEERING}
+\fancyhead[R]{\footnotesize\sffamily\thepage}
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0.8pt}
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{tfnavy}\leaders\hrule height \headrulewidth\hfill}}
+  \fancyhead[L]{\scriptsize\sffamily JOURNAL OF INDUSTRIAL AND PRODUCTION ENGINEERING\\
+    2026, VOL. 43, NO. X, 1--10\\
+    \color{tfnavy}https://doi.org/10.1080/21681015.2026.XXXXXXX}
+  \fancyhead[R]{\sffamily\bfseries\small\color{tfnavy} Taylor \& Francis\\[-2pt]
+    \scriptsize\normalfont\color{gray} Taylor \& Francis Group}
+}
+
+\hypersetup{colorlinks=true,linkcolor=tfnavy,citecolor=tfnavy,urlcolor=tfnavy}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+\vspace*{2mm}
+{\sffamily\bfseries\footnotesize\color{tfnavy} ARTICLE}
+
+\vspace{2mm}
+{\sffamily\bfseries\Large\color{tfnavy}\raggedright
+Biosecurity-aware multi-depot animal-feed vehicle routing with imperfect wash stations and neutrosophic risk: exact, hybrid, and large-scale dispatch\par}
+
+\vspace{3mm}
+{\sffamily\normalsize\textbf{Vuong Kha Anh Son}\orcidbadge\textsuperscript{a,b}\par}
+
+\vspace{1.5mm}
+{\footnotesize\itshape
+\textsuperscript{a}Department of Industrial Systems Engineering, International University, Ho Chi Minh City, Vietnam;
+\textsuperscript{b}Vietnam National University Ho Chi Minh City, Ho Chi Minh City, Vietnam\par}
+
+\vspace{3mm}
+
+% Authentic two-zone Taylor & Francis JIPE front-page Abstract + Article History / Keywords box
+\noindent
+\begin{minipage}[t]{0.665\textwidth}
+\begin{tcolorbox}[colback=tfgray,colframe=tfgray,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=7pt,bottom=7pt]
+{\sffamily\bfseries\footnotesize\color{tfnavy} ABSTRACT}\\[3pt]
+{\footnotesize
+Multi-depot animal-feed distribution in Southeast Asian swine supply chains must reconcile transportation efficiency against catastrophic African Swine Fever (ASF) cross-contamination across shared cleaning-and-disinfection (C\&D) stations. Extending multi-depot feed-routing frameworks~\cite{sessomboon2025multi}, we formulate the Fixed-Station Biosecurity-Aware Vehicle Routing Problem (\texttt{BA-VRP}) with exogenous active stations ($\bar{y}_w \in \{0,1\}$), continuous path-dependent contamination carryover, imperfect disinfection attenuation, and nine industrial constraint groups (\texttt{G1}--\texttt{G9}) covering multi-compartment piglet/adult/backhaul payloads, rural road bans ($V_{\text{small}}$), GIS zone crossings, time windows, and 30-minute multi-trip reloads under Single-Valued Neutrosophic Set to Triangular Fuzzy Number (SVNS-to-TFN) epistemic risk. To overcome a $173{,}912$-row arc-flow Big-$M$ bottleneck, we introduce a formally verified Set-Partitioning solver spine backed by $27$ Lean~4 theorems ($0$ \texttt{sorry}): (i) zero-MILP \texttt{A2-Profile}, solving $55/55$ QOBLIB \texttt{XSH-n20-k4} benchmarks in $30.21\,\text{ms}$ median ($60.26\times$ faster join than Gurobi~14.0.0) and beating Gurobi/IBM CPLEX~22.2 by $43.5\times$/$53.6\times$ at $n{=}12$; (ii) a decoupled \texttt{A2-Pricing} plus Baldacci reduced-cost Gurobi SP-MILP pushing certified exactness to $n{=}24$ ($12/12$ zero timeouts, up to $942\times$ compression) and $n{=}25$ ($81.31\,\text{s}$); and (iii) zero-MILP \texttt{Evo-HGS-LNS-9C} coupled with strict-dominance Set-Partitioning polishing (\texttt{PostPolish\_StrictDom}) up to $n{=}600$ ($5$ depots, $13$--$18$ stations, $\le 160$ vehicles), saving $-6.109\%$ cost with strictly zero risk escalation ($\max\Delta\Omega_{\text{late}} = 0.0000$).
+}
+\end{tcolorbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.305\textwidth}
+\vspace{0pt}
+{\sffamily\bfseries\scriptsize\color{tfnavy} ARTICLE HISTORY}\\
+{\scriptsize Received 12 December 2026\\Accepted XX Xxxxx 2027}\\[6pt]
+{\sffamily\bfseries\scriptsize\color{tfnavy} KEYWORDS}\\
+{\scriptsize Animal feed logistics; multi-depot VRP; biosecurity routing; African Swine Fever; matheuristic; set-partitioning MILP}
+\end{minipage}
+
+\vspace{3.5mm}
+\begin{multicols}{2}
+
+\section{Introduction}
+\label{sec:intro}
+
+In integrated animal-feed manufacturing across Thailand, Vietnam, and broader Southeast Asia, bulk feed trucks deliver daily multi-product payloads from multiple feed mills to heterogeneous farms under tight time windows, rural road-width limits, and seasonal backhauls~\cite{sessomboon2025multi,guitian2019routing}. While Sessomboon et al.~\cite{sessomboon2025multi} demonstrated substantial logistics savings via metaheuristic multi-depot routing with precedence and selective backhauling, recurring African Swine Fever (ASF) epidemics have elevated truck biosecurity to a survival-critical constraint~\cite{fao2026asf,vov2026culling}. Empirical network studies show that indirect vehicle movements contribute $9.2\%$--$12\%$ of between-farm transmissions~\cite{galvis2022modelling,galvis2024role}, because ASF virus survives on tires, boots, and feed dust for days to weeks~\cite{dee2018survival,dee2020risk}.
+
+Crucially, Vietnam's dual-sector swine industry contrasts sharply with large-scale Western integrated barns (Figure~\ref{fig:jipe_sector}): millions of smallholders (\texttt{F1}/\texttt{F2} rural narrow-road farms limited to $3\text{--}4\,\text{t}$ trucks) co-exist alongside commercial 3F farms and buffer zones (\texttt{F3} red zones) where banning feed deliveries causes distress pig sales that worsen regional transmission~\cite{vov2026vaccination,galvis2025mitigating}. At the same time, industrial cleaning-and-disinfection (C\&D) wash bays operate on exogenous monthly infrastructure leases ($\bar{y}_w \in \{0,1\}$), leaving daily dispatchers responsible for sequence-dependent decontamination routing. Existing optimization tools fail across three gaps: (1) missing cross-farm contamination memory and imperfect C\&D attenuation ($\delta_w > 0$)~\cite{martinez2025truck}; (2) lack of explicit handling for diagnostic uncertainty via Single-Valued Neutrosophic Sets (SVNS)~\cite{wang2010single,ghosh2023closed}; and (3) severe Big-$M$ MILP blow-ups or heuristic optimality gaps when scaling from $n{=}12$ exact networks to $n{=}400$--$600$ regional fleets.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_1_3_vietnam_3f_smallholder_vs_western.png}
+\caption{Operational contrast motivating Fixed-Station \texttt{BA-VRP}: Vietnam's co-located smallholder and 3F swine structure demands controlled high-risk farm service, small-truck access rules ($V_{\text{small}}$), and targeted intermediate C\&D wash stops.}
+\label{fig:jipe_sector}
+\end{figure*}
+
+To bridge this gap, we generalize the Southeast Asian multi-depot animal-feed VRP~\cite{sessomboon2025multi} to full ASF biosecurity control across all nine operational constraints (\texttt{G1}--\texttt{G9}), certify algorithmic exactness with $27$ formal Lean~4 theorems, extend exact solvability to $n{=}24$--$25$ via Baldacci et al.~\cite{baldacci2011new} reduced-cost elimination, and validate strict-dominance matheuristic polishing up to $n{=}600$ farms.
+
+\section{Literature review}
+\label{sec:lit}
+
+Three foundational studies anchor our model across industrial feed logistics, infectious risk routing, and uncertainty modeling (Table~\ref{tab:jipe_pos}, Figure~\ref{fig:jipe_matrix}):
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Multi-depot animal-feed logistics:} Oppen et al.~\cite{oppen2010solving}, Guiti{\'a}n de Frutos and Casas-M{\'e}ndez~\cite{guitian2019routing}, Ostermeier et al.~\cite{ostermeier2021multi}, Raba et al.~\cite{raba2022digital}, and Sessomboon et al.~\cite{sessomboon2025multi} capture multi-depot feed dispatching, multi-compartment trailers, selective backhauls, 3PL outsourcing, and static visit-order heuristics, yet omit exogenous C\&D stations and nonlinear contamination decay.
+\item \emph{Infectious-risk and veterinary routing:} Wang et al.~\cite{wang2023routing} pioneered bi-objective Min--Max infectious routing over fixed facilities via weighted $\varepsilon$-constraint optimization (\texttt{O2}), while Zhang et al.~\cite{zhang2024multi,zhang2025vehicle} and Foroutan et al.~\cite{foroutan2025gis} incorporated epidemic time windows and GIS exposure buffers. However, their arc risk remains memoryless (\texttt{D2}), whereas veterinary simulation models~\cite{galvis2022modelling,galvis2024role,martinez2025truck} capture real C\&D attenuation $\delta_w$ without combinatorial route optimization.
+\item \emph{Epistemic neutrosophic and fuzzy optimization:} Wang et al.~\cite{wang2010single}, Liu and Liu~\cite{liu2002expected}, Jim{\'e}nez et al.~\cite{jimenez2007linear}, Pishvaee et al.~\cite{pishvaee2012robust}, and Abdel-Basset et al.~\cite{abdelbasset2019approach} formalized SVNS $(T,I,F)$ and credibility tail protection. Ghosh and Roy~\cite{ghosh2023closed} applied neutrosophic hesitant fuzzy sets to closed-loop waste VRP without pathogen carryover or wash bays.
+\end{enumerate}
+
+As shown across all $13$ core animal- and fish-feed VRP studies mapped in Figure~\ref{fig:jipe_matrix}, \texttt{BA-VRP} is the first formulation simultaneously addressing fixed C\&D wash bays, continuous contamination memory $\rho$, Min--Max exposure $\Omega$, and SVNS-to-TFN epistemic risk alongside full nine-constraint feed operations.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_2_5_key_papers_feature_matrix.png}
+\caption{Feature matrix comparing all $13$ core animal- and fish-feed VRP studies (\texttt{2017}--\texttt{2026}, including Sessomboon et al.~\cite{sessomboon2025multi} and Raba et al.~\cite{raba2022digital}) against Fixed-Station \texttt{BA-VRP}: \texttt{0/13} prior feed-VRP papers include C\&D wash bays, continuous $\rho$, Min--Max $\Omega$, or fuzzy/SVNS risk.}
+\label{fig:jipe_matrix}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Positioning of Fixed-Station \texttt{BA-VRP} against the three foundational anchor papers and related feed-VRP studies.}
+\label{tab:jipe_pos}
+\scriptsize
+\setlength{\tabcolsep}{4.3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Study & Multi-Depot & Feed / 9C Ops & Path Memory $\rho$ & Imperfect C\&D & Min--Max Risk & Epistemic SVNS/TFN & Verified Scale \\
+\midrule
+Sessomboon et al.~\cite{sessomboon2025multi} (JIPE) & Yes & Yes (Backhaul/3PL) & No & No & No & No & $n \le 100$ (AGWO) \\
+Raba et al.~\cite{raba2022digital} & Yes & Yes (Silo/Comp.) & Static (\texttt{D1}) & No & No & No & Simheuristic \\
+Wang et al.~\cite{wang2023routing} & No & Partial & No (\texttt{D2}) & Facility ($\bar{y}_w$) & Yes (\texttt{O2}) & No & $n \le 55$ ($\varepsilon$-MILP) \\
+Ghosh \& Roy~\cite{ghosh2023closed} & No & No & No & No & No & Partial (NHFS) & $n \le 30$ \\
+Martinez et al.~\cite{martinez2025truck} & Yes & Replay only & Yes ($\rho$) & Yes ($\delta_w$) & Sim. only & Stochastic & Epi. Simulation \\
+\textbf{This Study (\texttt{BA-VRP})} & \textbf{Yes (5 dep.)} & \textbf{Yes (\texttt{G1}--\texttt{G9})} & \textbf{Yes ($\rho + z$)} & \textbf{Yes ($\bar{y}_w, \delta_h$)} & \textbf{Yes (\texttt{G2})} & \textbf{Yes (Right $\alpha$/Cr)} & \textbf{Exact $n{\le}25$ / $n{=}600$} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\section{Mathematical model}
+\label{sec:model}
+
+Let $\mathcal{G} = (N_{\text{virt}}, E)$ connect multi-depot feed mills $V_{\text{depot}}$, customer farms $V_{\text{farm}}$ partitioned into low-risk (\texttt{F1}), suspect (\texttt{F2}), and high-risk red (\texttt{F3} / $V_{\text{high}}$) tiers, and candidate C\&D stations $W$ with exogenous active subset $\bar{W} = \{w : \bar{y}_w = 1\}$. Each active station $w \in \bar{W}$ expands into $\text{ws\_cap}$ virtual slot copies $\mathcal{W}_w^{\text{slot}} = \{w^{(1)}, \dots, w^{(\text{ws\_cap})}\}$ to enforce daily bay limits without revisit cycles. Physical trucks $k \in K$ execute sequential trips $m \in M_{\text{veh}}$ respecting $30\,\text{min}$ reload buffers. Table~\ref{tab:jipe_nom} defines all notation.
+
+\begin{table*}[t]
+\centering
+\caption{Complete mathematical nomenclature for multi-depot Fixed-Station \texttt{BA-VRP}.}
+\label{tab:jipe_nom}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lp{5.7cm}lp{6.2cm}@{}}
+\toprule
+Symbol & Definition & Symbol & Definition \\
+\midrule
+$V_{\text{depot}}, V_{\text{farm}}, V_{\text{high}}$ & Depots, customer farms, and red (\texttt{F3}) farms & $W, \bar{W}, \mathcal{W}_w^{\text{slot}}$ & C\&D sites, active ($\bar{y}_w{=}1$), and $\text{ws\_cap}$ virtual slots \\
+$V_{\text{small}}, K, M_{\text{veh}}$ & Small-truck farms, heterogeneous trucks, trip slots $m$ & $q_i^c, q_i^{\text{backhaul}}$ & Piglet/adult feed demands and selective backhaul \\
+$Q_m^c, Q_m^{\text{total}}$ & Compartment and total payload caps ($3\,\text{t}/4\,\text{t}/6\,\text{t}$) & $c_{ij}, d_{ij}, c_{\text{wash}}, F_{\text{out}}$ & Cost, distance ($\text{km}$), wash ($30$), 3PL fee ($2{,}000$) \\
+$[a_i, b_i], \tau_i, H, t_{\text{reload}}$ & Windows, stop times ($10/20\,\text{m}$), shift, $30\,\text{m}$ reload & $\lambda, \kappa_{\text{GIS}}, C_{\max}^{\text{cross}}$ & Decay ($0.005$), corridor uplift ($0/0.35$), zone cap ($2$) \\
+$s_i, g_i, \text{Sus}_j, \delta_w$ & Crisp $U_\alpha$ viral load, shedding, suscept., wash resid. & $x_{ij}^m, x_r \in \{0,1\}$ & Arc-flow and Set-Partitioning binary decisions \\
+$u_{i,m}^c, t_i^m, \rho_i^m, z_i^m$ & Payload, time, contamination $\rho \in [0,1]$, dirty flag & $\Omega, \omega_r$ & Network Min--Max exposure and route peak risk \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\subsection{Stage-1 SVNS-to-TFN risk quantification}
+
+Conflicting veterinary and NLI intelligence across $K_{\text{src}}$ sources (\texttt{notebook\_baseline}, \texttt{deberta\_ft}, \texttt{bart\_mnli}, \texttt{laya}, \texttt{ensemble}) yields SVNS evaluations $(T_k, I_k, F_k) \in [0,1]^3$~\cite{wang2010single}. Max-indeterminacy aggregation builds bounded TFNs $\tilde{z} = (z^L, z^M, z^R)$ ($\gamma = 0.50$, Table~\ref{tab:jipe_tfn}, Figure~\ref{fig:jipe_net}):
+\begin{align}
+T_{\text{agg}} &= \frac{1}{K_{\text{src}}} \sum_{k=1}^{K_{\text{src}}} T_k, \qquad
+F_{\text{agg}} = \frac{1}{K_{\text{src}}} \sum_{k=1}^{K_{\text{src}}} F_k, \nonumber\\
+I_{\text{agg}} &= \min\!\Bigl(1,\; \max_k I_k + \tfrac{1}{2}\max_{a,b}\bigl(|T_a{-}T_b| + |F_a{-}F_b|\bigr)\Bigr), \label{eq:jipe_svns}\\
+z^M &= \tfrac{1}{2}(T_{\text{agg}} + 1 - F_{\text{agg}}), \qquad h = \tfrac{1}{2}\gamma I_{\text{agg}}, \nonumber\\
+\tilde{z} &= \bigl(\max(0,z^M{-}h),\; z^M,\; \min(1,z^M{+}h)\bigr). \nonumber
+\end{align}
+Dual inversion $\tilde{\delta}_w = (1-\eta_w^R, 1-\eta_w^M, 1-\eta_w^L)$ guarantees conservative wash residuals, and asymmetric culling risk motivates the right $\alpha$-cut ($\alpha = 0.80$):
+\begin{equation}
+U_\alpha(\tilde{z}) = z^R - \alpha(z^R - z^M) = \alpha z^M + (1-\alpha)z^R, \qquad \alpha \in [0,1]. \label{eq:jipe_rcut}
+\end{equation}
+
+\begin{table*}[t]
+\centering
+\caption{Stage-1 Triangular Fuzzy Number (TFN) inputs and conservative right $\alpha$-cut values ($\alpha = 0.80$).}
+\label{tab:jipe_tfn}
+\scriptsize
+\setlength{\tabcolsep}{7pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Parameter & Symbol & Risk Tier & Input TFN $(z^L, z^M, z^R)$ & Crisp $U_{0.80}$ \\
+\midrule
+Viral Load & $s_{\text{high}}, s_{\text{med}}, s_{\text{low}}$ & \texttt{F3} / \texttt{F2} / \texttt{F1} & $(0.60,0.70,0.90)$ / $(0.20,0.30,0.45)$ / $(0.15,0.25,0.40)$ & $0.740$ / $0.330$ / $0.280$ \\
+Shedding Factor & $g_{\text{high}}, g_{\text{med}}, g_{\text{low}}$ & \texttt{F3} / \texttt{F2} / \texttt{F1} & $(0.70,0.85,0.95)$ / $(0.35,0.48,0.60)$ / $(0.18,0.28,0.40)$ & $0.870$ / $0.520$ / $0.320$ \\
+Susceptibility & $\text{Sus}_{\text{high}}, \text{Sus}_{\text{med}}, \text{Sus}_{\text{low}}$ & \texttt{F3} / \texttt{F2} / \texttt{F1} & $(0.80,0.90,0.98)$ / $(0.50,0.62,0.75)$ / $(0.30,0.42,0.55)$ & $0.916$ / $0.670$ / $0.470$ \\
+Wash Residual / Clean & $\delta_h$ / $s_{\text{clean}}$ & Station / Mill & $(0.15,0.25,0.35)$ / Crisp & $0.270$ / $0.150$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[b]{0.47\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fig_4_2_network_nodes.png}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.50\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fig_4_3_tfn_alpha_cut.png}
+\end{minipage}
+\caption{Canonical provincial feed-routing benchmark: (left) 2 feed mills, 12 tiered farms (\texttt{F1}--\texttt{F3}), and candidate C\&D stations; (right) right $\alpha$-cut ($U_{0.80}$) retaining upper-tail safety buffers across all ten fuzzy parameters.}
+\label{fig:jipe_net}
+\end{figure*}
+
+\subsection{Path-dependent contamination, 9-constraint model, and Set Partitioning}
+
+Departing a depot with $\rho_0 = 0.150$ and $z_0 = 0$, vehicle load decays exponentially across distance ($\lambda = 0.005\,\text{km}^{-1}$, with corridor uplift $\kappa_{\text{GIS}} = 0.35$ in extended 9-constraint suites):
+\begin{align}
+\rho_{\text{arr}}(u \to v) &= \rho_u e^{-\lambda d_{uv}}, \label{eq:jipe_dec}\\
+R_{uj}(\rho_u) &= 100 \rho_{\text{arr}}(u \to j) g_j \text{Sus}_j, \nonumber\\
+R_{u,d}(\rho_u) &= 100 \rho_{\text{arr}}(u \to d), \label{eq:jipe_risk}\\
+\rho_j &= s_j + (1 - s_j)\rho_{\text{arr}}(u \to j), \nonumber\\
+z_j &= \max\!\bigl(z_u, \mathbb{I}[j \in V_{\text{high}}]\bigr), \label{eq:jipe_acc}\\
+\rho_w &= \delta_w \rho_{\text{arr}}(u \to w) < \rho_{\text{arr}}(u \to w), \nonumber\\
+z_w &= 0, \qquad R_{uw}(\rho_u) = 0. \label{eq:jipe_wsh}
+\end{align}
+Total cost $Z_{\text{cost}}$ (travel + wash $c_{\text{wash}} = 30$ + 3PL dispatch $F_{\text{out}} = 2{,}000$) and Min--Max peak risk $\Omega$ are jointly minimized:
+\begin{align}
+\min\; Z_{\text{cost}}(x) &= \sum_{m,(i,j)} c_{ij}x_{ij}^m + \sum_{m,i,w} c_{\text{wash}} x_{iw}^m \nonumber\\
+&\quad + \sum_{m:\,\text{out}(m)=1} F_{\text{out}} \sum_j x_{\text{start}(m),j}^m, \label{eq:jipe_obj1}\\
+\min\; \Omega(x) &= \max_{m,(i,j):\, x_{ij}^m = 1} R_{ij}(\rho_i^m), \label{eq:jipe_obj2}
+\end{align}
+subject to the full nine-constraint operational and biosecurity specification (\texttt{G1}--\texttt{G9}):
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{\texttt{G1} Fixed C\&D Stations \& Virtual Slots:} $\sum_{m,i,w^{(s)}} x_{i,w^{(s)}}^m \le \text{ws\_cap}\,\bar{y}_w$, $\sum_{m,i} x_{i,w^{(s)}}^m \le \bar{y}_w$, $\sum_{i,w,w^{(s)}} x_{i,w^{(s)}}^m \le w_{\max}$.
+\item \textbf{\texttt{G2} Peak Risk Ceiling:} $R_{ij}(\rho_i^m) x_{ij}^m \le \varepsilon \le \Omega_{\max}$ and $\Omega \ge R_{ij}(\rho_i^m) x_{ij}^m$.
+\item \textbf{\texttt{G3} Dirty-Depot Blocking:} $z_i^m = 1$ ($\forall i \in V_{\text{high}}$), $z_{w^{(s)}}^m = 0$ ($\forall w \in \bar{W}$), $z_j^m \ge z_i^m - (1 - x_{ij}^m)$, and $x_{ud}^m + z_u^m \le 1$ ($\forall d \in V_{\text{depot}}$).
+\item \textbf{\texttt{G4} Multi-Compartment \& Backhaul Loads:} $q_i^c \le u_{i,m}^c \le Q_m^c$, $u_{\text{start}(m),m}^{\text{tot}} \ge \sum_{i,j} (q_i^{\text{piglet}}+q_i^{\text{adult}})x_{ij}^m$, $u_{j,m}^c \ge u_{i,m}^c + q_j^c - Q_m^c(1{-}x_{ij}^m)$, and $u_{j,m}^{\text{tot}} \ge u_{i,m}^{\text{tot}} + q_j^{\text{backhaul}} - (q_j^{\text{piglet}}+q_j^{\text{adult}}) - Q_m^{\text{total}}(1{-}x_{ij}^m)$.
+\item \textbf{\texttt{G5} Time Windows \& Shift Horizon:} $t_j^m \ge t_i^m + \tau_i + t_{ij} - M_{ij}(1 - x_{ij}^m)$, $a_i \le t_i^m \le b_i$, $t_{\text{end}(m)}^m \le H$.
+\item \textbf{\texttt{G6}--\texttt{G7} Zone Crossings \& Rural Road Access:} $\sum_{\text{zone}(i)\ne\text{zone}(j)} x_{ij}^m \le C_{\max}^{\text{cross}}$ and $x_{ij}^m = 0$ whenever $j \in V_{\text{small}}, \text{type}(m) \notin \text{Allowed}(j)$.
+\item \textbf{\texttt{G8}--\texttt{G9} Multi-Trip Reloads \& Flow Conservation:} $t_{\text{start}}^{k,t+1} \ge t_{\text{end}}^{k,t} + t_{\text{reload}}$ ($30\,\text{min}$), $\sum_{m,j} x_{ij}^m = 1$ ($\forall i \in V_{\text{farm}}$), $\sum_j x_{\text{start}(m),j}^m = \sum_i x_{i,\text{end}(m)}^m \le 1$, and flow conservation across $N_{\text{virt}} \setminus \{\text{start}(m),\text{end}(m)\}$.
+\end{itemize}
+Because linearizing \texttt{G1}--\texttt{G9} creates $173{,}912$ rows on $n{=}12$, embedding \eqref{eq:jipe_dec}--\eqref{eq:jipe_wsh} and \texttt{G2}--\texttt{G8} inside elementary route pricing forms a compact Set-Partitioning Master:
+\begin{align}
+\min_{x_r \in \{0,1\}} \sum_{r \in \mathcal{R}} c_r x_r, &\qquad \min_{x_r \in \{0,1\}} \max_{r:\, x_r=1} \omega_r, \nonumber\\
+\text{s.t.}\; \sum_{r \ni i} x_r = 1,\;\; &\sum_r w_{hr}x_r \le \text{ws\_cap},\;\; \sum_r x_r \le |M_{\text{veh}}|. \label{eq:jipe_sp}
+\end{align}
+
+\section{Three-tier biosecure solution methodology}
+\label{sec:method}
+
+We resolve exactness and multi-depot scalability through three coordinated tiers (Figure~\ref{fig:jipe_flow}, Algorithms~1--2) backed by $27$ machine-checked Lean~4 theorems ($31$ declarations, $0$ \texttt{sorry}) certifying dirty-depot protection, $U_\alpha$ monotonicity, Route Skyline Sufficiency, \texttt{SplitMix64Hash} bijectivity, and fleet-slack $\Delta$-pruning~\cite{mavrotas2009effective,ehrgott2005multicriteria}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_3_2_algorithm_flowcharts.png}
+\caption{Three-tier optimization workflow: exact one-pass \texttt{A2-Profile} route-skyline pricing + bitmask cover DP ($n \le 16$, QOBLIB $n{=}20$) and scalable \texttt{A2-Beam} / \texttt{Evo-HGS-LNS-9C + StrictDom} dispatch ($n \le 600$).}
+\label{fig:jipe_flow}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+\begin{algbox}{Algorithm 1: Exact \texttt{A2-Profile} \& Baldacci Hybrid ($n{\le}25$)}
+\scriptsize
+\textbf{Input:} Network $\mathcal{G}$, active $\bar{W}$, fleet $K$, slack $\Delta = KQ - D$.\\
+\textbf{Output:} Exact Pareto frontier $\mathcal{P}^*$.\\[-4pt]
+\hrule\vspace{2pt}
+\begin{enumerate}[leftmargin=12pt,nosep]
+\item Run C++17 ESPPRC pricing with \texttt{SplitMix64Hash} and $\Delta$-lookahead ($L_r{+}\text{avail\_fit} \ge Q{-}\Delta$).
+\item On depot return ($z{=}0$), retain strict $(c_r,\omega_r)$ Pareto skyline $\mathcal{R}_{\text{sky}}$ per $(M_r,W_r)$ profile.
+\item \textbf{[Tight slack / $n{\le}16$]:} Execute zero-MILP \texttt{lsb} symmetry-broken bitmask cover DP to emit $\mathcal{P}^*$.
+\item \textbf{[Loose slack / $n{=}20$--$25$]:} Disable $2^n$ join (\texttt{run\_fixed\_join=0}), compute SP-LP duals $\pi$ and primal bound $Z_{\text{UB}}$, drop columns with $\bar{c}_r(\pi) > Z_{\text{UB}} - Z_{\text{LP}}$ \citep{baldacci2011new}, and solve pure-binary Gurobi SP-MILP across $\varepsilon$.
+\end{enumerate}
+\end{algbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\begin{algbox}{Algorithm 2: \texttt{Evo-HGS-LNS-9C + StrictDom} ($n{=}100$--$600$)}
+\scriptsize
+\textbf{Input:} Multi-depot network (\texttt{G1}--\texttt{G9}), wall-clock budget $T_{\max}$.\\
+\textbf{Output:} Verified Pareto archive $\mathcal{P}$ with $\Delta\Omega_{\text{late}} \le 0$.\\[-4pt]
+\hrule\vspace{2pt}
+\begin{enumerate}[leftmargin=12pt,nosep]
+\item Build initial multi-depot, multi-compartment routes respecting $V_{\text{small}}$ and $30$-min reloads.
+\item Run C++17 zero-MILP \texttt{Evo-HGS-LNS-9C} (crossover, LNS Destroy/Repair, $O(n)$ wash-station moves) within $T_{\max}$, logging all feasible trips into pool $\mathcal{H}$ and Pareto archive $\mathcal{P}$.
+\item Fix strict risk lock $\varepsilon = \Omega_{1\times} + 10^{-4}$ over $(Z_{1\times},\Omega_{1\times}) \in \mathcal{P}$; filter $\mathcal{H}_{\text{safe}} = \{r \in \mathcal{H} : \omega_r \le \varepsilon\}$.
+\item Solve $<1\,\text{s}$ Gurobi SP-MILP \eqref{eq:jipe_sp} + \texttt{G8} shift packing warm-started at $Z_{1\times}$ to harvest global cross-depot recombination.
+\end{enumerate}
+\end{algbox}
+\end{minipage}
+\end{figure*}
+
+\section{Computational results and practical case analysis}
+\label{sec:results}
+
+All solvers ran single-threaded (\texttt{Threads = 1}) on Apple M-series hardware (\texttt{16 GB} RAM) using HiGHS~1.7+, Gurobi~14.0.0 WLS, and IBM CPLEX~22.2.0.0, audited by zero-solver independent validators (\texttt{0} violations across every returned solution).
+
+\subsection{Exact validation, QOBLIB 55/55, and Hybrid $n{=}20$--$25$}
+
+Table~\ref{tab:jipe_exact} summarizes all small-to-medium exact verifications:
+\begin{itemize}[leftmargin=*,nosep]
+\item \emph{Wang et al.~\cite{wang2023routing}-scale 9C (\texttt{\#1}--\texttt{\#6}, $n{=}8$--$13$) \& Track 1B Memory ($n{=}12,16$):} Zero-MILP \texttt{A2-Profile-9C} covers $6/6$ (\texttt{100\%}) exact frontiers plus $+33$ extra Pareto points (\texttt{32.67} vs. \texttt{27.17} pts, \texttt{0} MILPs vs. \texttt{27.8} for \texttt{A1}). Across $35$ continuous-memory Track~1B instances, \texttt{A2-Profile} finishes $35/35$ (\texttt{100\%}) at median $0.075\,\text{s}$ ($11.11\times$ faster than \texttt{A1} at $n{=}12$) and $10.42\,\text{s}$ ($74.29$ pts at $n{=}16$).
+\item \emph{Commercial 5-Solver Verification \& QOBLIB 55/55:} Across $20$ Arc-Flow benchmarks, \texttt{Gurobi} $\cup$ \texttt{CPLEX} independently certify $18/20$ (\texttt{0} bound contradictions), while \texttt{A2-Profile} solves the full $n{=}12$ frontier $43.5\times$--$53.6\times$ faster than one single-point MILP. On Layer-3 SP-MILP ($n{=}16$), \texttt{A2-Profile} matches Gurobi/HiGHS on $130/130$ breakpoints while winning $10/10$ in total sweep time ($1.86\times$ vs. Gurobi, $14.23\times$ vs. HiGHS). Across $55/55$ archived QOBLIB \texttt{XSH-n20-k4} instances (\texttt{55/55 VALID} Rust \texttt{check\_cvrp}), \texttt{A2-Profile} closes $55/55$ in $30.21\,\text{ms}$ median ($60.26\times$ faster join than Gurobi Q-L3, whereas 60 s Gurobi Q-L2 SCF closes $0/6$). Disabling $\Delta$-pruning retains $49.4\times$ more columns, confirming $2.6$--$5.2\times$ SP-MILP speedups.
+\item \emph{Baldacci Hybrid Exact ($n{=}20$--$25$):} Decoupling \texttt{A2-Pricing} closes $20/20$ thesis \texttt{ba\_n20\_xsh} pricing (\texttt{13.85} pts vs. $0\%$ old recall), $12/12$ scaling benchmarks up to $n{=}24$ with $0$ timeouts (up to $942\times$ reduced-cost pruning), $2/2$ memory \texttt{n20} cases (\texttt{118}/\texttt{106} pts), and certifies $22$ exact points at $n{=}25$ (\texttt{ba\_n25\_h01}, $81.31\,\text{s}$, $4.16\,\text{GiB}$ RSS).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Exact small-to-medium, commercial 5-solver, QOBLIB 55/55, and Baldacci Hybrid ($n{=}20$--$25$) results (\texttt{Threads = 1}).}
+\label{tab:jipe_exact}
+\scriptsize
+\setlength{\tabcolsep}{4.8pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Suite & Method & Scope & Cert. / Wins & Cols / Pruning & Time / Speedup \\
+\midrule
+Wang2023 9C (\texttt{\#1}--\texttt{\#6}) & \texttt{A2-Profile-9C} vs. \texttt{A1} & $n{=}8$--$13$ ($6$ inst.) & \textbf{6/6} (+33 pts) & 0 vs. 27.8 MILPs & $1.49\,\text{s}$ vs. $1.56\,\text{s}$ \\
+Track 1B Memory & \texttt{A2-Profile} vs. \texttt{A1} & $n{=}12,16$ ($35$ inst.) & \textbf{35/35} (100\% recall) & $74.29$ pts ($n{=}16$) & $0.075\,\text{s}$ ($11.1{\times}$) / $10.4\,\text{s}$ \\
+5-Solver Layer 2/3 & \texttt{A2}, Gurobi, CPLEX, HiGHS & $n{=}12,16$ ($20$ inst.) & \textbf{18/20} Arc; \textbf{229/229} SP & 100\% match & \textbf{43.5$\times$} GRB / \textbf{53.6$\times$} CPLEX \\
+QOBLIB 55/55 ($\Delta{=}0$) & \texttt{A2-Profile} vs. Q-L3 / L2 & $n{=}20$ ($55$ inst.) & \textbf{55/55 OPT} (0/6 60s L2) & $536$ med. ($49.4{\times}$ no-$\Delta$) & \textbf{30.21 ms} (\textbf{60.26$\times$} Q-L3 join) \\
+Hybrid Block 2 ($n{=}20$--$24$) & \texttt{A2-Pricing} + Baldacci GRB & $12$ inst. ($m{=}0$) & \textbf{12/12 (0 TO)} & Up to \textbf{942$\times$} RC & $7.12 \to 22.74 \to 63.83\,\text{s}$ \\
+Hybrid Block 3 \& 4 ($n{=}20,25$) & \texttt{A2-Pricing} + Baldacci GRB & $2$ ($m{=}1$) + $2$ ($n{=}25$) & \textbf{118/106} ($m{=}1$); \textbf{22} (\texttt{h01}) & $4.37\text{M}{\to}2{,}184$ (\texttt{h01}) & $64$--$83\,\text{s}$ ($m{=}1$); $81.31\,\text{s}$ (\texttt{h01}) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_5_10_hybrid_exact_n20_n25_scaling.png}
+\caption{Hybrid exact extension (\texttt{A2-Pricing} + Baldacci reduced-cost fixed Gurobi 14.0 WLS): (a) column compression funnel up to $n{=}25$; (b) single-thread runtime decomposition; (c) unlocked exact Pareto points on \texttt{ba\_n20\_xsh01..20}.}
+\label{fig:jipe_hybrid}
+\end{figure*}
+
+\subsection{Regional and enterprise multi-depot scaling ($n{=}35$--$600$)}
+
+Table~\ref{tab:jipe_scale} and Figures~\ref{fig:jipe_scale}--\ref{fig:jipe_hv} evaluate regional and enterprise networks:
+\begin{itemize}[leftmargin=*,nosep]
+\item \emph{Solomon $n{=}35, 55, 100$:} 64-bit \texttt{A2-Beam-VRP} leads single-pass Hypervolume on $n{=}35,55$ (\texttt{0.8320}, Friedman $p = 7.35 \times 10^{-7}$, \texttt{12/0/0} best-cost and $\min\Omega = 10.89$); under 10-seed equal wall-clock time (\texttt{18.0 s}/\texttt{28.5 s}), continuous \texttt{NSGA2-VRP} raises archive HV (\texttt{0.8272} vs. \texttt{0.8009}) while \texttt{A2-Beam-VRP} preserves the deepest biosecurity reach (\texttt{10.89} vs. \texttt{11.80}, $9/0/3$, $p_{\text{Holm}} = 0.0068$). Under full \texttt{G1}--\texttt{G9} on Solomon $n{=}100$, 128-bit \texttt{A2-Beam-FullSpec} sweeps $6/6$ families (\texttt{0.8150} HV, \texttt{2804.5} cost in $5.86\,\text{s}$).
+\item \emph{Multi-Depot \texttt{TestLarge30} ($n{=}100$--$400$) \& Enterprise $n{=}400$--$600$:} Across $360$ equal-budget runs (\texttt{4}--\texttt{10 s}), zero-MILP \texttt{Evo-HGS-LNS-9C} attains lowest Best Cost (\texttt{6066.4}) and rank~\#1 HV at $n{=}400$ (\texttt{0.5309}, $30/0/0$ vs. \texttt{ALNS}, $p = 9.31 \times 10^{-9}$). On $n{=}400$--$600$ ($5$ depots, $13$--$18$ stations, $\le 160$ vehicles; $67/67$ validator passes), \texttt{PostPolish\_StrictDom} boosts archive HV by $+23.27\%$ (\texttt{EqBudget}) to $+27.72\%$ (Figure~\ref{fig:jipe_hv}), eliminates $+3.12$ risk creep seen under unconstrained polishing ($\max\Delta\Omega_{\text{late}} = 0.0000$), and saves $-6.109\%$ cost (\texttt{8/8} wins over equal-time \texttt{HGS\_SameTime}, \texttt{7/8} over \texttt{HGS\_2x}, \texttt{9/9} across 3 seeds) by globally recombining $51.43\%$ of trips ($64.6\%$ travel + $35.4\%$ wash savings, cutting $8.0$ redundant washes per dispatch).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Regional ($n{=}35$--$100$) and enterprise multi-depot ($n{=}100$--$600$, \texttt{G1}--\texttt{G9}) performance.}
+\label{tab:jipe_scale}
+\scriptsize
+\setlength{\tabcolsep}{4.8pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Suite & Algorithm / Variant & Scope & Mean HV & Best Cost (Gap) & Min / $\Delta\Omega$ & Time / Statistical Result \\
+\midrule
+Solomon $n{=}35,55$ (1-pass) & \texttt{A2-Beam-VRP} vs. \texttt{A3}/\texttt{NSGA2} & 12 inst. & \textbf{0.8320} vs. 0.813 / 0.816 & \textbf{0.00\%} vs. +0.98 / +3.75\% & \textbf{10.89} vs. 14.8 / 13.3 & $22.86\,\text{s}$; \textbf{11/0/1} HV ($p{=}0.0015$) \\
+Solomon 10-Seed Eq.-Budget & \texttt{NSGA2} vs. \texttt{A2-Beam-VRP} & 120 runs & \textbf{0.8272} vs. 0.8009 & +5.39\% vs. +9.71\% & 11.80 vs. \textbf{10.89} & \texttt{A2} $\min\Omega$ \textbf{9/0/3} ($p{=}0.0068$) \\
+Full Solomon $n{=}100$ & \texttt{A2-Beam-FullSpec} vs. \texttt{A3}/\texttt{A4} & 6 inst. & \textbf{0.8150} vs. 0.761 / 0.495 & \textbf{2804.5 (0.00\%)} & 19.65 & $5.86\,\text{s}$; \textbf{6/6} HV \& Best Cost \\
+\texttt{TestLarge30} ($n{=}100$--$400$) & \texttt{Evo-HGS-LNS-9C} vs. \texttt{ALNS} & 360 runs & 0.4634 (\textbf{0.5309} $n{=}400$) & \textbf{6066.4} vs. 7663.3 & 20.13 vs. 46.35 & $6.85\,\text{s}$; \textbf{30/0/0} ($p{=}9.31{\times}10^{-9}$) \\
+Audit $n{=}400$--$600$ & \textbf{\texttt{PostPolish\_StrictDom}} & 8+9 runs & \textbf{0.1854} (EqB +23.3\%) & \textbf{10{,}538.8 (-6.109\%)} & \textbf{-0.573 (max 0.000)} & \textbf{8/8} \texttt{SameTime}; \textbf{7/8} \texttt{2x}; \textbf{9/9} seeds \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_5_5_fullspec_n100_n400_scaling.png}
+\caption{Nine-constraint regional and multi-depot scaling: (a) \texttt{A2-Beam-FullSpec} winning $6/6$ Solomon $n{=}100$ benchmarks; (b) zero-MILP \texttt{Evo-HGS-LNS-9C} leading \texttt{TestLarge30} Best Cost (\texttt{6066.4}) and $n{=}400$ HV (\texttt{0.5309}).}
+\label{fig:jipe_scale}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_sp_polish_hv_tradeoff_n400_n600.png}
+\caption{Enterprise \texttt{StrictDom SP-Polishing} ($n{=}400, 500, 600$): $+23.27\%$ to $+27.72\%$ HV uplift and elimination of unconstrained $+3.12$ risk creep on \texttt{vrp9\_n500\_01}.}
+\label{fig:jipe_hv}
+\end{figure*}
+
+\subsection{Biosecurity constraint ablation (\texttt{B0}--\texttt{B5}) and epistemic stress}
+
+Table~\ref{tab:jipe_ablation} and Figure~\ref{fig:jipe_ablation} synthesize $91$ unbounded exact solves across seven multi-depot instances (\texttt{B0}--\texttt{B5}) alongside $50{,}000$-draw Monte Carlo stress results:
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Marginal cost of biosecurity rules:} Enforcing dirty-depot blocking \texttt{G3} alone (\texttt{B1}) eliminates $21/21$ direct dirty mill returns (\texttt{-19.45\%} peak risk) at $+20.75\%$ cost; adding \texttt{G6} zones ($\le 2$, \texttt{B2}) costs just $+1.24\%$ (\texttt{<= 1} collapses to \texttt{0/7} infeasible); adding strict ceiling \texttt{G2} ($\varepsilon = 25$, \texttt{B4}) slashes exposure by $-72.66\%$ (\texttt{79.05 -> 21.57}) at $+54.19\%$ cost (\texttt{5.71} washes/day).
+\item \emph{Infrastructure cliff (\texttt{G1}):} Tightening station throughput to \texttt{ws\_cap = 1} renders $6/7$ networks infeasible and triggers a $+597.83\%$ cost surge (\texttt{F\_out = 2,000}), confirming C\&D bay capacity as the primary daily bottleneck.
+\item \emph{Fleet \& uncertainty levers:} Upgrading truck capacity $Q = 100 \to 125$ offsets one-third of strict biosecurity cost ($-10.9\%$, \texttt{695 -> 619}), while in-solver TFN credibility control (\texttt{Cr >= 0.90}) cuts Monte Carlo ceiling exceedance from $52.56\%$ (\texttt{PreDefuzz\_a080}) down to $14.38\%$ overall ($0.06\%$ endemic \texttt{R1}).
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Unbounded exact Block~A constraint ablation (\texttt{B0}--\texttt{B5}, $91$ exact solves) and \texttt{50,000}-draw Monte Carlo stress summary.}
+\label{tab:jipe_ablation}
+\scriptsize
+\setlength{\tabcolsep}{4.8pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Ablation / Uncertainty Policy & Feasible & Mean Cost & $\Delta Z_{\text{cost}}$ & Mean $\Omega$ ($\Delta\Omega$) & Washes / Day & Structural / Epistemic Finding \\
+\midrule
+\texttt{B0\_CostOnly} (\texttt{M0} Transport) & 7/7 & 403.0 & +0.00\% & 79.05 (+0.00\%) & 0.00 & $21$ dirty mill returns ($3.0$/day) \\
+\texttt{B1\_Plus\_G3} & 7/7 & 485.0 & +20.75\% & 63.72 (-19.45\%) & 2.43 & Eliminates $100\%$ of dirty returns ($p{=}0.0156$) \\
+\texttt{B2\_Plus\_G3\_G6} (\texttt{B2s} $\le 1$: 0/7) & 7/7 & 489.9 & +21.99\% & 63.59 (-19.54\%) & 2.43 & Zero zone violations ($+1.24\%$ over \texttt{B1}) \\
+\textbf{\texttt{B4\_Full\_eps25}} & \textbf{7/7} & \textbf{619.6} & \textbf{+54.19\%} & \textbf{21.57 (-72.66\%)} & \textbf{5.71} & 0 violations; \texttt{LOO\_NoG3} identical \\
+\texttt{B5\_wscap2} / \texttt{halfStations} / \texttt{wscap1} & 5/7 / 2/7 / \textbf{1/7} & 612.8 / 568.5 / 2575.0 & +56.4 / +90.2 / \textbf{+597.8\%} & 22.0 / 21.5 / 24.3 & 5.2 / 4.5 / 4.0 & Hard \texttt{G1} C\&D bay bottleneck cliff \\
+\midrule
+\texttt{PreDefuzz\_a080} (MC 50k $\times$ 8) & 240/240 & 618.7 & Reference & MC mean 33.38 & --- & $52.56\%$ breach (\texttt{R1 = 25.23\%}, \texttt{R2 = 78.12\%}) \\
+\textbf{\texttt{InSolver\_cr090} ($\text{Cr} \ge 0.90$)} & 224/240 & \textbf{707.3} & +14.3\% & MC mean \textbf{26.83} & --- & \textbf{14.38\%} overall (\textbf{0.06\%} \texttt{R1}, \textbf{0.87\%} \texttt{R2}) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_5_9_biosecurity_ablation.png}
+\caption{Marginal causal contribution of Block~A biosecurity constraints (\texttt{B0}--\texttt{B5}): progressive layering separates travel, wash, and risk reduction while exposing the \texttt{ws\_cap = 1} capacity cliff.}
+\label{fig:jipe_ablation}
+\end{figure*}
+
+\section{Managerial implications and limitations}
+\label{sec:implications}
+
+Table~\ref{tab:jipe_sop} operationalizes our solver spine into a practical three-regime Standard Operating Procedure (SOP) for feed-mill logistics managers. Under Routine Surveillance ($\varepsilon = 50$), managers absorb a $+23.65\%$--$+27.05\%$ Price of Biosecurity ($3$--$4$ washes/day) to eliminate unwashed mill entries. Under Outbreak Waves ($\varepsilon \in [15,20]$), combining hopper upgrades ($Q = 100 \to 125$, $-10.9\%$), zero-MILP \texttt{Evo-HGS-LNS-9C} ($4$--$18\,\text{s}$), and $<1\,\text{s}$ \texttt{StrictDom} SP-polishing ($-6.11\%$) offsets nearly half the biosecurity premium while sustaining smallholder feed continuity (\texttt{V\_small} and red farms).
+
+\begin{table*}[t]
+\centering
+\caption{Operational multi-regime dispatch policy and solver-selection matrix for feed-mill management.}
+\label{tab:jipe_sop}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Operating Regime & Trigger & Policy ($\varepsilon, \alpha$ / Cr) & Recommended Solver by Scale & Cost Premium \& Tail Outcome \\
+\midrule
+Routine Surveillance & Baseline / no active cases & $\varepsilon{=}50$, $\alpha{=}0.80$ ($0.25$) & $n{\le}16$: \texttt{A2-Prof}; $n{\le}100$: \texttt{Beam}; $n{>}100$: \texttt{HGS-9C} & $+23.7\%$--$+27.1\%$ ($3$--$4$ washes; $-50\%$--$60\%$ risk) \\
+Regional Elevated Alert & Suspect farms awaiting PCR & $\varepsilon{=}25$, \texttt{InSolver\_cr090} & $n{\le}16$: \texttt{Fuzzy}; $n{\le}25$: Hybrid; $n{>}100$: \texttt{HGS-9C} & $+27.1\%$--$+39.5\%$ ($0.06\%$ \texttt{R1} MC failure) \\
+Active Outbreak Wave & Confirmed red farms (\texttt{F3}) & $\varepsilon \in [15,20]$, \texttt{StrictDom} & $n{\le}25$: Hybrid; $n{\le}100$: \texttt{Beam}; $n{\le}600$: \texttt{HGS+StrictDom} & $+39.3\%$--$+60.3\%$ ($-6.11\%$ polish; $-10.9\%$ $Q{=}125$) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\textbf{Limitations.} Three boundaries frame future extensions: (i) synthetic planar coordinates paired with Solomon/QOBLIB geometries should be calibrated against commercial OSRM/GPS truck telemetry; (ii) replacing receiving-farm multipliers in \eqref{eq:jipe_risk} with a source-separated risk kernel (\texttt{M1}) and explicit dirty-to-clean bans warrants clinical validation; and (iii) strategic facility siting ($y_w \in \{0,1\}$ with investment costs) is intentionally reserved for Companion Paper~2 (\texttt{BA-LRP}).
+
+\end{multicols}
+\FloatBarrier
+\begin{multicols}{2}
+\section{Conclusions}
+\label{sec:conc}
+
+Extending multi-depot animal-feed routing~\cite{sessomboon2025multi} to ASF epidemic biosecurity produces a tractable, formally verified framework spanning exact zero-MILP solving ($55/55$ QOBLIB), Baldacci hybrid exactness ($n \le 25$), and strict-dominance Set-Partitioning polishing at $n{=}400$--$600$ ($-6.109\%$ cost with $\max\Delta\Omega_{\text{late}} = 0.0000$). Combining targeted intermediate C\&D washes with in-solver neutrosophic risk control safeguards both commercial mills and vulnerable smallholder pig producers without stalling daily dispatch.
+
+\section*{Disclosure statement}
+No potential conflict of interest was reported by the author.
+
+\section*{Funding}
+This research received no external specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Notes on contributors}
+\textbf{Vuong Kha Anh Son} is a Master's researcher in Industrial Systems Engineering at International University, Vietnam National University Ho Chi Minh City. His research interests focus on operations research, biosecurity-aware vehicle routing, and formal verification of exact and matheuristic algorithms.
+
+\section*{Data availability statement}
+The benchmark instances, C++17/Python source code, Lean~4 formal proofs, and verification logs supporting the findings of this study are publicly available in the repository \texttt{vkas0812-sys/ba-vrp}.
+
+\bibliographystyle{vancouver}
+\bibliography{refs}
+
+\end{multicols}
+\end{document}
