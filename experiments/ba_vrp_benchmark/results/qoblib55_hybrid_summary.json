@@ -1,0 +1,97 @@
+{
+  "instances": 55,
+  "verified_opt_count": 55,
+  "delta_a2_sky": {
+    "n": 55,
+    "mean": 556.527,
+    "median": 536.0,
+    "min": 300.0,
+    "max": 961.0
+  },
+  "delta_a2_cpp_ms": {
+    "n": 55,
+    "mean": 37.342,
+    "median": 30.21,
+    "min": 5.92,
+    "max": 307.87
+  },
+  "delta_grb_sp_total_ms": {
+    "n": 55,
+    "mean": 26.51,
+    "median": 23.71,
+    "min": 6.18,
+    "max": 87.14
+  },
+  "nodelta_sky_routes": {
+    "n": 55,
+    "mean": 28101.873,
+    "median": 26982.0,
+    "min": 16112.0,
+    "max": 47168.0
+  },
+  "sky_expansion_x": {
+    "n": 55,
+    "mean": 51.243,
+    "median": 51.44,
+    "min": 41.26,
+    "max": 61.94
+  },
+  "nodelta_pricing_ms": {
+    "n": 55,
+    "mean": 73.002,
+    "median": 64.11,
+    "min": 21.47,
+    "max": 185.77
+  },
+  "nodelta_grb_pure_ms": {
+    "n": 55,
+    "mean": 321.648,
+    "median": 288.94,
+    "min": 132.83,
+    "max": 723.55
+  },
+  "nodelta_grb_total_ms": {
+    "n": 55,
+    "mean": 389.466,
+    "median": 348.29,
+    "min": 173.57,
+    "max": 849.79
+  },
+  "hybrid_nodelta_ms": {
+    "n": 55,
+    "mean": 462.469,
+    "median": 406.66,
+    "min": 201.96,
+    "max": 1035.56
+  },
+  "root_node_closed_count": 55,
+  "rep_nodelta_join_vs_gurobi": [
+    {
+      "instance": "XSH-n20-k4-01",
+      "nodelta_sky_routes": 25120,
+      "a2_nodelta_join_ms": 1621.84,
+      "a2_nodelta_total_ms": 1683.14,
+      "grb_nodelta_pure_ms": 255.87,
+      "grb_nodelta_total_ms": 310.42,
+      "grb_vs_join_speedup_x": 5.22
+    },
+    {
+      "instance": "XSH-n20-k4-02",
+      "nodelta_sky_routes": 47168,
+      "a2_nodelta_join_ms": 2216.07,
+      "a2_nodelta_total_ms": 2373.54,
+      "grb_nodelta_pure_ms": 723.55,
+      "grb_nodelta_total_ms": 849.79,
+      "grb_vs_join_speedup_x": 2.61
+    },
+    {
+      "instance": "XSH-n20-k4-38",
+      "nodelta_sky_routes": 28273,
+      "a2_nodelta_join_ms": 1558.91,
+      "a2_nodelta_total_ms": 1621.74,
+      "grb_nodelta_pure_ms": 506.0,
+      "grb_nodelta_total_ms": 568.49,
+      "grb_vs_join_speedup_x": 2.74
+    }
+  ]
+}
