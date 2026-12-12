@@ -25,6 +25,10 @@ Standardized **56-instance** Pure Fixed-Station BA-VRP benchmark (`y_bar_w` exog
 | [`run_largescale_test30_benchmark.py`](run_largescale_test30_benchmark.py) | Sequential 3-seed equal-time (`4/6/8/10s`) benchmark on 30 unseen test instances (`360` runs, `100%` validator verified) |
 | [`results/RESEARCH_LOOP_LOG.md`](results/RESEARCH_LOOP_LOG.md) | Controlled `10 val` closed-loop ablation log (`Phase 0`, `Loop 1`, `Loop 2`, `Track 3A`, `Track 3B`) |
 | [`results/LARGESCALE_N100_N400_BENCHMARK_REPORT.md`](results/LARGESCALE_N100_N400_BENCHMARK_REPORT.md) | Independent `TestLarge30` report (Friedman/Wilcoxon-Holm, Anytime HV `25->100%`, Early-vs-Late audit) |
+| [`run_hgs_gurobi_sp_polish_n400plus.py`](run_hgs_gurobi_sp_polish_n400plus.py) | Optional Tier-3+ (`n = 400..600`, `Gurobi WLS`) `Evo-HGS-LNS-9C` + SP-Polishing Pareto benchmark |
+| [`audit_sp_polish_n400plus_validity.py`](audit_sp_polish_n400plus_validity.py) | Forensic causal audit (`H1`–`H4`: SameTime, `2x`, `StrictDom`, `3` seeds, cost/wash decomposition) |
+| [`plot_sp_polish_n400plus_analysis.py`](plot_sp_polish_n400plus_analysis.py) | Generates `300`-DPI diagnostic figures `fig_sp_polish_n400_n600_audit.png` & `fig_sp_polish_hv_tradeoff_n400_n600.png` |
+| [`results/LARGESCALE_N400_N600_GUROBI_SP_POLISH_REPORT.md`](results/LARGESCALE_N400_N600_GUROBI_SP_POLISH_REPORT.md) | Deep analytical report for `n = 400..600` SP-Polishing + forensic audit CSV/JSON & figures |
 
 ## Quick Start (Pure Python 3 Stdlib — Zero External Dependencies)
 

@@ -56,4 +56,26 @@ To test whether `0/55` feasible incumbents under `TL = 5.0 s` merely reflected a
 | `XSH-n20-k4-08` | Largest skyline pool (961 routes) | 718 | 81.28 | 961 | 607 | 735 | 627 | `False` | +2.37% | 60,000.23 | 33,831 | **`738.2×`** |
 | `XSH-n20-k4-02` | Slowest / hardest A2 instance (917 routes) | 650 | 307.87 | 917 | 482 | 720 | 500 | `False` | +10.77% | 60,000.21 | 32,894 | **`194.9×`** |
 
-*Data files:* [`layer3_n16_gurobi_wls_vs_a2.csv`](layer3_n16_gurobi_wls_vs_a2.csv), [`qoblib_55_gurobi_wls_vs_a2.csv`](qoblib_55_gurobi_wls_vs_a2.csv), [`qoblib_rep6_gurobi_l2_60s.csv`](qoblib_rep6_gurobi_l2_60s.csv), and [`gurobi_wls_benchmark_summary.json`](gurobi_wls_benchmark_summary.json).
+*Data files:* [`layer3_n16_gurobi_wls_vs_a2.csv`](layer3_n16_gurobi_wls_vs_a2.csv), [`qoblib_55_gurobi_wls_vs_a2.csv`](qoblib_55_gurobi_wls_vs_a2.csv), [`qoblib_rep6_gurobi_l2_60s.csv`](qoblib_rep6_gurobi_l2_60s.csv), [`gurobi_wls_benchmark_summary.json`](gurobi_wls_benchmark_summary.json), [`qoblib55_hybrid_nodelta_results.csv`](qoblib55_hybrid_nodelta_results.csv), and [`qoblib55_hybrid_summary.json`](qoblib55_hybrid_summary.json). For the companion five-solver Layer-2 Arc-Flow and `n = 12` Layer-3 cross-check including **`IBM CPLEX 22.2.0.0`**, see [`CPLEX_GUROBI_5SOLVER_BENCHMARK_REPORT.md`](CPLEX_GUROBI_5SOLVER_BENCHMARK_REPORT.md).
+
+---
+
+## Part D — Auxiliary Unpruned Loose-Slack (`--no-delta-prune`) Hybrid Ablation (`55/55` `XSH-n20-k4`, `Threads = 1`)
+
+To pinpoint the exact crossover between tight-slack `Δ = 0` (`A2-Profile` bitmask join wins by `60.26×`) and loose-slack route pools (`n = 20..25` Hybrid Exact scaling), [`run_qoblib55_hybrid_sp.py`](../run_qoblib55_hybrid_sp.py) disables exact $\Delta$-slack route-load pruning (`run_fixed_join = 0` or `--no-delta-prune`) across all **`55/55` `XSH-n20-k4`** instances (`Threads = 1`, `Gurobi 14.0.0 WLS` + independent TSPLIB / Rust `check_cvrp` verification):
+
+- **Pool Expansion Without $\Delta$-Slack (`55/55`):** Skyline routes expand **`51.44×` median** (`536` $\to$ `26,982` columns; range `16,112–47,168`, expansion **`41.26×–61.94×`**, mean `28,101.9`).
+- **Full `55/55` Hybrid Performance (`0.00%` OPT, `55/55` Root-Node Closed `nodes <= 1`):** `A2-Pricing` takes **`64.11 ms` median** (`21.47–185.77 ms`), and `Gurobi SP-MILP` takes **`288.94 ms` pure / `348.29 ms` total median** (`173.57–849.79 ms`), yielding **`406.66 ms` median** (`462.47 ms` mean, range **`201.96–1,035.56 ms`**) end-to-end across all `55/55` instances.
+- **Controlled Head-to-Head on Identical Unpruned `25k–47k` Pools (`--no-delta-prune` Join vs. Gurobi SP-MILP):** Once $\Delta$-slack pruning is turned off, `Gurobi 14.0.0 SP-MILP` outperforms `A2`'s unpruned Bitmask Join on all three representative instances by **`2.61×–5.22×`**:
+
+| Instance | Unpruned Skyline Cols | `A2 --no-delta` Join (ms) | `A2 --no-delta` Total (ms) | `Gurobi SP` Pure (ms) | `Gurobi SP` Total (ms) | `Gurobi SP / A2 Join` |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `XSH-n20-k4-01` | `25,120` | `1,621.84` | `1,683.14` | `255.87` | **`310.42`** | **`5.22×`** |
+| `XSH-n20-k4-02` | `47,168` | `2,216.07` | `2,373.54` | `723.55` | **`849.79`** | **`2.61×`** |
+| `XSH-n20-k4-38` | `28,273` | `1,558.91` | `1,621.74` | `506.00` | **`568.49`** | **`2.74×`** |
+
+```bash
+# Dry-run CSV/JSON & live XSH-01 unpruned C++ parity check (no Gurobi license needed)
+python3 experiments/ba_vrp_benchmark/run_qoblib55_hybrid_sp.py --dry-run-ci
+```
+

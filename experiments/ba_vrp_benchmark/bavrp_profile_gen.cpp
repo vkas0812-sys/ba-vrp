@@ -58,7 +58,7 @@ struct CoverEntry {
 };
 
 inline uint64_t pack_label_key(int node, uint32_t mask, int wcode) {
-    return (static_cast<uint64_t>(node) << 44)
+    return (static_cast<uint64_t>(node) << 50)
          | (static_cast<uint64_t>(mask) << 20)
          | static_cast<uint64_t>(wcode);
 }
@@ -107,13 +107,17 @@ int main(int argc, char** argv) {
                    >> eps_max >> max_labels)) {
         return 1;
     }
-    if (n_farms < 1 || n_farms > 24 || n_ws < 0 || n_ws > 12 || ws_cap < 1) {
+    if (n_farms < 1 || n_farms > 30 || n_ws < 0 || n_ws > 12 || ws_cap < 1) {
         std::cerr << "Invalid dimensions: n_farms=" << n_farms << " n_ws=" << n_ws << "\n";
+        return 2;
+    }
+    if (run_fixed_join && n_farms > 24) {
+        std::cerr << "run_fixed_join=1 requires n_farms <= 24 (got n_farms=" << n_farms << ")\n";
         return 2;
     }
 
     const int NN = 1 + n_farms + n_ws;
-    const uint32_t FULL_MASK = (1u << n_farms) - 1u;
+    const uint32_t FULL_MASK = static_cast<uint32_t>((1ULL << n_farms) - 1ULL);
 
     int n_active_ws = 0;
     std::cin >> n_active_ws;
@@ -227,9 +231,17 @@ int main(int argc, char** argv) {
     };
 
     const std::uint64_t n_w_states = pbase[n_active_ws];
-    const std::uint64_t n_mw_states = (1ULL << n_farms) * n_w_states;
-    const std::uint64_t n_dense_keys = static_cast<std::uint64_t>(NN) * n_mw_states;
-    const bool use_dense = (n_dense_keys <= 20000000ULL);
+    const std::uint64_t n_masks = (1ULL << n_farms);
+    bool use_dense = false;
+    std::uint64_t n_mw_states = 0;
+    std::uint64_t n_dense_keys = 0;
+    if (n_w_states > 0 && n_masks <= 20000000ULL / n_w_states) {
+        n_mw_states = n_masks * n_w_states;
+        if (n_mw_states > 0 && static_cast<std::uint64_t>(NN) <= 20000000ULL / n_mw_states) {
+            n_dense_keys = static_cast<std::uint64_t>(NN) * n_mw_states;
+            use_dense = (n_dense_keys <= 20000000ULL);
+        }
+    }
     if (!use_dense && n_w_states > (1ULL << 20)) {
         std::cerr << "wcode state space exceeds 20-bit packed key limit: n_w_states=" << n_w_states << "\n";
         return 2;
@@ -461,6 +473,60 @@ int main(int argc, char** argv) {
             }
         }
         front.swap(nxt);
+    }
+
+    // Fast zero-copy route streaming when run_fixed_join == 0 (avoids multi-million heap vectors for n = 20..30)
+    if (!run_fixed_join) {
+        std::size_t n_sky = 0;
+        std::vector<std::pair<uint64_t, int>> completed_items;
+        if (use_dense) {
+            for (std::size_t idx = 0; idx < dense_completed.size(); ++idx) {
+                for (int end_id = dense_completed[idx]; end_id >= 0; end_id = pool[end_id].next_in_bucket) {
+                    ++n_sky;
+                }
+            }
+        } else {
+            completed_items.assign(completed_head.begin(), completed_head.end());
+            std::sort(completed_items.begin(), completed_items.end(),
+                      [](const auto& a, const auto& b) { return a.first < b.first; });
+            for (const auto& [mw_key, bhead] : completed_items) {
+                (void)mw_key;
+                for (int end_id = bhead; end_id >= 0; end_id = pool[end_id].next_in_bucket) {
+                    ++n_sky;
+                }
+            }
+        }
+        double pricing_ms = elapsed_ms(t_price_start);
+        std::cout << std::fixed << std::setprecision(6);
+        std::cout << "STATS " << total_labels << " " << raw_routes << " " << n_sky
+                  << " " << pricing_ms << " 0.000000 0 " << (hit_label_limit ? 0 : 1) << "\n";
+        int rid = 0;
+        std::vector<int> p;
+        auto emit_route = [&](int end_id) {
+            const Label& L = pool[end_id];
+            p.clear();
+            for (int x = end_id; x >= 0; x = pool[x].parent) p.push_back(pool[x].node);
+            std::reverse(p.begin(), p.end());
+            std::cout << "ROUTE " << rid++ << " " << L.mask << " " << L.wcode << " "
+                      << L.cost << " " << L.omega << " " << p.size();
+            for (int v : p) std::cout << " " << v;
+            std::cout << "\n";
+        };
+        if (use_dense) {
+            for (std::size_t idx = 0; idx < dense_completed.size(); ++idx) {
+                for (int end_id = dense_completed[idx]; end_id >= 0; end_id = pool[end_id].next_in_bucket) {
+                    emit_route(end_id);
+                }
+            }
+        } else {
+            for (const auto& [mw_key, bhead] : completed_items) {
+                (void)mw_key;
+                for (int end_id = bhead; end_id >= 0; end_id = pool[end_id].next_in_bucket) {
+                    emit_route(end_id);
+                }
+            }
+        }
+        return 0;
     }
 
     // Extract skyline routes in deterministic order (mask, wcode, cost, omega)

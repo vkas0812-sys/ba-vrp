@@ -1,0 +1,5 @@
+instance_id,geometry_kind,complete_exact,total_labels,sky_routes,unique_profiles,max_collapsed_cols,max_reduced_cols,rc_zero_gap_hits,pareto_pts,sp_solves,grb_timeouts,pricing_cpp_ms,parse_ms,grb_pure_ms,grb_sweep_total_ms,hybrid_total_ms
+ba_n20_h01,uniform,True,13800022,695979,75769,75769,1920,42,118,324,0,9499.88,465.83,53943.7,72970.14,82935.85
+ba_n20_h02,uniform,True,13581405,629673,74442,74442,3952,49,106,249,0,10811.41,426.57,38492.74,53026.11,64264.1
+ba_n20_xsh01,qoblib_xsh,False,35000000,572119,75999,75999,8492,41,87,327,0,28253.28,392.06,72731.65,94449.79,123095.14
+ba_n20_xsh05,qoblib_xsh,False,35000000,560614,60653,60653,25586,90,127,366,0,35786.84,386.84,209473.68,226913.26,263086.94

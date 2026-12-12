@@ -1,0 +1,437 @@
+{
+  "versions": {
+    "gurobi": "14.0.0",
+    "threads": 1,
+    "binary": "bavrp_profile_gen_bin"
+  },
+  "block1_n20_xsh20": {
+    "instances": 20,
+    "complete_exact_count": 20,
+    "grb_timeouts_total": 33,
+    "pareto_pts_exact": {
+      "n": 20,
+      "mean": 13.85,
+      "median": 13.0,
+      "min": 9.0,
+      "max": 22.0
+    },
+    "old_a0_pts": {
+      "n": 20,
+      "mean": 2.0,
+      "median": 2.0,
+      "min": 1.0,
+      "max": 4.0
+    },
+    "old_a1_pts": {
+      "n": 20,
+      "mean": 2.1,
+      "median": 2.0,
+      "min": 0.0,
+      "max": 6.0
+    },
+    "old_a2_pts": {
+      "n": 20,
+      "mean": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "mean_old_a0_recall": 0.0,
+    "mean_old_a1_recall": 0.0,
+    "mean_old_a2_recall": 0.0,
+    "sky_routes": {
+      "n": 20,
+      "mean": 527091.1,
+      "median": 478748.5,
+      "min": 346009.0,
+      "max": 1030988.0
+    },
+    "unique_profiles": {
+      "n": 20,
+      "mean": 173906.1,
+      "median": 158100.0,
+      "min": 124872.0,
+      "max": 282948.0
+    },
+    "pricing_cpp_ms": {
+      "n": 20,
+      "mean": 2170.126,
+      "median": 1574.675,
+      "min": 1134.35,
+      "max": 5534.84
+    },
+    "parse_ms": {
+      "n": 20,
+      "mean": 439.775,
+      "median": 364.805,
+      "min": 266.81,
+      "max": 780.38
+    },
+    "grb_pure_ms": {
+      "n": 20,
+      "mean": 86064.011,
+      "median": 62741.93,
+      "min": 3956.43,
+      "max": 255113.06
+    },
+    "grb_sweep_total_ms": {
+      "n": 20,
+      "mean": 88530.037,
+      "median": 64172.31,
+      "min": 6000.12,
+      "max": 256738.85
+    },
+    "hybrid_total_ms": {
+      "n": 20,
+      "mean": 91139.937,
+      "median": 65607.51,
+      "min": 9251.96,
+      "max": 259285.35
+    }
+  },
+  "block2_scaling_n20_n24": {
+    "n20": {
+      "instances": 4,
+      "complete_exact_count": 4,
+      "grb_timeouts_total": 0,
+      "total_labels": {
+        "n": 4,
+        "mean": 1997092.5,
+        "median": 1961355.5,
+        "min": 1802984.0,
+        "max": 2262675.0
+      },
+      "sky_routes": {
+        "n": 4,
+        "mean": 193953.25,
+        "median": 194487.0,
+        "min": 184946.0,
+        "max": 201893.0
+      },
+      "unique_profiles": {
+        "n": 4,
+        "mean": 87135.0,
+        "median": 86982.0,
+        "min": 86250.0,
+        "max": 88326.0
+      },
+      "pareto_pts": {
+        "n": 4,
+        "mean": 15.25,
+        "median": 16.0,
+        "min": 12.0,
+        "max": 17.0
+      },
+      "pricing_cpp_ms": {
+        "n": 4,
+        "mean": 421.75,
+        "median": 418.085,
+        "min": 366.64,
+        "max": 484.19
+      },
+      "grb_pure_ms": {
+        "n": 4,
+        "mean": 5138.632,
+        "median": 4428.34,
+        "min": 4072.23,
+        "max": 7625.62
+      },
+      "hybrid_total_ms": {
+        "n": 4,
+        "mean": 7123.71,
+        "median": 6483.105,
+        "min": 5692.51,
+        "max": 9836.12
+      }
+    },
+    "n22": {
+      "instances": 4,
+      "complete_exact_count": 4,
+      "grb_timeouts_total": 0,
+      "total_labels": {
+        "n": 4,
+        "mean": 7031441.5,
+        "median": 6946595.0,
+        "min": 6826957.0,
+        "max": 7405619.0
+      },
+      "sky_routes": {
+        "n": 4,
+        "mean": 613984.25,
+        "median": 613275.5,
+        "min": 595504.0,
+        "max": 633882.0
+      },
+      "unique_profiles": {
+        "n": 4,
+        "mean": 243657.0,
+        "median": 243753.0,
+        "min": 237972.0,
+        "max": 249150.0
+      },
+      "pareto_pts": {
+        "n": 4,
+        "mean": 17.25,
+        "median": 17.0,
+        "min": 14.0,
+        "max": 21.0
+      },
+      "pricing_cpp_ms": {
+        "n": 4,
+        "mean": 2987.905,
+        "median": 2785.99,
+        "min": 1887.53,
+        "max": 4492.11
+      },
+      "grb_pure_ms": {
+        "n": 4,
+        "mean": 12740.18,
+        "median": 12589.045,
+        "min": 9351.83,
+        "max": 16430.8
+      },
+      "hybrid_total_ms": {
+        "n": 4,
+        "mean": 22738.583,
+        "median": 22276.07,
+        "min": 16626.63,
+        "max": 29775.56
+      }
+    },
+    "n24": {
+      "instances": 4,
+      "complete_exact_count": 4,
+      "grb_timeouts_total": 0,
+      "total_labels": {
+        "n": 4,
+        "mean": 30163783.0,
+        "median": 30588458.0,
+        "min": 28454784.0,
+        "max": 31023432.0
+      },
+      "sky_routes": {
+        "n": 4,
+        "mean": 2372227.5,
+        "median": 2386887.0,
+        "min": 2237408.0,
+        "max": 2477728.0
+      },
+      "unique_profiles": {
+        "n": 4,
+        "mean": 769767.0,
+        "median": 771864.0,
+        "min": 760260.0,
+        "max": 775080.0
+      },
+      "pareto_pts": {
+        "n": 4,
+        "mean": 16.5,
+        "median": 16.5,
+        "min": 12.0,
+        "max": 21.0
+      },
+      "pricing_cpp_ms": {
+        "n": 4,
+        "mean": 12276.1,
+        "median": 12240.96,
+        "min": 9677.58,
+        "max": 14944.9
+      },
+      "grb_pure_ms": {
+        "n": 4,
+        "mean": 33599.505,
+        "median": 33431.82,
+        "min": 23621.46,
+        "max": 43912.92
+      },
+      "hybrid_total_ms": {
+        "n": 4,
+        "mean": 63826.655,
+        "median": 67105.43,
+        "min": 46753.68,
+        "max": 74342.08
+      }
+    }
+  },
+  "block3_memory_n20": {
+    "instances": 4,
+    "complete_exact_count": 2,
+    "rows": [
+      {
+        "instance_id": "ba_n20_h01",
+        "geometry_kind": "uniform",
+        "complete_exact": true,
+        "total_labels": 13800022,
+        "sky_routes": 695979,
+        "unique_profiles": 75769,
+        "max_collapsed_cols": 75769,
+        "max_reduced_cols": 1920,
+        "rc_zero_gap_hits": 42,
+        "pareto_pts": 118,
+        "sp_solves": 324,
+        "grb_timeouts": 0,
+        "pricing_cpp_ms": 9499.88,
+        "parse_ms": 465.83,
+        "grb_pure_ms": 53943.7,
+        "grb_sweep_total_ms": 72970.14,
+        "hybrid_total_ms": 82935.85
+      },
+      {
+        "instance_id": "ba_n20_h02",
+        "geometry_kind": "uniform",
+        "complete_exact": true,
+        "total_labels": 13581405,
+        "sky_routes": 629673,
+        "unique_profiles": 74442,
+        "max_collapsed_cols": 74442,
+        "max_reduced_cols": 3952,
+        "rc_zero_gap_hits": 49,
+        "pareto_pts": 106,
+        "sp_solves": 249,
+        "grb_timeouts": 0,
+        "pricing_cpp_ms": 10811.41,
+        "parse_ms": 426.57,
+        "grb_pure_ms": 38492.74,
+        "grb_sweep_total_ms": 53026.11,
+        "hybrid_total_ms": 64264.1
+      },
+      {
+        "instance_id": "ba_n20_xsh01",
+        "geometry_kind": "qoblib_xsh",
+        "complete_exact": false,
+        "total_labels": 35000000,
+        "sky_routes": 572119,
+        "unique_profiles": 75999,
+        "max_collapsed_cols": 75999,
+        "max_reduced_cols": 8492,
+        "rc_zero_gap_hits": 41,
+        "pareto_pts": 87,
+        "sp_solves": 327,
+        "grb_timeouts": 0,
+        "pricing_cpp_ms": 28253.28,
+        "parse_ms": 392.06,
+        "grb_pure_ms": 72731.65,
+        "grb_sweep_total_ms": 94449.79,
+        "hybrid_total_ms": 123095.14
+      },
+      {
+        "instance_id": "ba_n20_xsh05",
+        "geometry_kind": "qoblib_xsh",
+        "complete_exact": false,
+        "total_labels": 35000000,
+        "sky_routes": 560614,
+        "unique_profiles": 60653,
+        "max_collapsed_cols": 60653,
+        "max_reduced_cols": 25586,
+        "rc_zero_gap_hits": 90,
+        "pareto_pts": 127,
+        "sp_solves": 366,
+        "grb_timeouts": 0,
+        "pricing_cpp_ms": 35786.84,
+        "parse_ms": 386.84,
+        "grb_pure_ms": 209473.68,
+        "grb_sweep_total_ms": 226913.26,
+        "hybrid_total_ms": 263086.94
+      }
+    ]
+  },
+  "block4_n25_limit_probe": {
+    "instances": 2,
+    "complete_pricing_count": 2,
+    "zero_timeout_exact_count": 1,
+    "max_labels_budget": 85000000,
+    "mip_time_limit_s": 30.0,
+    "peak_rss_gib_range": [
+      4.163,
+      4.994
+    ],
+    "rows": [
+      {
+        "instance_id": "ba_n25_h01",
+        "n_farms": 25,
+        "geometry_kind": "uniform",
+        "nveh": 10,
+        "complete_exact": true,
+        "total_labels": 56305575,
+        "raw_routes": 28003699,
+        "sky_routes": 4367321,
+        "unique_profiles": 1311417,
+        "max_collapsed_cols": 1311417,
+        "max_reduced_cols": 2184,
+        "rc_zero_gap_hits": 1,
+        "pareto_pts": 22,
+        "sp_solves": 24,
+        "grb_timeouts": 0,
+        "peak_child_rss_gib": 4.163,
+        "pricing_cpp_ms": 17799.47,
+        "parse_ms": 3759.16,
+        "grb_pure_ms": 38988.28,
+        "grb_sweep_total_ms": 59746.91,
+        "hybrid_total_ms": 81305.54,
+        "front": [
+          [558, 57.0],
+          [592, 53.0],
+          [599, 52.0],
+          [603, 51.0],
+          [604, 50.0],
+          [609, 48.0],
+          [615, 41.0],
+          [617, 39.0],
+          [633, 38.0],
+          [643, 37.0],
+          [675, 36.0],
+          [700, 32.0],
+          [703, 31.0],
+          [713, 29.0],
+          [755, 28.0],
+          [759, 26.0],
+          [792, 25.0],
+          [840, 24.0],
+          [905, 23.0],
+          [934, 22.0],
+          [941, 21.0],
+          [974, 20.0]
+        ]
+      },
+      {
+        "instance_id": "ba_n25_h02",
+        "n_farms": 25,
+        "geometry_kind": "clustered",
+        "nveh": 10,
+        "complete_exact": true,
+        "total_labels": 63463794,
+        "raw_routes": 28718633,
+        "sky_routes": 4268166,
+        "unique_profiles": 1300473,
+        "max_collapsed_cols": 1300473,
+        "max_reduced_cols": 933223,
+        "rc_zero_gap_hits": 6,
+        "pareto_pts": 14,
+        "sp_solves": 16,
+        "grb_timeouts": 2,
+        "peak_child_rss_gib": 4.994,
+        "pricing_cpp_ms": 18672.44,
+        "parse_ms": 3468.39,
+        "grb_pure_ms": 100876.15,
+        "grb_sweep_total_ms": 114772.17,
+        "hybrid_total_ms": 136913.0,
+        "front": [
+          [428, 85.0],
+          [430, 56.0],
+          [432, 41.0],
+          [434, 40.0],
+          [448, 39.0],
+          [450, 37.0],
+          [456, 30.0],
+          [459, 29.0],
+          [486, 28.0],
+          [520, 27.0],
+          [603, 26.0],
+          [713, 25.0],
+          [749, 24.0],
+          [782, 23.0]
+        ]
+      }
+    ]
+  }
+}
