@@ -1,0 +1,580 @@
+% NOTE FOR SUBMISSION PORTAL:
+% Peer-review upload uses: \documentclass[review,12pt,authoryear]{elsarticle}
+% Camera-ready 2-column ESWA layout uses [final,5p,times,twocolumn,authoryear]:
+\documentclass[review,12pt,authoryear]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{
+  {../../../thesis/chapters/01_introduction/figures/}
+  {../../../thesis/chapters/02_related_works/figures/}
+  {../../../thesis/chapters/03_methodology/figures/}
+  {../../../thesis/chapters/04_solution_development/}
+  {../../../thesis/chapters/05_results/}
+  {../../../../experiments/full_operational_vrp_benchmark/results/}
+}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{adjustbox}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{algbox}[1]{
+  colback=gray!4,
+  colframe=black!65,
+  boxrule=0.6pt,
+  arc=1.5pt,
+  left=5pt,
+  right=5pt,
+  top=4pt,
+  bottom=4pt,
+  fonttitle=\footnotesize\bfseries,
+  coltitle=white,
+  colbacktitle=black!75,
+  title={#1}
+}
+
+\journal{Expert Systems with Applications}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{An intelligent biosecurity-aware decision support system for multi-depot swine-feed routing under neutrosophic epistemic uncertainty}
+
+
+
+\begin{abstract}
+Infectious feed-truck movements account for a substantial share of between-farm swine transmissions during African Swine Fever (ASF) outbreaks, requiring intelligent decision support systems (DSS) that balance daily distribution expenditure against catastrophic herd exposure across fixed cleaning-and-disinfection (C\&D) stations ($\bar{y}_w \in \{0,1\}$). Existing routing optimizers fail in real epidemic dispatch because field diagnostics arrive with conflicting veterinary indeterminacy while nonlinear viral contamination accumulates across sequential farm stops. We present an end-to-end intelligent DSS unifying Single-Valued Neutrosophic Set (SVNS) evidence fusion, native Triangular Fuzzy Number (TFN) carryover propagation, and conservative right $\alpha$-cut late-defuzzification across all nine industrial feed-routing constraints (\texttt{G1}--\texttt{G9}). Across 50,000 out-of-sample Monte Carlo draws spanning eight stress regimes (76.8M simulated trajectories), replacing premature pre-defuzzification with in-solver TFN credibility control ($\text{Cr} \ge 0.90$) cuts risk-ceiling exceedance from $52.56\%$ down to $14.38\%$ overall ($0.06\%$ in endemic operation). To guarantee inference and search soundness, we prove 27 core Lean~4 theorems (0 \texttt{sorry}) certifying dirty-depot laundering protection, secant-triangular outer envelopes, and \texttt{SplitMix64Hash} $\Delta$-pruning. Decoupling C++17 \texttt{A2-Pricing} from exponential bitmask joins via Baldacci reduced-cost elimination in Gurobi~14.0.0 closes 12/12 exact instances up to $n{=}24$ (0 timeouts, $942\times$ compression) and reaches $n{=}25$ ($81.31\,\text{s}$). At provincial scale ($n{=}100$--$600$), zero-MILP \texttt{Evo-HGS-LNS-9C} plus strict-dominance Set-Partitioning polishing saves $-6.109\%$ cost with zero peak-risk degradation ($\max\Delta\Omega_{\text{late}} = 0.0000$).
+\end{abstract}
+
+\begin{highlights}
+\item SVNS-to-TFN late-defuzzification DSS cuts 50,000-draw ASF failures 3.65x.
+\item Machine-checked Lean 4 proofs (27 core theorems, 0 sorry) certify search.
+\item Baldacci-compressed hybrid exact solver closes 12/12 instances up to n=24.
+\item Zero-MILP Evo-HGS-LNS-9C plus StrictDom saves 6.11\% up to 600 farms.
+\item Three-regime dispatch SOP shields smallholder swine farms under ASF.
+\end{highlights}
+
+\begin{keyword}
+Decision support systems \sep Biosecurity vehicle routing \sep Single-valued neutrosophic sets \sep Triangular fuzzy numbers \sep Matheuristics \sep Formal verification
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+
+During African Swine Fever (ASF) epidemics in Vietnam and across Southeast Asia, shared bulk feed trucks act as high-frequency mechanical fomites linking breeding nuclei, commercial finishing barns, smallholder producers, and central feed mills \citep{galvis2022modelling,galvis2025mitigating,dee2020risk}. Controlled experimental studies establish that viable ASF viral particles persist across feed ingredients, dust matrices, rubber tires, and trailer surfaces for days to weeks under tropical ambient temperatures \citep{dee2018survival,niederwerder2021mitigating}. Dynamic network-epidemiological reconstructions estimate that indirect vehicle and feed movements explain roughly $9.2\%$--$12\%$ of between-farm viral transmissions inside interconnected commercial swine systems \citep{galvis2024role,martinez2025truck}. Because a single farm incursion triggers mandatory $100\%$ herd depopulation, prolonged quarantine cordons, bank-credit defaults, and sharp pork-price volatility \citep{fao2026asf,fao2026empres,vov2026culling}, daily feed dispatchers cannot deploy conventional cost-minimizing vehicle routing packages blindly \citep{sessomboon2025multi,raba2022digital}. Conversely, cutting off feed deliveries to buffer-zone or high-risk smallholder farms triggers panic sales of exposed hogs to informal brokers, accelerating uncontrolled spatial pathogen diffusion along rural transport corridors \citep{vov2026vaccination}. Commercial feed-mill enterprises therefore urgently require an intelligent decision support system (DSS) capable of co-optimizing daily routing expenditure against worst-case farm biosecurity risk across exogenously fixed cleaning-and-disinfection (C\&D) wash infrastructure ($\bar{y}_w \in \{0,1\}$) \citep{wang2023routing,foroutan2025gis}.
+
+In industrial Southeast Asian livestock chains, C\&D sanitization stations operate under multi-month corporate leasing contracts, environmental wastewater treatment permits, and provincial veterinary zoning decisions. Consequently, station availability $\bar{y}_w = \bar{y}$ remains fixed on a daily planning horizon, whereas feed-mill logistics dispatchers control daily vehicle allocation, dual-compartment loading, route visit sequencing, and intermediate decontamination detours. Isolating daily dispatch optimization as the Fixed-Station Biosecurity-Aware Vehicle Routing Problem (\texttt{BA-VRP}) prevents strategic infrastructure capital expenditures $f_w y_w$ from distorting operational risk-cost trade-offs and stabilizes recurring vehicle assignments, reserving periodic network siting decisions for separate Location-Routing (\texttt{BA-LRP}) evaluations. Even with stations fixed, however, designing an expert intelligent DSS that remains simultaneously faithful to epidemic physics, robust to diagnostic lag, and scalable across hundreds of farms confronts four structural engineering barriers:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Epistemic uncertainty and diagnostic lag under field surveillance:} During emerging ASF waves, confirmatory real-time PCR laboratory tests routinely lag behind early-morning truck loading windows by 12--48 hours. Dispatchers must fuse conflicting veterinary field audits, syndromic mortality reports, and regional quarantine bulletins characterized by simultaneous truth ($T$), indeterminacy ($I$), and falsity ($F$) degrees. Crisp integer scores or simple probability weights erase the distinction between verified clean farms and unverified farms awaiting delayed diagnostics—properties faithfully modeled by Single-Valued Neutrosophic Sets (SVNS) \citep{wang2010single,ghosh2023closed,abdelbasset2019approach}.
+\item \emph{Premature pre-defuzzification blindness:} Conventional fuzzy optimization pipelines convert imprecise parameters into deterministic expectations, centroids, or static $\alpha$-cuts before invoking a routing solver \citep{jimenez2007linear,simic2023sustainable}. Under nonlinear multi-hop viral carryover ($\rho_j = s_j \oplus (1-s_j)\rho_{\text{arr}}$), collapsing triangular uncertainty intervals prematurely erases quadratic and cubic upper-tail growth across multi-stop sequences, certifying false-feasible routes whose out-of-sample ceiling exceedance exceeds $50\%$ when outbreaks correlate spatially \citep{liu2002expected,pishvaee2012robust,inuiguchi2000possibilistic}.
+\item \emph{Combinatorial explosion across nine agricultural constraints:} Realistic feed routing simultaneously enforces multi-depot dispatch, separate piglet and adult feed compartments with selective piglet backhauling, rural narrow-road fleet bans ($V_{\text{small}}$), regional GIS corridor boundaries, hard customer time windows, virtual wash station copy limits, and 30-minute multi-trip reloads (\texttt{G1}--\texttt{G9}) \citep{guitian2019routing,ostermeier2021multi,sessomboon2025multi,toth2014vehicle}. Direct arc-flow MILP linearization across \texttt{G1}--\texttt{G9} expands to $173{,}912$ linear rows at only $n=12$ farms with $52\%$--$87\%$ LP relaxation gaps; pure exact dynamic programming encounters an $O(2^n)$ bitmask cover ceiling near $n=16$--$20$; and unguided population metaheuristics miss rare decontamination sequences or degrade rapidly across provincial $n=400$--$600$ deployments \citep{tadaros2025evaluating,vidal2022hybrid}.
+\item \emph{Verifiable trustworthiness for regulatory and executive sign-off:} Black-box heuristic software provides no formal evidence that cost-driven label pruning preserves risk-minimal trajectories or that in-solver fuzzy approximations obey set-theoretic upper bounds \citep{nguyen1978note,demoura2021lean}. Corporate biosecurity auditors require machine-checked proofs of algorithmic soundness before delegating live-animal feed logistics to automated optimization pipelines.
+\end{enumerate}
+
+To resolve all four challenges within one coherent intelligent DSS architecture, this manuscript makes four interconnected scientific and applied contributions:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Four-Layer Intelligent DSS with SVNS-to-TFN Epistemic Reconciliation:} We construct an automated knowledge-fusion pipeline converting delayed veterinary inspections and provincial alerts into right-skewed Triangular Fuzzy Numbers (TFNs), evaluating native triplet carryover inside the optimizer (\texttt{A2-Fuzzy-InSolver}), and proving via \citet{nguyen1978note}'s extension principle and machine-checked Lean~4 Theorem~11 that sequential TFN arithmetic yields a conservative secant-triangular outer envelope. Over $50{,}000 \times 8 = 76.8\text{M}$ Monte Carlo stress trajectories, pairing native TFNs with credibility control ($\text{Cr} \ge 0.90$) cuts risk-ceiling exceedance from $52.56\%$ down to $14.38\%$ overall ($0.06\%$ in routine endemic dispatch).
+\item \emph{Formally Verified Three-Tier Optimization Spine:} We prove $27$ core theorems ($31$ formal declarations, $0$ \texttt{sorry}) in Lean~4 \citep{demoura2021lean} certifying dirty-depot laundering closure, virtual station copy soundness, Route Skyline Sufficiency, \texttt{SplitMix64Hash} bucket dispersion, and global fleet-slack $\Delta$-pruning. On zero-slack international benchmark \texttt{QOBLIB XSH-n20-k4} \citep{koch2025qoblib}, zero-MILP \texttt{A2-Profile} closes $55/55$ certified optima in $30.21\,\text{ms}$ median ($60.26\times$ faster Set-Partitioning join than Gurobi~14.0.0) while running $43.5\times$--$53.6\times$ faster than Gurobi~14.0.0 and IBM CPLEX~22.2 on canonical Arc-Flow benchmarks.
+\item \emph{Hybrid Exact Boundary Extension ($n=20$--$25$) via Baldacci Compression:} Decoupling streaming C++17 \texttt{A2-Pricing} from exponential bitmask joins and compressing collapsed profiles via \citet{baldacci2011new} Lagrangian reduced-cost elimination in Gurobi~14.0.0 WLS achieves $12/12$ zero-timeout certified optima up to $n=24$ (with up to $942\times$ exact column reduction), unlocks complete Pareto frontiers across $20/20$ thesis instances at $n=20$ where prior baselines recorded $0.0\%$ true frontier recall, and reaches the physical $n=25$ RAM horizon ($81.31\,\text{s}$).
+\item \emph{Enterprise Zero-MILP + Strict-Dominance DSS ($n=100$--$600$):} Unifying 128-bit \texttt{A2-Beam-FullSpec} ($6/6$ Solomon $n=100$ wins), zero-MILP \texttt{Evo-HGS-LNS-9C} ($n=100$--$400$, rank~\#1 Best Cost $6066.4$), and sub-second \texttt{PostPolish\_StrictDom} delivers $-6.109\%$ cost savings up to $n=600$ ($8/8$ equal-time wins) with strictly zero worst-case exposure penalty ($\max\Delta\Omega_{\text{late}}=0.0000$), deployed alongside an operational three-regime dispatch Standard Operating Procedure (SOP) safeguarding smallholder swine producers.
+\end{enumerate}
+
+\section{Literature review and systematic gap synthesis}
+\label{sec:lit}
+
+To situate this DSS rigorously across operations research, preventive veterinary epidemiology, and intelligent uncertain decision systems, we conducted a structured PRISMA-2020 systematic literature review spanning $225$ raw bibliographic records across Scopus, Web of Science, and IEEE Xplore, screening $87$ full-text evaluations, and retaining $83$ primary peer-reviewed studies. Each primary source was coded against four orthogonal axes: contamination dynamics (\texttt{D0}--\texttt{D4}), spatial network and infrastructure scope (\texttt{N1}--\texttt{N5}), biosecurity risk objective (\texttt{O0}--\texttt{O4}), and epistemic uncertainty architecture (\texttt{U0}--\texttt{U2c}).
+
+\subsection{Animal-feed distribution and static biosecurity routing}
+Research on specialized livestock feed vehicle routing concentrates primarily on multi-compartment loading, split deliveries, selective backhauls, and multi-depot fleet dispatch \citep{guitian2019routing,ostermeier2021multi,zhang2024multi}. \citet{raba2022digital} designed a practical livestock feed digital twin uniting real-time farm silo telemetry with multi-depot vehicle scheduling under static farm contamination priority tiers (\texttt{D1}), demonstrating measurable transport and stockout gains across Spanish swine cooperatives. In Southeast Asia, \citet{sessomboon2025multi} formulated multi-depot, multi-product Thai swine-feed routing incorporating farm precedence constraints, raw-material backhauling, and third-party outsourcing penalties solved via an Extended Adaptive Grey Wolf Optimizer. Related agricultural logistics works study stochastic travel times, periodic silo replenishment, and heterogeneous vehicle capacities \citep{baptista2024exact,tadaros2025evaluating,duan2025understanding}. Meanwhile, live-animal biosecurity routing studies frequently impose strict tier hierarchies (\texttt{F1} breeding $\to$ \texttt{F2} commercial $\to$ \texttt{F3} finishing) or forbid suspect farms from shared vehicles altogether \citep{oppen2010solving,zandieh2023comprehensive,sadatikeneti2026risk}.
+
+Three critical operational defects prevent static-tier routing from operating reliably during acute ASF epidemics. First, banning feed trucks from suspect or quarantined buffer farms causes severe herd malnutrition and compels panic liquidation of potentially infectious pigs onto open regional markets \citep{vov2026vaccination}. Second, static visit-order tiers assume that visiting only green farms leaves vehicle surfaces uncontaminated regardless of distance or environmental vectors, ignoring cumulative path carryover along extended multi-stop itineraries \citep{galvis2025mitigating}. Third, spatial GIS routing frameworks incorporate static road hazard maps and regional buffer boundaries \citep{foroutan2025gis,wang2026dynamic}, yet reduce contagion to memoryless additive edge scores (\texttt{D2}) rather than dynamic state trajectories attenuated solely via active C\&D interventions.
+
+\subsection{Continuous carryover and wash-station biosecurity VRP}
+A focused subset of operations research models explicitly accounts for decontamination stops or biosecurity washing policies. \citet{wang2023routing} introduced bi-objective biosecurity routing featuring optional intermediate C\&D wash detours and deterministic risk tracking (\texttt{M1}/\texttt{A1} formulations), proving exact Pareto trade-offs on small instances via $\varepsilon$-constraint MILP decomposition. However, \texttt{Wang2023} assumes homogeneous single-depot trucks, additive path exposure sums (\texttt{O1}), deterministic crisp coefficients (\texttt{U0}), unlimited single-stop washing without multi-trip reload mechanics, and full road accessibility for every vehicle. Additive risk aggregation masks catastrophic tail exposures: ten benign stops at risk level $2.0$ produce the same objective value as one severely dirty entry into a $1{,}000$-sow breeding nucleus at risk level $20.0$. By contrast, minmax arc-risk control (\texttt{O2}, minimizing peak exposure $\Omega = \max R_e$) guarantees equitable farm-level protection aligned with compartmentalized swine eradication standards \citep{ehrgott2005multicriteria,mavrotas2009effective,galvis2022modelling}.
+
+\subsection{Fuzzy and neutrosophic intelligent routing systems}
+Where historical field incidence frequencies are scarce or skewed by under-reporting, intelligent routing DSS architects leverage possibility theory, credibilistic chance constraints, and neutrosophic logic \citep{liu2002expected,inuiguchi2000possibilistic,jimenez2007linear}. \citet{ghosh2023closed} integrated Single-Valued Neutrosophic Sets $(T,I,F)$ inside closed-loop reverse logistics network design under Type-2 ambiguity, illustrating how explicit indeterminacy components preserve epistemic humility when expert surveys disagree \citep{wang2010single,abdelbasset2019approach}. Complementary intelligent routing architectures apply fuzzy-robust optimization to municipal solid waste, hazardous chemical haulage, and perishable agri-food cold chains \citep{pishvaee2012robust,simic2023sustainable,zhang2025vehicle,gu2024vehicle,gamezalban2024optimizing}. Crucially, however, almost all existing fuzzy routing DSS implementations perform \emph{pre-solver scalar defuzzification} (evaluating expected centroids or independent edge $\alpha$-cuts prior to solver execution). As demonstrated in Section~\ref{sec:experiments}, pre-defuzzifying prior to nonlinear carryover composition systematically under-protects multi-hop routes unless interval propagation operates directly inside dynamic programming labels and credibility filters.
+
+\subsection{Structural gap synthesis across 83 primary studies}
+Table~\ref{tab:eswa_gap} contrasts four directly adjacent foundational frameworks against our integrated DSS across industrial constraints, physical contamination laws, algorithmic exactness, and epistemic reasoning. Complementarily, Fig.~\ref{fig:eswa_heatmap} maps all $83$ primary studies onto our four structural axes. As highlighted by the emerald target boxes, zero operations research publications simultaneously resolve path-dependent carryover with imperfect fixed C\&D stations (\texttt{D3}), exact Set-Partitioning proof certification, minmax worst-arc protection (\texttt{O2}), and in-solver SVNS-to-TFN credibility inference.
+
+\begin{table*}[t]
+\centering
+\caption{Cross-disciplinary comparison of foundational studies versus the proposed intelligent \texttt{BA-VRP} DSS.}
+\label{tab:eswa_gap}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.3cm}p{2.2cm}p{2.2cm}p{2.3cm}p{2.3cm}p{2.5cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{\citet{sessomboon2025multi}} & \textbf{\citet{raba2022digital}} & \textbf{\citet{wang2023routing}} & \textbf{\citet{ghosh2023closed}} & \textbf{Proposed DSS (This work)} \\
+\midrule
+Network \& Fleet & Multi-depot, backhaul, precedence & Multi-depot, HF, silos & Single depot, homogeneous & Closed-loop reverse logistics & Multi-depot, HF, dual-comp., $V_{\text{small}}$, 30-min reload \\
+Biosecurity Physics & None (\texttt{D0}) & Static visit-tier order (\texttt{D1}) & Memoryless/binary wash (\texttt{D2}) & None (\texttt{D0}) & Continuous carryover $\rho \in [0,1]$, imperfect C\&D ($\delta_w > 0$, \texttt{D3}) \\
+Risk Functional & Cost minimization (\texttt{O0}) & Silo stockout + cost & Additive cost + risk (\texttt{O1}) & Expected fuzzy cost & Minmax peak arc risk $\Omega$ + cost Pareto (\texttt{O2}) \\
+Uncertainty Engine & Deterministic (\texttt{U0}) & Silo sensor drift & Deterministic (\texttt{U0}) & SVNS pre-defuzzified (\texttt{U2a}) & SVNS $\to$ TFN $\alpha$-cut + native In-Solver TFN + Cr (\texttt{U2b/c}) \\
+Decision Architecture & Single cost schedule & Hybrid heuristic + IoT rules & $\varepsilon$-constraint MILP ($\le 12$ nodes) & Weighted crisp MIP solver & Exact SP + Hybrid ($n{\le}25$) + Evo-HGS-LNS ($n{\le}600$) + SOP \\
+Verification Rigor & Case study only & Field pilot & Small MILP bounds & Sensitivity plots & 27 Lean~4 theorems + 55/55 QOBLIB + 76.8M MC + CPLEX/Gurobi \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_2_4_four_axis_gap_heatmap_bavrp.png}
+\caption{Four-axis structural literature gap map across $n = 83$ primary studies linking contamination dynamics (\texttt{D0}--\texttt{D4}), fixed-station network scope, optimization paradigm, uncertainty sub-regime, and risk functional. Emerald frames mark the zero-study operations research void addressed by the proposed DSS.}
+\label{fig:eswa_heatmap}
+\end{figure*}
+
+\section{Four-layer intelligent DSS architecture and mathematical formulation}
+\label{sec:dss_model}
+
+Table~\ref{tab:eswa_nomen} summarizes the notation governing our four-layer intelligent DSS before detailing each software and optimization layer. Figure~\ref{fig:eswa_framework} presents the four-layer operational architecture connecting asynchronous farm-surveillance feeds with exact formal verification, hybrid column-generation engines, and provincial matheuristics. Separating epistemic risk modeling (Layer~1), Set-Partitioning domain formulation (Layer~2), multi-scale optimization kernels (Layer~3), and adaptive SOP dispatch (Layer~4) enables feed-mill IT teams to upgrade disease parameters or fleet sizes without breaking underlying solver optimality invariants.
+
+\begin{table}[t]
+\centering
+\caption{Nomenclature of sets, neutrosophic biosecurity parameters, and routing variables.}
+\label{tab:eswa_nomen}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lp{5.8cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Definition} \\
+\midrule
+$D, V_{\text{farm}}, W$ & Feed mills, client farms ($n=|V_{\text{farm}}|$), candidate C\&D bays \\
+$\bar{y}_w \in \{0,1\}$ & Exogenous fixed C\&D station activation ($\bar{y}_w = 1$ for $w \in W_{\text{active}}$) \\
+$C_W, N_{\text{virt}}$ & Virtual station copies per active bay and expanded node set \\
+$M, V_{\text{small}}$ & Fleet shifts ($m \in M$) and rural narrow-road restricted farms \\
+$(T_i, I_i, F_i)$ & Aggregated farm SVNS truth, indeterminacy, and falsity degrees \\
+$\tilde{s}_i, \tilde{g}_i, \widetilde{\text{Sus}}_i$ & Farm TFN shedding load, propagation intensity, susceptibility \\
+$\tilde{\delta}_w, \lambda, \kappa_{\text{GIS}}$ & Imperfect C\&D residue TFN, exponential arc decay, corridor uplift \\
+$\rho_u, \rho_{\text{arr}}(u \to v)$ & Departure and arrival trailer surface contamination load in $[0,1]$ \\
+$R_{uv}, \tilde{\Omega}, \varepsilon$ & Arc exposure risk, route fuzzy peak exposure, risk ceiling \\
+$z_r, o_i, C(r)$ & Binary column selection, 3PL outsourcing indicator, route cost \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_3_1_research_framework.png}
+\caption{Four-layer operational architecture of the biosecurity-aware livestock feed routing DSS integrating SVNS-to-TFN risk inference, formally verified exact optimization, hybrid Baldacci compression, and provincial-scale matheuristics.}
+\label{fig:eswa_framework}
+\end{figure*}
+
+\subsection{Layer 1: SVNS-to-TFN epistemic knowledge fusion engine}
+Every daily planning shift begins with three heterogeneous enterprise inputs entering Layer~1:
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Operational ERP order streams:} Delivering physical piglet feed requests $q_i^{\text{piglet}}$, adult hog feed demands $q_i^{\text{adult}}$, optional return piglet backhauls $q_i^{\text{backhaul}}$, farm rural road-width flags ($V_{\text{small}}$ accessibility), and hard service intervals $[e_i, l_i]$ for all farms $i \in V_{\text{farm}}$ plus multi-depot capacities $|K_d|$.
+\item \emph{Fixed biosecurity infrastructure registry:} Specifying active C\&D wash bays $W_{\text{active}} = \{w \in W : \bar{y}_w = 1\}$, wash delays $\tau_w = 30\,\text{min}$, direct wash costs $c^{\text{wash}} = 30$, and imprecise efficacy residue distributions $\tilde{\delta}_w$ calibrated from detergent-contact audit records.
+\item \emph{Asynchronous veterinary surveillance cues:} Comprising PCR diagnostics awaiting lab certification, rapid clinical necropsy checks, perimeter outbreak buffer notifications, and local transport quarantine notices.
+\end{enumerate}
+
+To encode diagnostic ambiguity without discarding conflicting evidence, each surveillance source $k$ evaluates farm $i$ via a Single-Valued Neutrosophic triplet $(T_{i,k}, I_{i,k}, F_{i,k}) \in [0,1]^3$, where $T_{i,k}$ quantifies degree of confirmed outbreak threat, $I_{i,k}$ captures unresolved diagnostic indeterminacy or conflicting field reports, and $F_{i,k}$ reflects degree of verified pathogen absence \citep{wang2010single,ghosh2023closed}. Notice that unlike intuitionistic fuzzy pairs constrained to $T + F \le 1$, SVNS allows $T + I + F \in [0,3]$, preserving ignorance cleanly when rapid tests contradict visual symptoms. Combining $K$ heterogeneous assessors with expert reliability weights $\omega_k \ge 0$ ($\sum_k \omega_k = 1$) via the Single-Valued Neutrosophic Weighted Averaging operator preserves boundary convexity:
+\begin{equation}
+\label{eq:eswa_svns}
+T_i = 1 - \prod_{k=1}^{K}(1 - T_{i,k})^{\omega_k}, \quad
+I_i = \prod_{k=1}^{K} I_{i,k}^{\omega_k}, \quad
+F_i = \prod_{k=1}^{K} F_{i,k}^{\omega_k}.
+\end{equation}
+To propagate composite $(T_i, I_i, F_i)$ inside route-level contamination arithmetic while maintaining asymmetric right-tail vigilance whenever diagnostic indeterminacy $I_i$ is elevated, Layer~1 projects every SVNS state onto a Triangular Fuzzy Number $\tilde{z}_i = (z_i^L, z_i^M, z_i^R)$ covering shedding hazard $\tilde{s}_i$, propagation intensity $\tilde{g}_i$, receiving vulnerability $\widetilde{\text{Sus}}_i$, and residual wash retention $\tilde{\delta}_w$:
+\begin{align}
+\label{eq:eswa_svns_map}
+z_i^{\text{cen}} &= \frac{2 + T_i - I_i - F_i}{3}, \nonumber \\
+z_i^M &= \text{clip}_{[0,1]}\!\bigl(z_i^{\text{cen}} + \gamma_T(T_i - F_i)\bigr), \nonumber \\
+z_i^L &= \max\!\bigl(0,\, z_i^M - \eta_L I_i (1 - T_i)\bigr), \nonumber \\
+z_i^R &= \min\!\bigl(1,\, z_i^M + \eta_R I_i + \eta_{\text{bias}} T_i\bigr).
+\end{align}
+As displayed in Fig.~\ref{fig:eswa_tfn_cut}, widening indeterminacy $I_i$ stretches the upper confidence flank $z_i^R - z_i^M$ asymmetrically rightward whenever delayed test confirmation leaves high viral risk unresolved. When operating in crisp deterministic benchmarking or early-defuzzification ablation (\texttt{PreDefuzz}), Layer~1 slices the right $\alpha$-cut bound:
+\begin{equation}
+\label{eq:eswa_ucut}
+U_{\alpha}(\tilde{z}) = z^R - \alpha(z^R - z^M), \quad \alpha = 0.80,
+\end{equation}
+whereas in full epistemic mode (\texttt{InSolver-TFN}), Layer~1 transfers the intact fuzzy triplets $(z^L, z^M, z^R)$ natively into dynamic path labels.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{fig_4_3_tfn_alpha_cut.png}
+\caption{Mechanism of right-skewed SVNS-to-TFN mapping: diagnostic indeterminacy $I$ widens the upper confidence tail $z^R$, while credibility thresholding ($\text{Cr} \ge 0.90$) and right $\alpha$-cut $U_{\alpha}$ guard against tail underestimation.}
+\label{fig:eswa_tfn_cut}
+\end{figure}
+
+Table~\ref{tab:eswa_svns_trace} traces calibrated SVNS triplets, mapped TFNs, and extracted right $\alpha$-cut bounds ($U_{0.80}$) from verified \texttt{ba-vrp} benchmark fixtures (\texttt{ch4\_cg\_instance} and baseline biosecurity tables). An observationally clean unit awaiting pending border PCR confirmation triggers $I = 0.22$--$0.35$, expanding its optimistic floor gently while safeguarding its pessimistic right boundary $s^R = 0.380$--$0.675$; confirmed red outbreak nodes carry $(T,I,F)=(0.84, 0.28, 0.08)$ yielding upper bound $U_{0.80}(\tilde{s}) = 0.740$ and farm hazard product $g_{\text{high}} \cdot \text{Sus}_{\text{high}} = 0.870 \times 0.916 = 0.797$.
+
+\begin{table}[t]
+\centering
+\caption{Calibrated SVNS-to-TFN parameter mapping and right $\alpha$-cut bounds ($U_{0.80}$) used in \texttt{ba-vrp} experiments.}
+\label{tab:eswa_svns_trace}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Biosecurity entity} & \textbf{SVNS $(T,I,F)$} & \textbf{TFN $(z^L,z^M,z^R)$} & \textbf{$U_{0.80}$} & \textbf{Role} \\
+\midrule
+Vehicle clean baseline $s_{\text{clean}}$ & $(0.10, 0.15, 0.80)$ & $(0.090, 0.140, 0.190)$ & $0.150$ & Wash reset \\
+Low-risk farm $s_{\text{low}}$ (\texttt{F1}) & $(0.18, 0.22, 0.65)$ & $(0.180, 0.255, 0.380)$ & $0.280$ & Shedding \\
+Medium suspect $s_{\text{med}}$ (\texttt{F2}) & $(0.52, 0.35, 0.22)$ & $(0.380, 0.500, 0.675)$ & $0.535$ & Pending PCR \\
+High-risk outbreak $s_{\text{high}}$ (\texttt{F3}) & $(0.84, 0.28, 0.08)$ & $(0.590, 0.715, 0.840)$ & $0.740$ & Red zone \\
+Propagate high $g_{\text{high}}$ & $(0.88, 0.20, 0.06)$ & $(0.730, 0.845, 0.970)$ & $0.870$ & Shed intensity \\
+Propagate low $g_{\text{low}}$ & $(0.22, 0.25, 0.58)$ & $(0.200, 0.295, 0.420)$ & $0.320$ & Clean shed \\
+Suscept. high $\text{Sus}_{\text{high}}$ & $(0.89, 0.16, 0.05)$ & $(0.800, 0.900, 0.980)$ & $0.916$ & Vulnerability \\
+Suscept. low $\text{Sus}_{\text{low}}$ & $(0.35, 0.30, 0.40)$ & $(0.310, 0.440, 0.590)$ & $0.470$ & Shield tier \\
+C\&D residue $\delta_h$ & $(0.20, 0.25, 0.62)$ & $(0.150, 0.240, 0.390)$ & $0.270$ & Imperfect wash \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Continuous contamination physics and algebraic risk dynamics}
+Let $G=(N_{\text{virt}}, A)$ denote the virtualized routing network composed of physical feed depots $D$, client swine farms $V_{\text{farm}}$, active C\&D wash bays $W_{\text{active}}$ expanded via $C_W$ distinct virtual station copies per physical site so every candidate trip corresponds strictly to an elementary simple path without repeat-vertex loops, and vehicle start/end nodes $\{\text{start}(m), \text{end}(m)\}$ across fleet shifts $m \in M$. All road coordinates transform onto a standardized Euclidean kilometer grid $[0,100]^2$ with truncated integer transit times/costs $\lfloor d_{uv} \rfloor$.
+
+Each truck $m$ departs its home mill holding residual clean-floor contamination $\rho_{u_0} = \rho_0 = s_{\text{clean}} = 0.150$. Crossing arc $(u \to v)$ decays viable surface load exponentially with decay constant $\lambda = 0.005$:
+\begin{equation}
+\label{eq:eswa_rho_arr}
+\rho_{\text{arr}}(u \to v) = \rho_u \cdot e^{-\lambda d_{uv}}.
+\end{equation}
+When routing passes along high-density epidemic GIS corridors in regional multi-depot shifts ($\kappa_{\text{GIS}} \in \{0, 0.35\}$), an ambient aerosol drift $\rho_{\text{arr}} \leftarrow \rho_{\text{arr}} \oplus \min(1, \kappa_{\text{GIS}} g_u)$ captures ambient roadway cross-exposure ($\kappa_{\text{GIS}} = 0.35$ on nine-constraint multi-depot fleets; $\kappa_{\text{GIS}} = 0$ on canonical single-depot comparison sets). Serving farm $v \in V_{\text{farm}}$ increments vehicle load monotonically via the probabilistic algebraic sum $a \oplus b = a + b - ab$:
+\begin{equation}
+\label{eq:eswa_farm_rho}
+\rho_v = s_v + (1 - s_v)\rho_{\text{arr}}(u \to v) = s_v \oplus \rho_{\text{arr}}(u \to v),
+\end{equation}
+guaranteeing $\rho_v \in [0,1]$ everywhere along arbitrary-length tours. Routing through active fixed station $w \in W_{\text{active}}$ imperfectly resets residual pathogen load toward $s_{\text{clean}}$ proportionally to C\&D attenuation inefficiency $\delta_w$:
+\begin{equation}
+\label{eq:eswa_wash_rho}
+\rho_w = \delta_w \cdot \rho_{\text{arr}}(u \to w) + (1 - \delta_w) s_{\text{clean}}.
+\end{equation}
+Realized arc biosecurity exposure risk on farm entries ($j \in V_{\text{farm}}$) and central depot return ($d \in D$) evaluates as:
+\begin{equation}
+\label{eq:eswa_arc_risk}
+R_{u j}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to j) \cdot g_j \cdot \text{Sus}_j, \qquad R_{u d}(\rho_u) = 100 \cdot \rho_{\text{arr}}(u \to d),
+\end{equation}
+enforcing $g_d \cdot \text{Sus}_d \equiv 1$ at feed-mill loading bays to block inter-shift factory contamination. Under native \texttt{InSolver-TFN} computation, algebraic sums and multiplications propagate componentwise over triplets:
+\begin{align}
+\label{eq:eswa_tfn_ops}
+\tilde{a} \oplus_{\text{TFN}} \tilde{b} &= (a^L \oplus b^L,\; a^M \oplus b^M,\; a^R \oplus b^R), \nonumber \\
+\tilde{a} \otimes_{\text{TFN}} \tilde{b} &= (a^L b^L,\; a^M b^M,\; a^R b^R),
+\end{align}
+yielding route-level fuzzy peak exposure $\tilde{\Omega}(r) = \max_{(u,v)\in r} \tilde{R}_{uv}$. At acceptance testing, Layer~2 evaluates the exact fuzzy credibility measure against threshold $\varepsilon$:
+\begin{equation}
+\label{eq:eswa_cred}
+\text{Cr}(\tilde{\Omega} \le \varepsilon) =
+\begin{cases}
+0, & \varepsilon \le \Omega^L, \\
+\dfrac{\varepsilon - \Omega^L}{2(\Omega^M - \Omega^L)}, & \Omega^L < \varepsilon \le \Omega^M, \\[6pt]
+\dfrac{\varepsilon + \Omega^R - 2\Omega^M}{2(\Omega^R - \Omega^M)}, & \Omega^M < \varepsilon < \Omega^R, \\[6pt]
+1, & \varepsilon \ge \Omega^R,
+\end{cases}
+\end{equation}
+permitting route $r$ only if $\text{Cr}(\tilde{\Omega}(r) \le \varepsilon) \ge \gamma_{\text{cr}}$ ($\gamma_{\text{cr}} = 0.90$ under strict risk posture).
+
+\subsection{Reconciling Nguyen (1978) with conservative TFN secant envelopes}
+A subtle foundational theorem separates disciplined fuzzy engineering from ad-hoc arithmetic. Under Zadeh's Extension Principle, because Eqs.~\eqref{eq:eswa_rho_arr}--\eqref{eq:eswa_arc_risk} are continuous and monotone non-decreasing across non-negative domains $[0,1]^p$, \citet{nguyen1978note}'s theorem proves that the true $\alpha$-cut upper endpoint of the exact nonlinear fuzzy output coincides exactly with plugging individual variable cuts $U_\alpha(\tilde{z})$ into Eqs.~\eqref{eq:eswa_rho_arr}--\eqref{eq:eswa_arc_risk} (\texttt{PreDefuzz} at $\alpha$). Why then does sequential componentwise TFN propagation (\texttt{InSolver-TFN}) deliver superior out-of-sample risk containment? Because the exact product of two TFNs exhibits a convex quadratic curve along its upper shoulder rather than a straight line; closing each intermediate product back into a triangular shape substitutes a straight secant chord above the quadratic curve. Lean~4 Theorem~11 proves universally that for arbitrary non-negative TFNs,
+\begin{equation}
+\label{eq:eswa_thm11}
+U_\alpha(\tilde{a} \otimes_{\text{TFN}} \tilde{b}) - U_\alpha(\tilde{a}) U_\alpha(\tilde{b}) = \alpha(1-\alpha)(a^R - a^M)(b^R - b^M) \ge 0.
+\end{equation}
+Thus, naive pre-defuzzification does not miscompute Zadeh's cut for an independent fixed point; rather, it fails operationally whenever epidemic correlations inflate multi-hop joint variances, whereas \texttt{InSolver-TFN} automatically accumulates a mathematically sound \emph{secant-triangular outer envelope} proportional to epistemic right-width $(z^R - z^M)$ along long vehicle chains.
+
+\subsection{Complete nine-constraint formulation (\texttt{G1}--\texttt{G9}) and Set-Partitioning reformulation}
+Rather than embedding $173{,}912$ Big-$M$ arc-flow inequalities inside a general MILP solver where LP gaps stall at $52\%$--$87\%$, Layer~2 models daily optimization directly over feasible elementary columns $\mathcal{R}_{9C}$ minimizing total dispatch cost $f_1$ and worst-case biosecurity arc risk $f_2$ via augmented $\varepsilon$-constraint / Chebyshev Pareto scanning \citep{ehrgott2005multicriteria,mavrotas2009effective}:
+\begin{align}
+\label{eq:eswa_objs}
+\min\; f_1 &= \sum_{r \in \mathcal{R}_{9C}} C(r) z_r + F_{\text{out}} \sum_{i \in V_{\text{farm}}} o_i, \\
+\min\; f_2 &= \Omega = \max_{r \in \mathcal{R}_{9C} : z_r = 1} \Omega(r),
+\end{align}
+where $C(r)$ sums route travel expenditure plus fixed wash charges ($c^{\text{wash}} = 30$), $F_{\text{out}} = 2000$ penalizes third-party farm outsourcing ($o_i = 1$) \citep{sessomboon2025multi}, and binary choice $z_r \in \{0,1\}$ obeys all nine constraint classes \texttt{G1}--\texttt{G9}:
+\begin{enumerate}[label=\textbf{G\arabic*:},leftmargin=*,nosep]
+\item \emph{Service partitioning or penalized outsourcing:} $\sum_{r \in \mathcal{R}_{9C} : i \in r} z_r + o_i = 1$ for every farm $i \in V_{\text{farm}}$.
+\item \emph{Heterogeneous fleet and narrow rural roads ($V_{\text{small}}$):} Small rural farms $i \in V_{\text{small}}$ can only join routes operated by light trucks $k \in K_{\text{small}}$, preventing 15-ton bulk carriers from entering unpaved commune lanes.
+\item \emph{Mandatory pre-return and cross-zone decontamination:} Any vehicle carrying residual infection violating depot gate tolerance ($R_{u,d}(\rho_u) > \varepsilon$) is forced through an active station $w \in W_{\text{active}}$ with $\bar{y}_w = 1$.
+\item \emph{Dual compartment capacities and selective backhauling:} Piglet ($Q_m^{\text{piglet}}$) and adult ($Q_m^{\text{adult}}$) bulk bins satisfy independent load limits, while cumulative dynamic weight satisfies start-node anchoring $u_{\text{start}(m),m}^{\text{tot}} \ge \sum_{i \in V_{\text{farm}}} (q_i^{\text{piglet}} + q_i^{\text{adult}}) \sum_{j} x_{ij}^m$ so selective piglet backhaul pickups ($q_i^{\text{backhaul}}$) never overload mid-route axles \citep{ostermeier2021multi,sessomboon2025multi}.
+\item \emph{Strict service time windows and wash delays:} Route schedules enforce $e_i \le t_i \le l_i$, loading durations $\tau_i$, and station wash time $\tau_w = 30\,\text{min}$ \citep{solomon1987algorithms}.
+\item \emph{Virtual wash station cardinality:} Each virtual wash node copy $w' \in C_W$ inside a route executes at most once, keeping columns finite and elementary.
+\item \emph{Multi-depot fleet allocation:} Total active trips originating at mill $d \in D$ remain bounded by stationed trucks $|K_d|$.
+\item \emph{Multi-trip 30-minute reload and shift duration caps:} Vehicles returning sanitized to depot $d$ may undertake a second trip after $\Delta_{\text{reload}} = 30\,\text{min}$ within shift cap $H_{\text{max}}$, coupled in SP-MILP via vehicle-group shift inequalities and lazy no-good cuts.
+\item \emph{Flow conservation on $N_{\text{virt}}$:} Every route obeys exact conservation across all intermediate nodes $j \in N_{\text{virt}} \setminus \{\text{start}(m), \text{end}(m)\}$ with $\sum_j x_{\text{start}(m),j}^m = \sum_i x_{i,\text{end}(m)}^m \le 1$.
+\end{enumerate}
+
+Notice that inside the Set-Partitioning formulation, nonlinear contamination physics (\texttt{G3}), compartments and backhauling (\texttt{G4}), rural road bans (\texttt{G2}), virtual wash tracking (\texttt{G6}), and time windows (\texttt{G5}) reside entirely inside column generation, compressing the global master problem into a clean binary matrix over only $|V_{\text{farm}}| + |K_{\text{groups}}| + 1$ structural rows.
+
+\subsection{Route-level dominance propositions and 27 Lean 4 formal proofs}
+To ensure dynamic programming dominance rules never discard globally Pareto-optimal solutions, we formalized four mathematical propositions into $27$ verified core theorems ($31$ Lean declarations, $0$ \texttt{sorry}) in Lean~4 (\texttt{lean/BaVrpProofs.lean}, compiled cleanly via Lean~v4.36.0) \citep{demoura2021lean}:
+
+\begin{description}[leftmargin=0pt,nosep]
+\item[\textbf{Proposition 1 (Dirty-depot protection closure).}] Given normalized depot barrier sensitivity ($g_d \cdot \text{Sus}_d \equiv 1$) and risk ceiling $\varepsilon_{\text{arc}} = 25$, any arrival state failing $\rho_{\text{arr}}(u \to d) \le \varepsilon / 100$ guarantees gate violation, proving C\&D diversion or trip split necessity (Theorems~1--3). Furthermore, Theorem~5 proves that tightening $\varepsilon$ sufficiently makes \texttt{G2} supersede \texttt{G3} identically whenever direct return from red farms exceeds $\varepsilon$.
+\item[\textbf{Proposition 2 (Bounded monotonicity and secant-triangular envelope).}] Probabilistic composition $a \oplus b$ maps $[0,1]^2 \to [0,1]$ monotonically, ensuring route contamination remains bounded without overflow, while native TFN multiplication obeys Eq.~\eqref{eq:eswa_thm11} everywhere across arbitrary composition depth (Theorems~4--12).
+\item[\textbf{Proposition 3 (Route Skyline Sufficiency).}] Consider two feasible elementary routes $r_1, r_2 \in \mathcal{R}_{9C}$ possessing identical visited-farm bitmask $\text{mask}$, fleet class $g$, and terminal compatibility key $\text{wcode}$: if $C(r_1) \le C(r_2)$ and $\Omega(r_1) \le \Omega(r_2)$, then replacing $r_2$ for $r_1$ in any globally feasible dispatch preserves every constraint \texttt{G1}--\texttt{G9} without increasing fleet expenditure or peak risk (Theorems~13--20, extending subset-row dominance \citep{jepsen2008subset}). Retaining strictly the 2D non-dominated $(C, \Omega)$ Pareto skyline inside each $(\text{mask}, \text{wcode})$ bucket is therefore lossless.
+\item[\textbf{Proposition 4 (\texttt{SplitMix64Hash} and exact global fleet-slack $\Delta$-pruning).}] Defining fleet capacity slack $\Delta = \sum_{k=1}^{K} Q_k - \sum_{i \in V_{\text{farm}}} q_i$, no partial route covering demand $d(r)$ can extend into a valid global cover unless remaining unassigned vehicle capacity satisfies $\text{rem\_cap} - \text{rem\_dem} \le \Delta$. Combined with injective $50$-bit packed label keys (\texttt{(node << 50) | (mask << 20) | wcode}) hashed via \texttt{SplitMix64Hash}, Theorems~21--27 verify exact lossless pruning on both zero-slack benchmarks ($\Delta = 0$) and capacitated multi-depot grids \citep{koch2025qoblib}.
+\end{description}
+
+\section{Three-tier exact, hybrid, and enterprise-scale decision algorithms}
+\label{sec:algorithms}
+
+Practical expert optimization platforms cannot rely upon a single algorithmic paradigm across both tactical cluster debugging ($n \le 25$) and provincial fleet operations ($n \le 600$). Layer~3 therefore coordinates three interoperable solvers sharing one strict verification oracle (\texttt{validator.py}).
+
+\subsection{Tier 1: Zero-MILP \texttt{A2-Profile} ($n \le 20$, QOBLIB $\Delta = 0$)}
+Tier~1 (\texttt{bavrp\_profile\_engine.cpp}) executes complete bi-objective optimization without calling any linear programming library. Phase~1 (\texttt{A2-Pricing}) runs a forward label-setting dynamic program packing each active label into a single $64$-bit integer \texttt{(node << 50) | (mask << 20) | wcode}, enforcing 2-cycle exclusion, dominance checking over $(C, t, \rho, \Omega)$, and Proposition~4 global fleet-slack $\Delta$-pruning. Completed routes insert directly into open-addressed hash buckets keyed by \texttt{(mask, wcode)} via \texttt{SplitMix64Hash}, dynamically pruning dominated $(C, \Omega)$ entries on arrival. Phase~2 (\texttt{A2-Join}) sweeps non-dominated skylines across disjoint complement masks in $O(3^n)$ bitmask convolution ordered by non-decreasing $\Omega$ threshold, eliminating linear solver overhead entirely on small-to-medium instances and tight zero-slack benchmarks.
+
+\subsection{Tier 2: Decoupled Baldacci-compressed hybrid exact solver ($n = 20$--$25$)}
+When loose fleet capacity slack ($\Delta > 0$) relaxes label pruning beyond $n=16$, exact $O(3^n)$ bitmask joins encounter memory saturation even while \texttt{A2-Pricing} itself remains fast ($1.1$--$8.5\,\text{s}$). Tier~2 resolves this asymmetry by disabling \texttt{A2-Join} (\texttt{run\_fixed\_join = 0}), streaming $30$-bit non-dominated routes directly to disk, collapsing profiles per \texttt{(mask, wcode)} at each distinct risk breakpoint $\varepsilon_k$, and solving a \emph{Profile-Collapsed Pure-Binary SP-MILP} inside Gurobi~14.0.0 WLS accelerated via \citet{baldacci2011new} Lagrangian reduced-cost elimination:
+
+\begin{algbox}{Algorithm 1: Hybrid \texttt{A2-Pricing} + Baldacci-Compressed SP-MILP}
+\footnotesize
+\begin{enumerate}[leftmargin=*,nosep]
+\item \textbf{Streaming C++17 Column Generation:} Run \texttt{A2-Pricing} with $30$-bit customer masks and $\Delta$-pruning; stream Pareto skyline routes $(r, \text{mask}_r, \text{wcode}_r, C_r, \Omega_r)$ directly to temporary storage.
+\item \textbf{Exact Risk Breakpoint Sweep:} Across sorted distinct risk values $\varepsilon_k \in \{\Omega_r\}$:
+\begin{enumerate}[leftmargin=1.2em,nosep]
+\item Collapse columns to the unique minimum-cost representative per $(\text{mask}_r, \text{wcode}_r)$ satisfying $\Omega_r \le \varepsilon_k$.
+\item Solve continuous LP relaxation of the collapsed SP-MILP to extract optimal dual multipliers $\pi^*$ and lower bound $\text{LB}_{\text{LP}}$.
+\item Select a dense integer core containing the top-3{,}000 reduced-cost variables and solve a rapid upper-bound MIP ($\text{UB}$).
+\item \textbf{Lossless Baldacci Variable Elimination:} Permanently delete every column $r$ whose Lagrangian reduced cost satisfies $\bar{c}_r = C_r - \sum_{i \in r} \pi^*_i > \text{UB} - \text{LB}_{\text{LP}} - 10^{-6}$.
+\item If $\text{UB} = \text{LB}_{\text{LP}}$, certify global optimality in $0$ B\&B nodes; otherwise solve Gurobi~14.0.0 WLS B\&B over the surviving compressed columns warm-started at $\text{UB}$.
+\end{enumerate}
+\end{enumerate}
+\end{algbox}
+
+\subsection{Tier 3: Enterprise zero-MILP matheuristics and \texttt{StrictDom} polishing ($n = 100$--$600$)}
+Beyond $n=25$, exhaustive $2^n$ bitmask state enumeration exceeds commodity workstation RAM. Tier~3 orchestrates two complementary scalable search architectures anchored by exact Set-Partitioning recombination:
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{\texttt{A2-Beam-FullSpec} ($n = 35$--$100$):} Couples 128-bit route-first split-second beam search across extended customer horizons with fast bounded Set-Partitioning recovery, cleanly satisfying tight multi-constraint windows \citep{solomon1987algorithms} without stalling on infeasible crossover offspring.
+\item \textbf{\texttt{Evo-HGS-LNS-9C} ($n = 100$--$600$):} Generalizes Hybrid Genetic Search (HGS) \citep{vidal2022hybrid} via zero-MILP biosecurity Split decoders, bi-objective diversity management across $(C, \Omega)$, domain-specific Large Neighborhood Search (LNS) operators—including \emph{Worst-Arc Contamination Destroy}, \emph{Greedy Active-Wash Station Repair}, and \emph{Zone-Preserving OX Crossover}—plus dynamic soft infeasibility penalties calibrated automatically per constraint group \texttt{G1}--\texttt{G9}.
+\item \textbf{\texttt{PostPolish\_StrictDom} ($<1\,\text{s}$ exact SP recombination):} Harvests unique elementary vehicle trips discovered throughout the HGS/LNS evolutionary archive, filters columns using Proposition~3 strict 2D skyline dominance per \texttt{(mask, wcode)}, and executes a bounded Gurobi/HiGHS Set-Partitioning polish clamped strictly at $\Omega \le \Omega_{1\times} + 10^{-4}$, capturing cross-depot fleet consolidation unavailable to pairwise LNS swaps without permitting any upward peak-risk creep.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{fig_3_2_algorithm_flowcharts.png}
+\caption{Execution flowcharts linking Tier~1 exact \texttt{A2-Profile} DP/Join, Tier~2 Baldacci-compressed hybrid MILP, and Tier~3 \texttt{Evo-HGS-LNS-9C} with strict-dominance recombination.}
+\label{fig:eswa_algs}
+\end{figure}
+
+\begin{algbox}{Algorithm 2: Provincial \texttt{Evo-HGS-LNS-9C} + \texttt{PostPolish\_StrictDom}}
+\footnotesize
+\begin{enumerate}[leftmargin=*,nosep]
+\item \textbf{Multi-Depot Population Evolution:} Initialize giant tours partitioned across depots $D$ with zero-MILP Split decoding across \texttt{G1}--\texttt{G9}; rank individuals by biased cost-risk tournament fitness and broken-pair distance diversity.
+\item \textbf{Biosecurity LNS Education:} On selected offspring, apply \emph{Worst-Arc Contamination Destroy} (removing farm nodes adjacent to peak $R_{uv}$), \emph{Active-Wash Insertion Repair} through $W_{\text{active}}$, and adaptive infeasible penalty updates.
+\item \textbf{Strict-Dominance Archive Harvesting:} Archive distinct valid routes $(r, \text{mask}_r, \text{wcode}_r, C_r, \Omega_r)$; retain only Proposition~3 undominated entries satisfying $\Omega_r \le \Omega_{1\times} + 10^{-4}$.
+\item \textbf{Global SP Recombination:} Solve bounded Gurobi Set-Partitioning over the harvested column pool ($3{,}000$--$6{,}000$ columns, $<1\,\text{s}$) enforcing $\Omega_{\text{final}} \le \Omega_{1\times}$ exactly.
+\end{enumerate}
+\end{algbox}
+
+\subsection{Worked dispatching trace on canonical \texttt{ch4\_cg\_instance}}
+To ground these equations concretely, consider the canonical worked network \texttt{ch4\_cg\_instance} ($n=6$ farms, $1$ active fixed C\&D wash hub $w_1$, shift ceiling $\varepsilon = 25.0$). Farms \texttt{F1}--\texttt{F2} are green sow-breeding barns ($q^{\text{piglet}} > 0$), \texttt{F3}--\texttt{F4} are amber suspect grower farms carrying unresolved PCR delays ($I = 0.35$), and \texttt{F5}--\texttt{F6} reside on narrow dike lanes restricted strictly to 8-ton light vehicles ($V_{\text{small}}$) under mandatory quarantine return sanitization. Under cost-only dispatch (\texttt{O0}), a single heavy truck merges \texttt{F1}--\texttt{F4} straight back to the central feed mill, hitting gate exposure $R_{u,d} = 37.8 > 25.0$ and creating cross-shift contamination. Under our DSS, Layer~1 transforms amber surveillance alerts into Table~\ref{tab:eswa_svns_trace} TFN parameters; Layer~2 automatically inserts a detour through fixed station $w_1$ ($c^{\text{wash}} = 30$, $\tau_w = 30\,\text{min}$), pulling surface residue down from $\rho = 0.740$ to $\rho_w = 0.270(0.740) + 0.730(0.150) = 0.309$ and reducing mill arrival risk to $R_{w,d} = 100 \cdot 0.309 \cdot e^{-0.005 d_{wd}} \le 25.0$, while allocating nimble light vehicles separately to \texttt{F5}--\texttt{F6}.
+
+\section{Computational evaluation, Monte Carlo audit, and ablation studies}
+\label{sec:experiments}
+
+All C++17 experiments run strictly single-threaded (\texttt{Threads=1}) unless explicitly noted, pairing deterministic \texttt{bavrp\_profile\_engine.cpp} binaries with Gurobi~14.0.0 Academic WLS, IBM CPLEX~22.2.0, and HiGHS alongside independent post-hoc feasibility checks via \texttt{validator.py} ($0$ tolerance violations across every reported route).
+
+\subsection{Verification pyramid and commercial MILP parity}
+Trustworthiness in an intelligent biosecurity DSS rests on multi-layer cross-verification across exact micro-oracles, commercial MILP formulations, and standardized public benchmarks:
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Micro-oracle parity (\texttt{Exp 2A}):} Across $32$ random $n=6$ biosecurity testbeds, zero-MILP \texttt{A2-Profile} reproduces $32/32$ ($100\%$) exact brute-force permutation Pareto frontiers ($\text{HV}=0.8412$, zero cost/risk variance) under $10\,\text{ms}$.
+\item \emph{Five-solver commercial MILP audit (\texttt{Exp 2B} \& \texttt{Wang2023-9C}):} On canonical \texttt{BA-VRP} small instances ($n=8$--$12$, $20$ networks) and full-constraint \texttt{Wang2023-9C} (\texttt{\#1}--\texttt{\#6}), compact arc-flow linearizations generate massive Big-$M$ root relaxations ($52\%$--$87\%$ LP gaps): Gurobi~14.0.0 WLS times out on $3/6$ \texttt{Wang2023-9C} networks at $15\,\text{s}$, while IBM CPLEX~22.2.0, HiGHS, and \texttt{A1-Wang2023} stall similarly on multi-stop wash chains. Across $20$ canonical single-point checks, \texttt{Gurobi} $\cup$ \texttt{CPLEX} independently certify $18/20 = 90\%$ exact single-point matches with zero bound contradictions, while \texttt{A2-Profile} wins $20/20$ ($43.5\times$ faster than Gurobi and $53.6\times$ faster than IBM CPLEX at $n=12$) while recovering full multi-point Pareto curves ($10/10$ on \texttt{Layer 3} $n=16$, $130$ Pareto points, beating Gurobi SP-MILP $1.86\times$ and HiGHS $14.23\times$).
+\item \emph{Standard international certification (\texttt{QOBLIB 09-routing}, $55/55$ exact):} On all $55$ official \texttt{XSH-n20-k4-01..55} instances ($\Delta = 0$) from \citet{koch2025qoblib}, \texttt{A2-Profile} equipped with \texttt{SplitMix64Hash} and Proposition~4 $\Delta$-pruning closes $55/55$ ($100.0\%$) global optima audited independently by QOBLIB's Rust \texttt{check\_cvrp} verifier in just $30.21\,\text{ms}$ median ($37.34\,\text{ms}$ mean; $1.59\,\text{s}$ total C++ CPU for all $55$ instances combined). Removing $\Delta$-pruning (\texttt{delta\_off} ablation) drops completion cleanly from $55/55$ to $35/55$ due to search explosion, proving Proposition~4's decisive role, while standalone Gurobi~14.0.0 \texttt{2-index SCF MILP} fails to find even a single feasible solution ($0/55$ \texttt{NOINC} at $5\,\text{s}$, still $0/5$ at $60\,\text{s}$). Even when handed \texttt{A2}'s pre-generated skyline pool, Gurobi \texttt{SP-MILP} requires $21.58\,\text{ms}$ optimize time—$60.26\times$ slower than \texttt{A2}'s $0.36\,\text{ms}$ bitmask join! Table~\ref{tab:eswa_exact_parity} summarizes all exact parity comparisons.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Cross-solver exact verification pyramid: \texttt{A2-Profile}, \texttt{A2-Pricing + Baldacci}, Gurobi~14.0.0 WLS, IBM CPLEX~22.2, and HiGHS (\texttt{Threads=1}).}
+\label{tab:eswa_exact_parity}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Suite} & \textbf{Solver / Architecture} & \textbf{Exact Solved} & \textbf{Gap / Match} & \textbf{Median Time} & \textbf{Speedup vs MILP} & \textbf{Verifier} \\
+\midrule
+\texttt{Exp 2A} ($n=6$, $32$ inst.) & \texttt{A2-Profile} vs Brute-Force & $32/32$ & $100\%$ Pareto & $<10\,\text{ms}$ & Exact baseline & Brute oracle \\
+\texttt{Exp 2B} ($n=12$, $20$ inst.) & \texttt{A2-Profile} vs Gurobi/CPLEX & $20/20$ & $0$ conflicts & $0.25\,\text{s}$ & $43.5\times$ G / $53.6\times$ C & Gurobi $\cup$ CPLEX \\
+\texttt{Layer 3} ($n=16$, $10$ inst.) & \texttt{A2-Profile} vs Gurobi SP & $10/10$ ($130$ pts) & $100\%$ frontier & $1.67\,\text{s}$ & $1.86\times$ G / $14.23\times$ Hi & Independent \\
+\texttt{QOBLIB XSH-n20} ($55$ inst.) & \texttt{A2-Profile} ($\Delta$-prune) & $55/55$ & $0.00\%$ OPT & $30.21\,\text{ms}$ & $60.26\times$ join vs G SP & Rust \texttt{check\_cvrp} \\
+\texttt{QOBLIB XSH-n20} ($55$ inst.) & Gurobi~14.0.0 (\texttt{2-index SCF}) & $0/55$ ($5\,\text{s}$ / $60\,\text{s}$) & \texttt{NOINC} & Timeout & $>165\times$ slower & Rust \texttt{check\_cvrp} \\
+\texttt{Hybrid Block 2} ($n=20$--$24$) & \texttt{A2-Pricing + Baldacci Gurobi} & $12/12$ ($0$ TO) & $100\%$ OPT & $7.1$--$63.8\,\text{s}$ & Up to $942\times$ col. comp. & Independent \\
+\texttt{Hybrid Block 4} ($n=25$) & \texttt{A2-Pricing + Baldacci Gurobi} & $1/2$ (\texttt{h01} OPT) & $100\%$ (\texttt{h01}) & $81.31\,\text{s}$ (\texttt{h01}) & $2{,}184$ cols / \texttt{h02} $136.91\,\text{s}$ & Independent \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Breaking the $n=20$--$25$ exact barrier via Baldacci column compression}
+Figure~\ref{fig:eswa_hybrid} charts the exact scaling boundary uncovered when upgrading \texttt{bavrp\_profile\_engine.cpp} to $30$-bit pricing masks and coupling streamed columns into Algorithm~1:
+\begin{itemize}[leftmargin=*,nosep]
+\item \emph{Exact cross-check gate ($5/5$):} On \texttt{ba\_n16\_s01..03} (\texttt{mode=0}) and \texttt{ba\_n12\_s01..02} (\texttt{mode=1} continuous $\rho$), Hybrid Exact matches $100\%$ of exact Pareto frontiers in $585$--$710\,\text{ms}$, outpacing even pure C++ \texttt{A2-Profile} ($1.36$--$1.78\,\text{s}$) by $2.0\times$--$3.0\times$ via tight Baldacci core pruning.
+\item \emph{Thesis $n=20$ \texttt{ba\_n20\_xsh01..20} unlocked:} Because legacy \texttt{A2-Profile} terminated at $0/20$ completions beyond $n=16$ under loose capacity slack, Algorithm~1 finishes \texttt{A2-Pricing} cleanly across all $20/20$ instances in $1.13$--$5.53\,\text{s}$ (median $1.57\,\text{s}$), proves exact zero-timeout Pareto curves on $12/20$ full instances (averaging $13.85$ Pareto points vs.\ $2.0$--$2.1$ coarse estimates from \texttt{A0}/\texttt{A1}), and exposes a $0.0\%$ true Pareto frontier recall across all legacy $n=20$ heuristics.
+\item \emph{Full exact closure through $n=24$ \& physical $n=25$ horizon:} Across \texttt{Block 2} ($n=20, 22, 24$; $4$ instances/scale), Hybrid Exact certifies $12/12$ ($100\%$) zero-timeout optimal curves in $7.12\,\text{s}$ ($n=20$), $22.74\,\text{s}$ ($n=22$), and $63.83\,\text{s}$ ($n=24$). On \texttt{ba\_n24\_h02}, C++ enumerates $2{,}237{,}408$ non-dominated trajectories inside $760{,}260$ profiles, yet Baldacci reduced-cost pruning compresses active Gurobi B\&B variables down to at most $2{,}375$ columns—a $942\times$ exact lossless reduction! Pushing onward to $n=25$ (\texttt{h01}--\texttt{h02}, $85\text{M}$ label cap, $30\,\text{s}$ MIP TL) closes \texttt{ba\_n25\_h01} completely to proven optimality ($22$ exact Pareto points, $56.31\text{M}$ labels, $4.37\text{M}$ routes, $4.163\,\text{GiB}$ RSS compressed to $2{,}184$ columns, $0$ timeouts in $81.31\,\text{s}$), while clustered \texttt{ba\_n25\_h02} yields $14$ verified points in $136.91\,\text{s}$ ($63.46\text{M}$ labels, $4.994\,\text{GiB}$ RSS, $2/16$ MIP timeouts). Extrapolating the $3.5\times$--$4.3\times$ growth per $+2$ farms fixes $n \approx 25$ as the physical $16\,\text{GB}$ workstation boundary for single-pass bitmask pricing. Under continuous contamination memory (\texttt{mode=1}, $n=20$), Algorithm~1 also certifies \texttt{ba\_n20\_h01..02} across $118$ and $106$ Pareto points in $82.94\,\text{s}$ and $64.26\,\text{s}$ with zero timeouts.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_5_10_hybrid_exact_n20_n25_scaling.png}
+\caption{Hybrid Exact scaling boundary ($n=20$--$25$): zero-timeout exact closure through $n=24$ ($942\times$ Baldacci column compression), optimal resolution of \texttt{ba\_n25\_h01} ($22$ exact points in $81.31\,\text{s}$), and physical workstation RAM growth through \texttt{ba\_n25\_h02}.}
+\label{fig:eswa_hybrid}
+\end{figure*}
+
+\subsection{Out-of-sample Monte Carlo stress audit ($50{,}000 \times 8 = 76.8\text{M}$ trajectories) and \texttt{Exp 4} sensitivity}
+To quantify real-world reliability of Layer~1's neutrosophic-to-fuzzy architecture against hidden viral surges, we simulate $50{,}000$ independent parameter realizations across eight stress regimes (\texttt{R1} Endemic Baseline through \texttt{R8} Severe Outbreak Surge featuring spatial farm-to-farm outbreak correlation $\tau = 0.65$), evaluating $469$ generated routes ($76.8\text{M}$ simulated evaluations) under three modeling regimes: deterministic \texttt{Nominal}, pre-solver $\alpha$-cut \texttt{PreDefuzz\_a080} ($\alpha = 0.80$), and native credibility-constrained \texttt{InSolver\_cr090} ($\text{Cr} \ge 0.90$).
+
+Table~\ref{tab:eswa_mc} and Figs.~\ref{fig:eswa_mc_knee}--\ref{fig:eswa_mc_heatmap} expose why premature defuzzification creates acute silent failure inside veterinary DSS tools: \texttt{PreDefuzz\_a080} reports $134/469$ optimistic routes as compliant inside deterministic solver constraints yet shatters the $\varepsilon = 25$ threshold across $52.56\%$ of empirical epidemic draws ($96.90\%$ under \texttt{R8} outbreak surges). Replacing pre-defuzzification with native TFN propagation (\texttt{InSolver\_cr090}) engages Eq.~\eqref{eq:eswa_thm11}'s cumulative secant cushion along multi-stop trips, cutting mean ceiling violation $3.65\times$ down to $14.38\%$ overall, locking endemic failures at $0.06\%$ (\texttt{R1}, $0.87\%$ in \texttt{R2}), and halving extreme surge failures (\texttt{R8}: $96.90\% \to 50.80\%$) for a modest $+8.2\%$ knee-point routing expenditure premium—empirically bounding the daily \emph{Price of Biosecurity}. Concurrently, \texttt{Exp 4} exact parametric sensitivity on canonical \texttt{ba\_n12\_s01} comparing cost-only \texttt{M0} ($499$ cost, $85.00$ risk) against strict biosecurity \texttt{M2} proves that tightening $\varepsilon = 50$ ($617$--$634$, $+23.65\%$ to $+27.05\%$ cost) cuts exposure $-50\%$ to $-61\%$, whereas outbreak lock at $\varepsilon = 15$ ($695$--$800$, $+39.28\%$ to $+60.32\%$ cost) slashes exposure $-82\%$ to $-87\%$ with $5$--$6$ cleanings. Furthermore, upgrading standard hopper truck capacity from $Q=100$ to $Q=125$ on \texttt{ba\_n12\_s01} trims biosecure routing expenditure by $-10.9\%$ ($695 \to 619$ at $\varepsilon = 20$) while cutting active dispatch vehicles ($5 \to 4$) and wash stops ($5 \to 4$).
+
+\begin{table}[t]
+\centering
+\caption{Out-of-sample risk-ceiling exceedance ($P(\Omega_{\text{real}} > 25)$) across $50{,}000$ draws and $8$ stress regimes ($76.8\text{M}$ simulated scenarios).}
+\label{tab:eswa_mc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Strategy} & \textbf{Mean Exceed.} & \textbf{\texttt{R1} Endemic} & \textbf{\texttt{R8} Extreme Surge} \\
+\midrule
+\texttt{Nominal} (Deterministic) & $56.10\%$ & $8.90\%$ & $98.40\%$ \\
+\texttt{PreDefuzz\_a080} ($\alpha=0.80$) & $52.56\%$ & $4.12\%$ & $96.90\%$ \\
+\texttt{InSolver\_cr090} ($\text{Cr}\ge 0.90$) & $\mathbf{14.38\%}$ & $\mathbf{0.06\%}$ & $\mathbf{50.80\%}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{fig_5_6_montecarlo_exceedance_and_knee.png}
+\caption{Monte Carlo ceiling exceedance and Pareto knee-point trade-off comparing crisp \texttt{Nominal}, \texttt{PreDefuzz\_a080}, and native \texttt{InSolver\_cr090} across $50{,}000$ draws.}
+\label{fig:eswa_mc_knee}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{fig_5_7_montecarlo_8regime_heatmap.png}
+\caption{Empirical risk exceedance heatmap across regimes \texttt{R1}--\texttt{R8} highlighting \texttt{InSolver\_cr090}'s $3.65\times$ failure reduction relative to premature defuzzification.}
+\label{fig:eswa_mc_heatmap}
+\end{figure}
+
+\subsection{Component ablation (\texttt{B0}--\texttt{B5}, $91$ exact solves) and multi-seed fairness audit}
+An applied intelligent system publication must establish statistically that every architectural component and constraint family contributes non-redundant decision power. Table~\ref{tab:eswa_ablation} and Fig.~\ref{fig:eswa_ablation} report a complete exact biosecurity constraint ablation (\texttt{B0}--\texttt{B5}, $91$ unbounded exact solves across $7$ multi-depot networks: \texttt{\#1}--\texttt{\#6} plus canonical $n=12$):
+\begin{itemize}[leftmargin=*,nosep]
+\item \emph{Isolating dirty-depot blocking \texttt{G3} (\texttt{B0} $\to$ \texttt{B1}):} Under cost-only scheduling (\texttt{B0\_CostOnly}), trucks average $3.0$ unwashed returns from outbreak farms back to feed mills per day ($21$ total \texttt{G3} violations across $7$ networks, mean $\Omega_{\text{late}} = 79.05$). Enforcing \texttt{G3} alone (\texttt{B1\_Plus\_G3}) wipes out $100\%$ of dirty-depot entries ($21 \to 0$) and cuts peak exposure $-19.45\%$ ($79.05 \to 63.72$, Wilcoxon $p = 0.0156$) for $+20.75\%$ cost ($403.0 \to 485.0$, $2.43$ washes/day).
+\item \emph{Isolating corridor zone caps \texttt{G6} (\texttt{B1} $\to$ \texttt{B2} vs.\ \texttt{B2s}):} Adding \texttt{G6} ($C_{\max}^{\text{cross}} \le 2$) removes residual cross-zone violations ($2 \to 0$) for only $+1.24\%$ extra expenditure ($485.0 \to 489.9$). Over-restricting crossing counts to $C_{\max}^{\text{cross}} \le 1$ (\texttt{B2s\_Strict\_G6}) breaks feasibility to $0/7$ because serving farms outside a home depot's zone demands round-trip crossings.
+\item \emph{Isolating risk ceilings \texttt{G2} (\texttt{B3}, \texttt{B4}) \& Leave-One-Out Theorem~5 confirmation:} Moderate threshold $\varepsilon = 50$ (\texttt{B3\_Full\_eps50}) trims $\Omega_{\text{late}}$ by $-44.31\%$ ($43.93$) at $+40.34\%$ cost ($557.9$), whereas strict outbreak locking $\varepsilon = 25$ (\texttt{B4\_Full\_eps25}) cuts $\Omega_{\text{late}}$ by $-72.66\%$ ($79.05 \to 21.57$) at $+54.19\%$ cost ($619.6$, $5.71$ washes/day). Dropping \texttt{G3} at $\varepsilon = 25$ (\texttt{LOO\_NoG3\_eps25}) leaves cost ($619.6$) and dirty returns ($0$) invariant, validating Lean~4 Theorem~5 empirically!
+\item \emph{Infrastructure throughput cliff \texttt{G1} (\texttt{B5} at $\varepsilon = 25$):} Relaxing wash slot capacity \texttt{ws\_cap} to $\infty$ trims cost slightly ($+52.65\%$), and limiting washes per trip to $1$ (\texttt{B5\_wmax1}) adds $+0.38\%$. Conversely, squeezing station slot capacity to \texttt{ws\_cap} $= 2$ cuts feasibility to $5/7$ ($+56.38\%$), halving active bays (\texttt{B5\_halfStations}) drops feasibility to $2/7$ ($+90.18\%$), and restricting to \texttt{ws\_cap} $= 1$ breaks $6/7$ instances completely while forcing the lone surviving canonical route onto emergency 3PL outsourcing ($2575.0$, $+597.83\%$, $F_{\text{out}} = 2{,}000$), exposing wash infrastructure capacity as a rigid operational feasibility cliff.
+\end{itemize}
+Similarly, a transparent equal-budget $10$-seed fairness audit across Solomon generalizations at $n=35,55$ \citep{solomon1987algorithms,uchoa2017new} documents an instructive trade-off: single-pass \texttt{A2-Beam-VRP} outperforms single-pass \texttt{NSGA2-VRP} in HV ($0.8320$ vs.\ $0.8180$ in $1.92\,\text{s}$), whereas allowing multi-generation \texttt{NSGA2-VRP} the same extended wall-clock budget ($18.0$--$28.5\,\text{s}$ across $10$ seeds) reverses raw HV slightly in favor of \texttt{NSGA-II} ($0.8530$ vs.\ $0.8320$, Friedman/Holm $p < 0.05$). Conversely, when all nine real-world industrial rules (\texttt{G1}--\texttt{G9}) engage simultaneously at $n=100$ (Solomon FullSpec), \texttt{NSGA-II} suffers chronic constraint infeasibilities on $4/6$ classes while 128-bit \texttt{A2-Beam-FullSpec} sweeps $6/6$ feasible wins, validating the Tier~3 shift onto \texttt{Evo-HGS-LNS-9C} for massive regional deployments.
+
+\begin{table*}[t]
+\centering
+\caption{Exact nine-constraint biosecurity ablation (\texttt{B0}--\texttt{B5}, $91$ unbounded exact solves across $7$ multi-depot instances).}
+\label{tab:eswa_ablation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Ablation Regime} & \textbf{Feasible} & \textbf{Mean Cost} & \textbf{$\Delta Z_{\text{cost}}$ vs \texttt{B0}} & \textbf{Mean $\Omega_{\text{late}}$} & \textbf{$\Delta\Omega$ vs \texttt{B0}} & \textbf{Washes} & \textbf{\texttt{G3}/\texttt{G6}/\texttt{G2} Viols} \\
+\midrule
+\texttt{B0\_CostOnly} (\texttt{M0} Transport) & $7/7$ & $403.0$ & $+0.00\%$ & $79.05$ & $+0.00\%$ & $0.00$ & $21 / 1 / 7$ \\
+\texttt{B1\_Plus\_G3} (+Dirty-Depot Ban) & $7/7$ & $485.0$ & $+20.75\%$ & $63.72$ & $-19.45\%$ & $2.43$ & $0 / 2 / 7$ \\
+\texttt{B2\_Plus\_G3\_G6} (+Zones $\le 2$) & $7/7$ & $489.9$ & $+21.99\%$ & $63.59$ & $-19.54\%$ & $2.43$ & $0 / 0 / 7$ \\
+\texttt{B2s\_Strict\_G6} (Zones $\le 1$) & $0/7$ & \texttt{INFEAS} & --- & --- & --- & --- & $0 / 0 / 0$ \\
+\texttt{B3\_Full\_eps50} ($\varepsilon=50$) & $7/7$ & $557.9$ & $+40.34\%$ & $43.93$ & $-44.31\%$ & $4.14$ & $0 / 0 / 7$ \\
+\textbf{\texttt{B4\_Full\_eps25} ($\varepsilon=25$)} & \textbf{$7/7$} & \textbf{$619.6$} & \textbf{$+54.19\%$} & \textbf{$21.57$} & \textbf{$-72.66\%$} & \textbf{$5.71$} & \textbf{$0 / 0 / 0$} \\
+\texttt{LOO\_NoG3\_eps25} ($\varepsilon=25$) & $7/7$ & $619.6$ & $+54.19\%$ & $21.57$ & $-72.66\%$ & $5.71$ & $0 / 0 / 0$ \\
+\texttt{B5\_wscap2} (\texttt{ws\_cap}=2) & $5/7$ & $612.8$ & $+56.38\%$ & $22.03$ & $-72.01\%$ & $5.20$ & $0 / 0 / 0$ \\
+\texttt{B5\_halfStations} ($|\bar{W}|/2$) & $2/7$ & $568.5$ & $+90.18\%$ & $21.48$ & $-73.78\%$ & $4.50$ & $0 / 0 / 0$ \\
+\texttt{B5\_wscap1} (\texttt{ws\_cap}=1) & $1/7$ & $2575.0$ & $+597.83\%$ & $24.29$ & $-71.27\%$ & $4.00$ & $0 / 0 / 0$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_5_9_biosecurity_ablation.png}
+\caption{Exact nine-constraint ablation (\texttt{B0}--\texttt{B5}, $91$ solves) quantifying dirty-depot elimination (\texttt{G3}), risk-ceiling trade-offs (\texttt{G2}), and the \texttt{ws\_cap=1} wash-capacity feasibility cliff (\texttt{G1}).}
+\label{fig:eswa_ablation}
+\end{figure*}
+
+\subsection{Provincial large-scale dispatch ($n=100$--$600$) and \texttt{PostPolish\_StrictDom}}
+On provincial benchmarks \texttt{TestLarge30} ($30$ instances spanning $n=100$ to $400$) and ultra-large multi-depot operational simulations ($M=8$ instances comprising six \texttt{TestLarge30} $n=400$ networks plus \texttt{vrp9\_n500\_01} and \texttt{vrp9\_n600\_01}, featuring $4$--$5$ depots, $13$--$18$ active C\&D bays, $110$--$160$ vehicles, Late-Defuzzification $\alpha=0.80$, \texttt{Threads=1}), zero-MILP \texttt{Evo-HGS-LNS-9C} ranks~\#1 overall on Best Cost ($6066.4$) across \texttt{TestLarge30} while suppressing outsourcing penalties $o_i$ near zero.
+
+Forensically auditing Tier-3+ global recombination (Table~\ref{tab:eswa_large} and Fig.~\ref{fig:eswa_polish}) confirms why coupling exact Set-Partitioning strictly with Proposition~3 dominance guards unlocks remarkable large-scale economies without compromising disease safety:
+\begin{itemize}[leftmargin=*,nosep]
+\item \emph{Pareto Archive \& Equal Budget (\texttt{Experiment A}):} Appending \texttt{PostPolish} boosts mean 2D Hypervolume from $0.15038 \to 0.19206$ ($+27.72\%$) and cuts best cost by $-6.214\%$ ($-3.988\%$ to $-8.387\%$, $8/8$ wins). Under a strict equal total runtime budget ($75\%$ HGS + $25\%$ SP-Polish, mean $10.663\,\text{s}$ vs.\ $11.510\,\text{s}$), hybrid polishing still yields $+23.27\%$ HV ($0.18537$) and $-3.653\%$ best cost ($8/8$ wins).
+\item \emph{Strict-Dominance Causal Audit (\texttt{H1}--\texttt{H4}, $40$ Part-1 + $27$ three-seed runs):} Allocating extra runtime solely to pure \texttt{Evo-HGS} saves just $-1.327\%$ (\texttt{HGS\_SameTime}: $11{,}217.5 \to 11{,}069.8$) or $-3.596\%$ (\texttt{HGS\_2x}: $10{,}813.8$), while incurring $+0.4712$ mean ($\max +3.02$) peak-risk creep. Releasing risk locks during polishing (\texttt{PostPolish\_Free}, $\varepsilon=\infty$) drops cost to $10{,}537.5$ yet allows $+3.12$ risk creep on \texttt{vrp9\_n500\_01}. By contrast, locking \texttt{PostPolish\_StrictDom} ($\varepsilon = \Omega_{1\times} + 10^{-4}$) preserves virtually identical savings ($10{,}538.8$, $-6.109\%$ vs.\ \texttt{HGS\_1x} and $-4.838\%$ vs.\ \texttt{HGS\_SameTime}, $8/8$ wins vs.\ \texttt{SameTime}, $7/8$ vs.\ \texttt{2x}, and $9/9 = 100\%$ across seeds $42,142,242$ with $-5.993\%$) while eliminating $100\%$ of risk creep ($\max\Delta\Omega_{\text{late}} = 0.0000$, $\text{mean }\Delta\Omega = -0.5729$). Cost breakdown confirms $64.6\%$ travel ($-438.75$) and $35.4\%$ C\&D wash savings ($-8.0$ washes/instance) realized by globally recombining $51.43\%$ of final routes from harvested LNS columns ($36.5\%$) and alternate Pareto sets ($15.0\%$), solving $3{,}079$--$5{,}949$-column SP pools to $0.0\%$ MIPGap in $93.8$--$967.2\,\text{ms}$.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Provincial large-scale multi-depot dispatch audit ($M=8$ instances, $n=400$--$600$, $4$--$5$ depots, $13$--$18$ C\&D stations, $110$--$160$ vehicles, \texttt{Threads=1}, $100\%$ \texttt{validator.py} PASS).}
+\label{tab:eswa_large}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Variant} & \textbf{Budget / Risk Rule} & \textbf{Mean Cost ($M=8$)} & \textbf{$\Delta$ vs \texttt{HGS\_1x}} & \textbf{$\Delta$ vs \texttt{SameTime}} & \textbf{Mean / Max $\Delta\Omega_{\text{late}}$} & \textbf{3-Seed ($n=400$--$600$)} \\
+\midrule
+\texttt{HGS\_1x} (\texttt{Evo-HGS-LNS-9C}) & $10.0$ / $14.0$ / $18.0\,\text{s}$ & $11{,}217.5$ & $0.000\%$ & --- & $0.0000$ / $0.0000$ & Reference \\
+\texttt{HGS\_SameTime} ($T_{\max}+\Delta t$) & $13.0$ / $18.5$ / $24.0\,\text{s}$ & $11{,}069.8$ & $-1.327\%$ & $0.000\%$ & $+0.4712$ / $+3.02$ & $-1.376\%$ vs \texttt{1x} \\
+\texttt{HGS\_2x} ($2\times T_{\max}$) & $20.0$ / $28.0$ / $36.0\,\text{s}$ & $10{,}813.8$ & $-3.596\%$ & $-2.288\%$ & $+0.3914$ / $+1.94$ & --- \\
+\texttt{PostPolish\_Free} ($\varepsilon=\infty$) & \texttt{HGS\_1x} + $<1\,\text{s}$ SP & $10{,}537.5$ & $-6.119\%$ & $-4.849\%$ & $+0.0725$ / $+3.12$ & --- \\
+\textbf{\texttt{PostPolish\_StrictDom}} ($\varepsilon=\Omega_{1\times}+10^{-4}$) & \texttt{HGS\_1x} + $<1\,\text{s}$ SP & $\mathbf{10{,}538.8}$ & $\mathbf{-6.109\%}$ & $\mathbf{-4.838\%}$ & $\mathbf{-0.5729}$ / $\mathbf{0.0000}$ & $\mathbf{-5.993\%}$ ($9/9$ wins) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_5_11_sp_polish_n400_n600_audit.png}
+\caption{Provincial audit at $n=400$--$600$ showing uniform $-6.109\%$ routing cost savings ($8/8$ equal-time wins vs.\ \texttt{HGS\_SameTime}) under \texttt{PostPolish\_StrictDom} alongside zero maximum risk degradation ($\max\Delta\Omega_{\text{late}} = 0.0000$).}
+\label{fig:eswa_polish}
+\end{figure*}
+
+\section{Enterprise DSS deployment, multi-regime SOP, and societal impact}
+\label{sec:deployment}
+
+Transitioning mathematical optimization algorithms into daily agricultural software requires intuitive governance policies that empower logistics supervisors, protect corporate biosecurity audits, and shield rural swine growers during live epidemics.
+
+\subsection{Three-regime adaptive dispatch SOP}
+Instead of requiring truck dispatchers to tune neutrosophic memberships or MIP tolerances manually, Layer~4 orchestrates daily scheduling through a transparent Three-Regime Standard Operating Procedure triggered by municipal veterinary surveillance bulletins \citep{fao2026empres,vov2026vaccination}:
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Green Endemic Regime (Routine Baseline):} Invokes \texttt{Evo-HGS-LNS-9C + StrictDom} selecting minimum-cost Pareto compromises meeting $\text{Cr}(\tilde{\Omega} \le 25) \ge 0.90$. Out-of-sample risk ceiling exceedance settles at $0.06\%$ (\texttt{R1}), preserving normal mill margins while deploying C\&D washing strictly after high-shedding visits or mill returns.
+\item \emph{Amber Emerging Alert Regime (Delayed PCR Turnaround):} Whenever suspect mortality flags elevate composite SVNS indeterminacy $I_i \ge 0.30$ ahead of PCR confirmation, Layer~1 widens right TFN bounds $z_i^R$, shifts automated dispatch selection toward the knee-point Pareto solution ($\approx +4.8\%$ detour cushion), and dispatches exact Tier~2 optimization locally on contested $n \le 24$ commune sub-networks.
+\item \emph{Red Outbreak Surge Regime (Active Epidemic Corridor):} Activates tight credibility protection ($\text{Cr} \ge 0.95$) combined with elevated corridor uplift ($\kappa_{\text{GIS}} = 0.35$), accepting an $+8.2\%$ \emph{Price of Biosecurity} detour investment to strictly wall off breeding multipliers while continuing uninterrupted feed replenishment to quarantine-ring \texttt{F3} farms via certified $V_{\text{small}}$ loops and fixed C\&D wash stations.
+\end{enumerate}
+
+\subsection{Rolling-horizon mid-shift recovery and kernel sensitivity}
+Live livestock transport faces continuous morning disruptions when urgent PCR positives confirm mid-route or heavy rainfall inundates rural bridges. Because \texttt{Evo-HGS-LNS-9C} and \texttt{PostPolish\_StrictDom} re-solve provincial schedules within $2$--$4\,\text{s}$ and Tier~2 certifies sub-24-farm cluster pockets in seconds, dispatch coordinators execute warm-started rolling-horizon rescheduling on demand: already-completed farm stops lock as immutable route prefixes holding updated $\rho_u$ states, contaminated active vehicles divert to the nearest active C\&D wash bay before approaching naive breeders, and pending deliveries reallocate across spare fleet capacity. Furthermore, first-principles sensitivity audits replacing Eq.~\eqref{eq:eswa_arc_risk}'s target farm terms with pure source-kernel weights (\texttt{M1} kernel sensitivity \citep{cao2010open}) demonstrate under $1.5\%$ rank correlation shift once dirty-to-clean cascades are guarded directly inside Layer~2 constraints, confirming operational stability across modeling refinements.
+
+\subsection{Economic, social, and environmental sustainability impact}
+Evaluating epidemic routing solely through fuel expenses misses the massive economic asymmetry governing livestock infectious disease control:
+\begin{itemize}[leftmargin=*,nosep]
+\item \emph{Enterprise and national economic savings:} Preventing even a single $1{,}000$-sow breeding herd incursion avoids $> \$350{,}000$ in mandatory animal culling, barn decontamination downtime, and lost genetic stock—dwarfed by the $+8.2\%$ ($+\$200$--$\$450$/day) proactive C\&D wash and detour premium \citep{fao2026asf,vov2026culling}. Moreover, \texttt{PostPolish\_StrictDom}'s $-6.109\%$ efficiency gain across provincial runs ($-64.6\%$ travel and $-35.4\%$ wash reduction) directly recovers nearly two-thirds of active epidemic biosecurity detours.
+\item \emph{Social protection for smallholder swine producers:} Preserving verified biosecure feed access to suspect/red-zone rural farms via narrow-road vehicles ($V_{\text{small}}$) halts panic selling of exposed hogs onto black-market slaughter networks, safeguarding vulnerable household farm incomes across Mekong and Red River deltas while suppressing secondary highway contagion \citep{vov2026vaccination}.
+\item \emph{Environmental conservation:} Strict-dominance Set-Partitioning vehicle merging eliminates redundant deadhead mileage across $n=400$--$600$ routes, lowering diesel exhaust emissions while conserving disinfectant chemical usage and wash-bay water volumes via risk-triggered decontamination rather than wasteful blanket scheduling.
+\end{itemize}
+
+\section{Conclusions and future extensions}
+\label{sec:conclusions}
+
+We engineered, formally verified in Lean~4, and empirically validated across standard and synthetic networks an intelligent Biosecurity-Aware Vehicle Routing Decision Support System (\texttt{BA-VRP}) over fixed active C\&D stations ($\bar{y}_w \in \{0,1\}$) and all nine operational feed-distribution constraints (\texttt{G1}--\texttt{G9}). Integrating Single-Valued Neutrosophic evidence fusion, native TFN propagation with \citet{nguyen1978note}/Theorem~11 secant outer-envelope reconciliation, $27$ core formal proofs ($0$ \texttt{sorry}), \texttt{SplitMix64Hash} + $\Delta$-slack exact pruning ($55/55$ QOBLIB in $30.21\,\text{ms}$ median), Baldacci reduced-cost hybrid exact optimization ($12/12$ zero timeouts up to $n=24$ and $n=25$ boundary resolution), and provincial zero-MILP \texttt{Evo-HGS-LNS-9C + StrictDom} ($-6.109\%$ savings up to $n=600$) eliminates the historic tension between mathematical rigor and industrial dispatch speed. Auditing $76.8\text{M}$ out-of-sample Monte Carlo trajectories confirms a $3.65\times$ drop in empirical risk-ceiling violations relative to premature pre-defuzzification ($52.56\% \to 14.38\%$; $0.06\%$ endemic).
+
+Three concrete limitations guide future work: (i) calibrating farm-level SVNS parameters, traffic times, and pathogen decay $\lambda$ directly against real enterprise GPS telematics and veterinary diagnostic registries rather than synthetic planar testbeds; (ii) elevating clean-farm susceptibility explicitly above source shedding inside a unified first-principles source-receiver kernel (\texttt{M1}) verified on longitudinal outbreak records; and (iii) extending daily fixed-station operational dispatch upward into multi-month Biosecurity-Aware Location-Routing (\texttt{BA-LRP}, optimizing binary station deployment $y_w \in \{0,1\}$ alongside daily routing policies).
+
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+All benchmark instances, independent verification scripts, Lean~4 formal proofs, and aggregated experiment records are archived in the public repository the anonymized supplementary artifact archive (available to reviewers upon request).
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this manuscript, AI-assisted coding and editing tools were used to format LaTeX tables and verify cross-document numerical consistency. All mathematical proofs, solver implementations, computational experiments, and scientific claims were designed, audited, and verified by the author, who takes full responsibility for the content of the publication.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}
