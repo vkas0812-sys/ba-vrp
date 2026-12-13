@@ -1,0 +1,78 @@
+{
+  "journal_id": "eswa",
+  "journal_name": "Expert Systems with Applications",
+  "publisher": "Elsevier",
+  "issn": "0957-4174",
+  "metrics": {
+    "impact_factor": 9.4,
+    "citescore": null,
+    "quartile": "Q1 (Artificial Intelligence, OR&MS, Electrical Engineering)",
+    "last_verified_date": "2026-12-13"
+  },
+  "peer_review": {
+    "policy": "double_anonymized",
+    "requires_separate_title_page": true,
+    "submission_forbids_author_identity": true
+  },
+  "format_rules": {
+    "latex_class": "elsarticle",
+    "citation_style": "apa_author_year",
+    "expected_bst": ["elsarticle-harv", "model5-names", "apalike"],
+    "expected_cite_macros": ["citet", "citep"],
+    "forbid_numbered_citations": true,
+    "forbid_authoryear_macros": false,
+    "abstract_words": [150, 250],
+    "abstract_forbid_citations": true,
+    "highlights_required": true,
+    "highlights_count": [3, 5],
+    "highlights_max_chars": 85,
+    "graphical_abstract_required": false,
+    "keywords_count": [4, 6],
+    "keywords_forbid_title_overlap": false,
+    "body_words_target": [6000, 10000],
+    "min_refs": 45,
+    "min_recent_5yr_ratio": 0.50,
+    "mandatory_declarations": [
+      "CRediT",
+      "competing interest",
+      "Data availability",
+      "generative AI"
+    ]
+  },
+  "identity_tam_rieng": {
+    "core_thesis": "Design, validation, and real-world deployment of an Expert / Intelligent Decision Support System (IDSS) with measurable application utility.",
+    "required_signals": [
+      {
+        "id": "intelligent_dss_architecture",
+        "label": "Explicit Expert / Intelligent DSS architecture",
+        "patterns": ["decision support", "intelligent", "knowledge", "inference", "architecture", "module", "engine"],
+        "min_hits": 4
+      },
+      {
+        "id": "uncertainty_or_ai_reasoning",
+        "label": "Reasoning under uncertainty / AI / fuzzy-neutrosophic inference",
+        "patterns": ["neutrosophic", "fuzzy", "credibility", "epistemic", "uncertainty", "monte carlo", "ablation"],
+        "min_hits": 4
+      },
+      {
+        "id": "practical_application_utility",
+        "label": "Strong real-world application guidelines & deployment workflow",
+        "patterns": ["deployment", "real-world", "application", "practitioner", "operating policy", "rolling-horizon", "case"],
+        "min_hits": 3
+      },
+      {
+        "id": "ablation_of_intelligent_module",
+        "label": "Quantitative ablation isolating value of intelligent/uncertainty module",
+        "patterns": ["predefuzz", "insolver", "ablation", "baseline", "out-of-sample", "stress"],
+        "min_hits": 3
+      }
+    ],
+    "desk_reject_triggers": [
+      "Double-blind breach: author names, affiliations, CRediT, funding, or identifiable GitHub username inside main manuscript file",
+      "Pure OR/MILP or algorithm benchmark paper lacking Expert/Intelligent System architecture and practical application utility",
+      "Incremental application of off-the-shelf model without architectural innovation or uncertainty-module ablation",
+      "Short draft (~2,000 words) far below ESWA 6,000-10,000-word full-paper expectation",
+      "Numbered [1] citations instead of APA Author-Year"
+    ]
+  }
+}

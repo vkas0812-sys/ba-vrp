@@ -1,0 +1,42 @@
+{
+  "journal_id": "template_id",
+  "journal_name": "Full Journal Name",
+  "publisher": "Publisher Name",
+  "issn": "0000-0000",
+  "metrics": {
+    "impact_factor": null,
+    "citescore": null,
+    "quartile": "Q1/Q2",
+    "last_verified_date": "YYYY-MM-DD"
+  },
+  "peer_review": {
+    "policy": "double_anonymized",
+    "requires_separate_title_page": true,
+    "submission_forbids_author_identity": true
+  },
+  "format_rules": {
+    "latex_class": "elsarticle",
+    "citation_style": "author_year_or_numeric",
+    "expected_bst": [],
+    "expected_cite_macros": ["cite"],
+    "forbid_numbered_citations": false,
+    "forbid_authoryear_macros": false,
+    "abstract_words": [150, 250],
+    "abstract_forbid_citations": true,
+    "highlights_required": false,
+    "highlights_count": [3, 5],
+    "highlights_max_chars": 85,
+    "graphical_abstract_required": false,
+    "keywords_count": [4, 6],
+    "keywords_forbid_title_overlap": false,
+    "body_words_target": [6000, 10000],
+    "min_refs": 35,
+    "min_recent_5yr_ratio": 0.50,
+    "mandatory_declarations": ["Competing interest", "Data availability"]
+  },
+  "identity_tam_rieng": {
+    "core_thesis": "Describe exact editorial scope and reader community here after live web search.",
+    "required_signals": [],
+    "desk_reject_triggers": []
+  }
+}
