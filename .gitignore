@@ -32,3 +32,7 @@ doc/references/pdfs/*.pdf
 ._*
 **/._*
 *.swp
+
+# Local Midterm submission bundle & ZIP archives (never commit to Git; Issue #59)
+Midterm/
+Midterm_*.zip
