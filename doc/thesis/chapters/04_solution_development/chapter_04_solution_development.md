@@ -1,6 +1,6 @@
 # Chapter 4 Mathematical Formulation and Multi-Scale Solution Development for Fixed-Station BA-VRP
 
-This chapter develops the complete mathematical formulation and multi-scale solution architecture for the **Fixed-Station Biosecurity-Aware Vehicle Routing Problem (`BA-VRP`)** ($y_w = \bar{y}$). Section 4.1 defines the sequential three-phase Input–Process–Output (I–P–O) pipeline. Section 4.2 establishes sets, parameters, and decision variables. Section 4.3 formalises Stage 1 (SVNS-to-TFN epistemic risk scoring, conservative right $\alpha$-cut justification across Low/Medium/High tiers, and an explicit audit of pre-MIP defuzzification information compression). Section 4.4 presents the canonical fixed-station operational arc-flow specification partitioned into biosecurity and operational transport constraint blocks across nine constraint groups (`G1`–`G9`), including full algebraic closure for virtual wash slots, stateful dirty-flag propagation, and home-depot trip gating, followed by a formal generality and boundary positioning against the four-axis biosecurity routing taxonomy. Section 4.5 derives the path-based Set-Partitioning reformulation with continuous contamination memory $\rho \in [0,1]$, the exact zero-MILP **`A2-Profile`** engine for small-to-medium instances, and the **`A2-Beam-VRP`** column-guided matheuristic for large-scale networks ($n \in \{35, 55\}$). Section 4.6 documents the canonical benchmark dataset tables.
+This chapter develops the complete mathematical formulation and multi-scale solution architecture for the **Fixed-Station Biosecurity-Aware Vehicle Routing Problem (`BA-VRP`)** ($y_w = \bar{y}$). Section 4.1 defines the sequential three-phase Input–Process–Output (I–P–O) pipeline. Section 4.2 establishes sets, parameters, and decision variables. Section 4.3 formalises Stage 1 (SVNS-to-TFN epistemic risk scoring, conservative right $\alpha$-cut justification across Low/Medium/High tiers, and an explicit audit of pre-MIP defuzzification information compression). Section 4.4 presents the canonical fixed-station operational arc-flow specification partitioned into biosecurity and operational transport constraint blocks across nine constraint groups (`G1`–`G9`), including full algebraic closure for virtual wash slots, stateful dirty-flag propagation, and home-depot trip gating, followed by a formal generality and boundary positioning against the four-axis biosecurity routing taxonomy. Section 4.5 derives the path-based Set-Partitioning reformulation with continuous contamination memory $\rho \in [0,1]$ and provides implementation-aligned pseudocode for all three solver tiers: exact zero-MILP **`A2-Profile`** (`Algorithm 4.1`), column-guided matheuristic **`A2-Beam-VRP`** (`Algorithm 4.2`), and zero-MILP metaheuristic **`Evo-HGS-LNS-9C`** (`Algorithm 4.3`, keeping optional Set-Partitioning post-polishing strictly separate). Section 4.6 documents the canonical benchmark dataset tables. Section 4.7 traces a complete worked example from raw input through candidate route pruning and skyline cover join to an independently verified `A2-Profile` dispatch plan, linking directly to the standalone reproducibility package in Appendix C.
 
 ---
 
@@ -140,11 +140,11 @@ Along any route $r = (v_0, v_1, \dots, v_L)$ with $v_0, v_L \in V_{\text{depot}}
 
 For controlled ablation (`Exp 2A`), a memoryless **static pairwise matrix** $R_{ij}^{\text{stat}} = \text{round}(100 \cdot P_{ij}^{\text{stat}})$ is also defined by evaluating single-step transitions ($P_{ij}^{\text{stat}} = s_i g_i \text{Sus}_j e^{-\lambda d_{ij}}$ on farm–farm arcs and $\max(0.95 e^{-\lambda d_{id}}, 0.85)$ on direct unwashed high-risk-to-depot arcs):
 
-- **Worked Arc Comparison ($\alpha = 0.80$, Static Ablation vs. Continuous Memory):** Direct transition Farm 6 (`F3`) $\to$ Farm 2 (`F2`, $45\text{ km}$) yields $R_{6,2}^{\text{stat}} = 34 \le 50$; direct unwashed return Farm 6 $\to$ Depot 0 ($25\text{ km}$) triggers the depot barrier $R_{6,0}^{\text{stat}} = 85 > 50$ (**infeasible**); inserting active Wash Station $W_1$ (Node 13) yields Farm 6 $\to W_1$ ($R_{6,13}^{\text{stat}} = 16$ in the static ablation matrix, whereas $R_{6,13}(\rho) = 0$ in the continuous contamination-memory model Eq. `(4.5)`) followed by $W_1 \to$ Depot 0 ($R_{13,0}^{\text{stat}} = 4$), restoring biosecure feasibility.
+- **Illustrative Arc Scoring Calculation ($\alpha = 0.80$, Static Matrix vs. Continuous Memory — Not a Solver Output):** Consider a single truck departing Depot 0 along the isolated local sequence `Depot 0 -> Farm 6 (High F3) -> Farm 2 (Med F2)` versus returning to Depot 0 with or without C&D Station $W_1$ (Node 13). Under the memoryless **static pairwise matrix** ($R_{ij}^{\text{stat}}$), the direct leg `Farm 6 -> Farm 2` ($45\text{ km}$) scores $R_{6,2}^{\text{stat}} = 34 \le 50$, whereas direct unwashed return `Farm 6 -> Depot 0` ($25\text{ km}$) hits the depot barrier $R_{6,0}^{\text{stat}} = 85 > 50$ (**infeasible**); inserting active Wash Station $W_1$ (Node 13) yields `Farm 6 -> W1` ($R_{6,13}^{\text{stat}} = 16$ in the static ablation matrix) followed by `W1 -> Depot 0` ($R_{13,0}^{\text{stat}} = 4$). Under the **continuous contamination-memory model** Eqs. `(4.2)`–`(4.5)` (using `ch4_cg_instance` parameters $s_{\text{clean}} = 0.150$, $s_6 = 0.740$, $GS_6 = 0.7969$, $\text{DEC}_{0,6} = 0.7996$, $\text{DEC}_{6,13} = 0.7520$, $\text{DEC}_{13,0} = 0.9240$, and $\delta_h = 0.250$), the truck arrives at Farm 6 with $\rho_{\text{arr}} = 0.1199$ ($R_{0,6}(\rho_0) = 9.56$), updates to $\rho_6 = 0.7712$ with dirty flag $z_6 = 1$, would incur $R_{6,0}(\rho_6) = 61.67 > 50$ and violate `G3` ($x_{6,0} + z_6 = 2 > 1$) if returning directly, whereas detouring via $W_1$ scores **$R_{6,13}(\rho_6) = 0$** per Eq. `(4.5)`, resets $z_{13} = 0$ and $\rho_{13} = 0.250 \times 0.7712 \times 0.7520 = 0.1450$, and enters Depot 0 cleanly at $R_{13,0}(\rho_{13}) = 13.40$ ($14.47$ at Table 4.4's $\delta_h = 0.270$). **Figure 4.1** strictly depicts these local arc-level scoring formulas and wash rules on a single illustrative segment—it is **not** the output of a complete 12-farm solver optimization (see **Section 4.7** for a complete end-to-end solver run).
 
 ![Worked arcs and crisp risk indices in the numerical examples.](fig_4_1_worked_arcs.png)
 
-**Figure 4.1.** Worked arcs and crisp risk indices illustrating mandatory intermediate C&D washing before depot return.
+**Figure 4.1.** Local arc-level scoring and mandatory intermediate C&D wash-rule illustration contrasting static pairwise risk ($R_{ij}^{\text{stat}}$) and continuous contamination-memory risk ($R_{ij}(\rho)$); not a complete solver dispatch plan.
 
 ---
 
@@ -248,12 +248,65 @@ where $a_{ir} \in \{0,1\}$ indicates whether route $r$ serves farm $i$, $w_{hr} 
 
 ### 4.5.2 Exact Zero-MILP Solver for Small-to-Medium Instances (`A2-Profile`)
 
-For $n \le 16$ farms (tested up to $n = 20$; `bavrp_profile_engine.cpp`, `bavrp_profile_gen.cpp`), **`A2-Profile`** computes **100% of the exact non-dominated Pareto frontier** in one pass with **`0` MILP calls**:
+For $n \le 16$ farms (tested up to $n = 20$ on pure-CVRP QOBLIB `XSH` and extended up to $n = 25$ via hybrid pricing; `bavrp_profile_engine.cpp`, `bavrp_profile_gen.cpp`), **`A2-Profile`** computes **100% of the exact non-dominated Pareto frontier** in one pass with **`0` MILP calls**:
 
 1. **One-Pass Contamination-Memory ESPPRC & Route Skyline Pruning (Lean 4 Theorem 18):** Labels $L = (\text{node}, M, W, \text{load}, t_{\text{eff}}, \rho, \omega, z, c)$ are extended with exact load-based completion-slack time clamping ($t_{\text{eff}} = 0$ whenever remaining horizon guarantees completion). Completed depot-returning routes ($z = 0$) sharing identical $(M_r, W_r)$ retain only their strict $(c_r, \omega_r)$ Pareto skyline $\mathcal{R}_{\text{sky}}$, which is provably sufficient for *every* risk ceiling $\varepsilon \ge 0$.
 2. **Symmetry-Broken Bitmask Pareto-Profile Cover Join (Theorem 18; contrasted with two-stage lexicographic $\varepsilon$-constraint in Theorem 26 and strict bi-objective conflict in Theorem 27):** Layering subsets $S \subseteq \{1, \dots, n\}$ by cardinality $|S|$ and anchoring transitions on the lowest-index uncovered farm $\text{lsb}(\bar{S})$ eliminates all $k!$ route-permutation duplicates. At $S_{\text{full}} = 2^n - 1$, strict dominance filtering returns every exact Pareto-optimal dispatch plan $(Z_{\text{cost}}^*, \Omega^*)$ simultaneously without $\theta$-perturbation weights or iterative MILP restarts.
 3. **`SplitMix64Hash` Sparse Key Bijection and Exact Global Fleet-Slack $\Delta$-Pruning (`bavrp_profile_gen.cpp`, Lean 4 Theorems 28–31):** In sparse hash mode (`n_dense_keys > 2e7`, guarded by `n_w_states <= 2^20`), packed 64-bit DP keys `(node << 50) | (mask << 20) | wcode` support up to `30`-bit farm masks for pricing (`n <= 24` when the $2^n$ cover join is enabled) and carry 20 trailing zero bits whenever no wash stations are used (`wcode = 0`), collapsing every zero-wash label into bucket `0` under power-of-2 identity hashing (`Theorem 28a`); applying the bijective 64-bit `SplitMix64Hash` mixer (`Theorem 28b`) restores $O(1)$ bucket dispersion. Additionally, for fixed-fleet homogeneous cover joins with non-negative demands (`QF[f] >= 0`) and total demand $D = \sum_{i=1}^n q_i$, fleet slack $\Delta = K Q - D$ implies that every active route must carry at least $L_r \ge D - (K - 1)Q = Q - \Delta$ (`Theorem 29`), enabling sound prefix lookahead pruning via residual-capacity demand summation (`can_reach_min_load`, `Theorem 30`) while preserving exact-mask bucket dominance invariance and compressing cover-join transitions multiplicatively (`Theorem 31`).
-4. **Hybrid Exact Boundary Extension (`A2-Pricing + Lagrangian Reduced-Cost Fixed SP-MILP`, $n = 20..25$):** When multi-station networks exceed the $O(2^n \cdot (\text{ws\_cap}+1)^{|\bar{W}|})$ bitmask join envelope, decoupling zero-copy streaming C++17 pricing (`run_fixed_join = 0`) from the cover join and collapsing completed trips per `(mask, wcode)` profile into a pure-binary Set-Partitioning MILP accelerated by Lagrangian reduced-cost variable elimination (Toth & Vigo, 2014) pushes certified exactness up to `56.3M–63.5M` DP labels (`4.16–4.99 GiB` RAM at $n = 25$; Section 5.9.6).
+4. **Hybrid Exact Boundary Extension (`A2-Pricing + Lagrangian Reduced-Cost Fixed SP-MILP`, $n = 20..25$):** When multi-station networks exceed the $O(2^n \cdot (\text{ws\_cap}+1)^{|\bar{W}|})$ bitmask join envelope, decoupling zero-copy streaming C++17 pricing (`run_fixed_join = 0`) from the cover join and collapsing completed trips per `(mask, wcode)` profile into a pure-binary Set-Partitioning MILP accelerated by Lagrangian reduced-cost variable elimination pushes certified exactness up to `56.3M–63.5M` DP labels (`4.16–4.99 GiB` RAM at $n = 25$; Section 5.9.6).
+
+**Algorithm 4.1 (`A2-Profile` Exact Zero-MILP Solver).** *Inputs:* Single-depot instance $(V, E, q, Q, H, |K|, \bar{W}, \text{ws\_cap}, w_{\max})$, risk `mode` $\in \{0,1\}$, crisp Stage-1 parameters $(s, g\cdot\text{Sus}, \delta_h, s_{\text{clean}}, \lambda, R^{\text{stat}})$, nadir cutoff $\varepsilon_{\max}$. *Output:* Complete certified globally exact Pareto frontier $\mathcal{P}^* = \{(Z_{\text{cost}}^*, \Omega^*, \mathcal{R}^*)\}$ (guaranteed exact whenever ESPPRC finishes with zero label-cap truncation, `run_fixed_join = 1`, $n \le 24$, non-negative demands $q_i \ge 0$, monotone Eqs. `4.2`–`4.5`, and exact-bucket dominance per Lean 4 Theorems 15, 18, and 28–31).
+
+```text
+Algorithm 4.1: A2-Profile (bavrp_profile_engine.cpp / bavrp_profile_gen.cpp)
+------------------------------------------------------------------------------
+Input : Single-depot graph, active_ws, ws_cap, QF>=0, CAP, HOR, NVEH, eps_max
+Output: Exact non-dominated Pareto set P* = {(Z_cost*, Omega*, route_ids*)}
+
+1. [Feasible Route Generation & Bucket Dominance]
+   Init pool <- {L0=(node=0, M=0, wcode=0, load=0, tm=0, eff=0, rho=sc, z=0)}
+   front <- [L0]; completed_head[mask, wcode] <- EMPTY
+   while front is non-empty:
+     nxt <- []
+     for cur in front (skip if cur.dominated):
+       // Stage B: Close feasible biosecure route to depot 0 (z == 0 required)
+       if cur.node != 0 and cur.mask != 0 and (mode == 0 or cur.dirty == 0):
+         t2 <- cur.tm + TT[cur.node][0]
+         r0 <- (mode == 0) ? Rmat[cur.node][0] : 100*cur.rho*DEC[cur.node][0]
+         if t2 <= HOR and r0 <= eps_max:
+           (c2, om2) <- (cur.cost + CST[cur.node][0], max(cur.omega, r0))
+           Insert/prune strict (c2, om2) skyline in completed_head[cur.mask,
+             cur.wcode] (discard any route strictly dominated within group)
+       // Extend to unvisited farm b in 1..n (check CAP, HOR, eps_max)
+       for b in 1..n with ((cur.mask >> (b-1)) & 1) == 0 and load+QF[b] <= CAP:
+         Compute t2, eff2=compute_eff_tm(...), rho_next=S[b]+(1-S[b])*rr,
+           r_arc=100*rr*GS[b], dirty_next=cur.dirty|HIGH[b]; skip if r_arc>eps_max
+         Prune by dominance inside bucket (b, cur.mask|(1<<(b-1)), cur.wcode)
+       // Extend to active C&D wash station h in active_ws (nw < w_max)
+       if cur.nw < w_max and cur.node in 1..n:
+         for h in active_ws with w_count(h) < min(2, ws_cap):
+           Update rho_next <- rr * dH, dirty_next <- 0, increment nw & wcode
+           Prune by dominance inside bucket (h, cur.mask, nwcode)
+     front <- nxt
+2. [Route Skyline Collection -> R_sky]
+   Extract all surviving endpoints in completed_head[mask, wcode] -> R_sky
+   Bucket by_first[ctz(r.mask)] <- nondominated (cost, omega) per (mask, wcode)
+3. [Symmetry-Broken Bitmask Pareto-Profile Cover Join]
+   dp[0][0] <- {(cost=0, omega=0, n_routes=0, rids=[])}
+   for mask = 0 .. (1 << n) - 2:
+     if dp[mask] is empty: continue
+     anchor <- ctz(((1 << n) - 1) ^ mask)       // Lowest uncovered farm index
+     for (scode, sky) in dp[mask], route fr in by_first[anchor]:
+       if (mask & fr.mask) != 0: continue
+       if any cur_w[s] + fr.wuse[s] > ws_cap: continue
+       nmask <- mask | fr.mask; ncode <- scode + encode(fr.wuse)
+       for ce in sky with ce.n_routes + 1 <= NVEH:
+         (nc, nom) <- (ce.cost + fr.cost, max(ce.omega, fr.omega))
+         Update (nc, nom, rids + [fr.id]) strictly on dp[nmask][ncode] skyline
+4. [Exact Frontier Return]
+   Filter all entries in dp[(1 << n) - 1][*] by strict (cost, omega) skyline
+   return P*                                    // 0 MILPs, certified 0.00% exact
+```
 
 ### 4.5.3 Scalable Column-Guided Matheuristic for Large Instances (`A2-Beam-VRP`, $n \in \{35, 55\}$)
 
@@ -263,9 +316,81 @@ When $n \ge 20$ exceeds the $O(2^n)$ bitmask cover-join memory/time envelope, **
 2. **Stage 2 — 64-Bit Beam ESPPRC Pricing & Zero-State 3-Farm Subset-Row Cuts:** Solves the LP relaxation of `(4.14)`, extracts duals $(\pi_i, \mu_h, \sigma)$, separates violated 3-farm Subset-Row inequalities $\sum_{r: |M_r \cap T| \ge 2} x_r \le 1$ on fractional columns, and prices negative-reduced-cost routes via a 64-bit `uint64_t` bitmask beam ESPPRC pricer (`n <= 62`) with zero state-space expansion. Specifically, whereas classic Branch-Cut-and-Price dominance across subset masks $M_1 \subseteq M_2$ requires one parity bit per active 3-SR cut, `bavrp_vrp_beam_price.cpp` buckets dominance strictly among labels sharing an identical farm bitmask $M$; because $|M \cap T|$ is identical for every label pair compared in the same bucket, 3-SR dual penalties apply directly without adding extra state dimensions (and `A2-Beam-FullSpec` extends this exact-mask bucket to 128-bit `uint128` for $n = 100$).
 3. **Stage 3 — Reduced-Cost Filtered Pure 0–1 Set-Partitioning Cover IP:** Solves `(4.13)`–`(4.14)` with lexicographic tie-breaker $c_r + 10^{-5}\omega_r$ over the top reduced-cost columns (retaining Stage-1 primal incumbent columns for guaranteed monotonicity), jumping adaptively $\varepsilon \leftarrow \min(\varepsilon_{\text{next}}, \Omega^* - \delta)$ across the frontier.
 
+**Algorithm 4.2 (`A2-Beam-VRP` Column-Guided Matheuristic).** *Inputs:* Fixed-station instance ($n \le 62$), beam width $B$, adaptive $\varepsilon$-schedule, Cover-IP limit $t_{\text{IP}}$, total wall-clock budget $T_{\max}$. *Output:* Independently verified primal-feasible Pareto frontier $\widehat{\mathcal{P}}$ (matheuristic upper bound; not certified globally exact because beam truncation $B$ and IP column cap `<= 550` omit ungenerated columns).
+
+```text
+Algorithm 4.2: A2-Beam-VRP (bavrp_vrp_beam_price.cpp & run_a2_beam_vrp)
+------------------------------------------------------------------------------
+Input : Instance with active_ws, beam B=550, schedule, t_IP, budget T_max
+Output: Verified non-dominated Pareto approximation P_hat (upper bound)
+
+1. [Seed Route Pool Initialization -> by_sig]
+   Insert singletons (0, f, 0) & (0, f, w*, 0) per farm into by_sig[(M, W)]
+   tours <- build_diverse_tsp_bank(inst, multi_tsp=True) // NN+2Opt+BioRank
+   raw_pts <- []
+2. [Outer Adaptive Epsilon Sweep]
+   for eps_cand in [100, 75, 55, 42, 32, 25, 20, 15, 13, 11]:
+     if elapsed >= T_max: break
+     eps <- min(eps_cand, last_omega - 0.15) if last_omega < INF else eps_cand
+     if eps < 9.0: break
+     Decode all tours via split_biosecure_fixed_vrp(..., eps) -> by_sig, inc
+3. [Column Generation + Zero-State 3-SR Cuts]
+     for cg_iter = 1..9 (and 4 more after 3-SR cut separation):
+       P <- [c in by_sig.values() if c.omega <= eps]
+       (lp, pi, mu, sig, sr_duals) <- solve_vrp_master_lp(P, sr_masks)
+       if lp infeasible or cg_iter == 9:
+         if |sr_masks| < 16: add up to 4 cuts sum_{|M_r & T|>=2} x_r <= 1
+       cand <- price_vrp_beam_64_cpp(eps, pi, mu, sig, sr_masks, sr_duals, B)
+         // Exact-mask bucket (mask, node, nw): apply -sr_duals[s] when
+         // popcount(mask & T) == 1 (zero extra DP bits); retain top-B/layer
+       Add up to 40 negative-RC elementary routes to by_sig; stop if 0 added
+4. [Set-Partitioning Cover IP Route Selection]
+     Select <= 550 cols in P prioritizing (LP_active | inc | singletons) & low RC
+     sol <- solve_vrp_cover_ip(P_ip, eps, tl=t_IP) // min sum (c_r + 1e-5*om_r)x_r
+     Keep inc if superior; verify sol via validate_general_bavrp_solution
+     if sol is None: break
+     Append (sol.cost, sol.omega) to raw_pts; last_omega <- sol.omega
+5. return P_hat <- nondominated_front(raw_pts)
+```
+
 ### 4.5.4 Ultra-Large Multi-Depot Metaheuristic (`Evo-HGS-LNS-9C`) and Global Set-Partitioning Post-Polishing ($n = 100..600$)
 
-Above $n = 100$ multi-depot farms (`G1`–`G9` + Late-Defuzzification), both exhaustive bitmask enumeration and fixed-bitwidth `128`-bit pricing hit combinatorial limits. **Tier 3 (`Evo-HGS-LNS-9C`)** (`hgs_lns_9c.py`, compiled C++17 core `vrp9c_fast_core.cpp` / `libvrp9c_fast.so`) discards column generation and MILP cover calls altogether (`0.0` MILPs), maintaining an evolving multi-objective population across the $(Z_{\text{cost}}, \Omega_{\text{late}})$ Pareto archive via Hybrid Genetic Search crossover, Large Neighborhood Search (`Destroy & Repair`) operators, and biosecurity wash-station insertion/removal moves verified natively in $O(n)$ C++. Furthermore, when a commercial MILP engine is available (`Tier 3+`), appending a brief global Set-Partitioning post-polishing pass (**`PostPolish_StrictDom`**) over the `3.1k–5.9k` trip pool harvested across HGS's Pareto frontier and transient LNS archive—explicitly locking the risk cap to $\varepsilon = \Omega_{\text{HGS}} + 10^{-4}$—globally recombines cross-depot and cross-frontier trips with zero biosecurity creep across $n = 400..600$ (Section 5.9.7).
+Above $n = 100$ multi-depot farms (`G1`–`G9` + Late-Defuzzification), both exhaustive bitmask enumeration and fixed-bitwidth `128`-bit pricing hit combinatorial limits. **Tier 3 (`Evo-HGS-LNS-9C`)** (`hgs_lns_9c.py`, compiled C++17 core `vrp9c_fast_core.cpp` / `libvrp9c_fast.so`) discards column generation and MILP cover calls altogether (`0.0` MILPs), maintaining an evolving multi-objective population across the $(Z_{\text{cost}}, \Omega_{\text{late}})$ Pareto archive via Hybrid Genetic Search crossover, Large Neighborhood Search (`Destroy & Repair`) operators, and biosecurity wash-station insertion/removal moves verified natively in $O(n)$ C++.
+
+**Algorithm 4.3 (`Evo-HGS-LNS-9C` Zero-MILP Metaheuristic).** *Inputs:* Prepared full-9C multi-depot instance (`G1`–`G9`, fixed $\bar{W}$), initial feasible witnesses, TFN right $\alpha$-cut level $\alpha = 0.80$, random seed, wall-clock budget $T_{\max}$. *Output:* Verified feasible Pareto frontier $\widehat{\mathcal{P}}_{\text{HGS}}$ (`0` MILPs; primal-feasible anytime heuristic archive, not certified globally exact) and harvested 3D-skyline column pool $\mathcal{R}_{\text{harv}}$.
+
+```text
+Algorithm 4.3: Evo-HGS-LNS-9C (hgs_lns_9c.py / vrp9c_fast_core.cpp)
+------------------------------------------------------------------------------
+Input : PreparedInstance p (G1-G9, fixed W_bar), witnesses, budget T_max, seed
+Output: Verified feasible front P_HGS (0 MILPs) + harvested pool R_harv
+
+1. [Population & Archive Initialization]
+   Load cost & biosecure witnesses into archive + AnytimeArchive; init R_harv
+   Run V_small-first CW savings packer (_build_greedy_clustered_state),
+     outsourced-trip compression, and warm-up biosecurity VND (within 0.28*T_max)
+2. [Main Anytime Search Loop Until Budget Stopping Criterion]
+   while perf_counter() < t0 + T_max:
+     Select adaptive eps (cost-anchor eps=100 / floor-push / HV-gap bisection)
+     cur <- best feasible state in archive for eps (else min-omega fallback)
+     for it = 0..11 (stop early if time >= deadline):
+       if it == 0 and round % crossover_period == 0:
+         x_child <- _pareto_set_cover_crossover(p1_cost, p2_risk, eps)
+         Insert x_child into archive & tracker
+       Select (d_op, r_op) by adaptive roulette weights; set q ~ sqrt(n)
+       victims <- _select_destroy_farms(cur, d_op, q, force_bottleneck)
+       (partial, unass) <- _remove_farms_smart(cur, victims) // preserve z=0
+       cand <- _repair_state_fast(partial, unass, r_op, eps) // C++17 delta-cache
+       Periodically compress outsourced trips & run _run_biosecurity_vnd
+       // Native G1-G9 check (_check_schedule_fast, QF, ws_cap) & Late-Defuzz
+       Update AnytimeArchive with (cand.cost, Omega_late); update cur & weights
+3. [Stop & Finalize]
+   return (tracker.finalize_front(), R_harv <- skyline_prune_3d(pool))
+```
+
+**Optional `Tier 3+` Post-Processing (Risk-Locked Global Set-Partitioning Post-Polishing, Separate from Core `Evo-HGS-LNS-9C`).** Whenever a commercial MILP solver is available at ultra-large scale ($n = 400..600$), an optional post-processing wrapper (**`PostPolish_StrictDom`**, implemented separately in `run_hgs_gurobi_sp_polish_n400plus.py`) can be invoked *after* Algorithm 4.3 completes to recombine the finite `3.1k–5.9k` trip pool $\mathcal{R}_{\text{harv}}$ harvested across HGS's Pareto frontier and transient LNS states, locking every selected column to $\omega_r \le \Omega_{\text{HGS}} + 10^{-4}$ so biosecurity risk never creeps upward (Section 5.9.7). This Set-Partitioning pass is strictly an optional **`Tier 3+` hybrid post-processing stage** outside core zero-MILP `Evo-HGS-LNS-9C`; furthermore, `0.0%` MIP gap on `PostPolish_StrictDom` certifies optimality *over the finite harvested pool $\mathcal{R}_{\text{harv}}$*, not global optimality over all elementary routes.
+
+**Exact Certification Versus Heuristic Boundaries Across Tiers 1–3.** Across Section 4.5, only **Tier 1 `A2-Profile`** (when `complete == true`, `run_fixed_join = 1`, $n \le 24$) and its hybrid reduced-cost SP-MILP extension ($n = 20..25$) return **certified global Pareto optima** verified by Lean 4 Theorems 18 and 28–31 and three-layer cross-checks. **Tier 2 (`A2-Beam-VRP`)** and **Tier 3 (`Evo-HGS-LNS-9C`)** deliver **independently feasibility-verified heuristic / matheuristic frontiers** rather than global optimality proofs; small worked illustrations in Section 4.7 clarify operator mechanics only, whereas all quantitative runtime and solution-quality evaluations reside exclusively in Chapter 5.
 
 ---
 
@@ -355,3 +480,59 @@ Table 4.5. Operational cost, time, and biosecurity system constants for Fixed-St
 | $\lambda$ | Natural exponential pathogen decay rate | **0.005** | $\text{km}^{-1}$ |
 | $\kappa_{\text{GIS}}$ | Optional high-density zone corridor uplift factor | **0** / **0.35** | `0` canonical `§5.2–5.9.1`; `0.35` multi-depot 9C `§5.9.2, §5.9.4–5.9.5` |
 | $\alpha$ | Default right $\alpha$-cut level (swept over $[0, 1]$ in Ch. 5) | **0.80** | Credibility / upper-cut parameter |
+
+## 4.7 Worked Example: From Input Data to Dispatch Plan
+
+While Section 4.3.3 illustrates local arc-level risk calculation on isolated segments, this section traces one **complete, verified end-to-end execution of exact `A2-Profile`** (`bavrp_profile_engine.cpp` / `bavrp_profile_bin`) on the canonical 12-farm dataset already benchmarked in Section 5.2, linking raw inputs directly to candidate pruning, skyline cover join, the selected dispatch roster, and independent feasibility verification (with raw machine-readable artifacts archived in **Appendix C, Sections C.1–C.3**).
+
+### 4.7.1 Instance Configuration and Scope Alignment with Section 5.2
+
+- **Instance & Run Provenance:** File `experiments/ba_vrp_benchmark/data/ch4_cg_instance.json`, instance ID `ch4_cg_instance` (`Exp 2B` continuous contamination-memory protocol from `run_exp2_clean.py`, Section 5.2), `mode = 1` continuous memory, SVNS scenario `notebook_baseline` at conservative right $\alpha$-cut $\alpha = 0.80$, target operational peak-risk ceiling **$\varepsilon = 25.0$** within full sweep $\varepsilon_{\max} = 120.0$.
+- **Single-Depot Homogeneous `§5.2` Reduction (Distinct from `§4.6` Full Multi-Depot Layout):** To establish a clean, exact baseline against `A0` and `A1` in Section 5.2, this `Exp 2B` run adopts the single-depot homogeneous reduction: one central `Depot 0` at planar coordinate `(50, 50)` km, `12` customer farms `1..12` on $[10, 90]^2$ km (`RAW_COORDS` in `independent_validator.py`) stratified into Low `{1, 5, 7, 8, 11}` ($s = 0.280, GS = 0.1504$), Medium `{2, 4, 10}` ($s = 0.330, GS = 0.3484$), and High/red `{3, 6, 9, 12}` ($s = 0.740, GS = 0.79692$), odd-farm single-compartment demand `QF = [0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0]` (`90` units total), homogeneous truck capacity $Q = 40$, max fleet $|K| = 10$, shift horizon $H = 800\text{ min}$, farm service duration $10\text{ min}$, wash duration $20\text{ min}$, wash fee $c_{\text{wash}} = 30$, clean departure load $s_{\text{clean}} = 0.150$, post-wash residual $\delta_h = 0.250$, and exponential travel decay $\lambda = 0.005\text{ km}^{-1}$. It therefore omits the second depot (`Depot 16`), three-class fleet (`3 t / 4 t / 6 t`), backhaul loads, farm time windows, zone-crossing bounds, and `V_small` road bans of the full Section 4.6 dataset (`Tables 4.1–4.3`), which are activated jointly in Section 5.9.
+- **Exogenous Active C&D Wash Stations:** The active C&D station set is fixed exogenously to **$\bar{W} = \{13, 18, 20, 22\} \equiv \{W_1, W_6, W_8, W_{10}\}$** ($\bar{y}_w = 1$ for $w \in \bar{W}$, $\bar{y}_w = 0$ otherwise; per-station daily slot limit $\text{ws\_cap} = 2$, per-route wash cap $w_{\max} = 2$). No wash-station opening decisions enter the model.
+
+### 4.7.2 Candidate Route Tracing and Route Skyline Filtering
+
+Executing exact `A2-Profile` (`Algorithm 4.1`) in single-thread C++17 enumerates `11,317,184` DP labels, closes `6,425,949` raw biosecure depot-returning routes satisfying Eqs. `(4.2)`–`(4.5)` and `z = 0`, and compresses them via within-group `(mask, wcode)` Pareto filtering (`96.42%` pruning) into **`230,093` non-dominated Route Skyline columns** $\mathcal{R}_{\text{sky}}$. **Table 4.6** traces representative candidate routes sharing identical farm bitmasks $(M_r, W_r)$ from this exact run to illustrate why infeasible routes are blocked, suboptimal sequences are pruned, and distinct trade-off routes survive onto the skyline.
+
+Table 4.6. Representative candidate routes illustrating `G3` dirty-depot blocking and $(c_r, \omega_r)$ Route Skyline filtering on the 12-farm `Exp 2B` worked example (`ch4_cg_instance`, `notebook_baseline`).
+
+| Candidate Stop Sequence ($v_0 \to \dots \to v_L$) | Mask $M_r$ (Farms) | Wash $w$ | Load / Time | Cost $c_r$ | Peak $\omega_r$ (Peak Arc) | Skyline Status & Reason |
+|:---|:---:|:---:|:---:|---:|---:|:---|
+| `0→3→7→0` | `68` (`{F3, F7}`) | `—` | `30 / 150` | `102` | `70.11` (`7→0`) | **Rejected (`G3`)**: `F3` latches $z = 1$; unwashed depot return `7→0` forbidden |
+| `0→3→7→13→0` (**`rid 3026`**) | `68` (`{F3, F7}`) | `W1` (`13`) | `30 / 150` | **140** | **15.91** (`13→0`) | **Kept (Skyline)**: unique Pareto winner in `(68, wcode=1)`; selected at $\varepsilon = 25$ |
+| `0→7→3→13→0` | `68` (`{F3, F7}`) | `W1` (`13`) | `30 / 150` | `144` | `26.60` (`7→3`) | **Pruned**: dominated by `rid 3026` ($140 < 144$ and $15.91 < 26.60$) |
+| `0→3→13→7→0` | `68` (`{F3, F7}`) | `W1` (`13`) | `30 / 150` | `184` | `31.57` (`7→0`) | **Pruned**: washing before `F7` leaves high residual (Thm. 14); dominated by `rid 3026` |
+| `0→11→9→18→0` (**`rid 64885`**) | `1280` (`{F9, F11}`) | `W6` (`18`) | `30 / 162` | **152** | **26.98** (`11→9`) | **Kept (Skyline)**: cheapest `(1280, wcode=6)` point; valid for $\varepsilon \ge 27$, excluded at $\varepsilon = 25$ |
+| `0→9→11→18→0` (**`rid 64886`**) | `1280` (`{F9, F11}`) | `W6` (`18`) | `30 / 172` | **162** | **13.27** (`18→0`) | **Kept (Skyline)**: visits red `F9` before clean `F11` (`+10` cost cuts $\omega$ by `-50.8%`); selected at $\varepsilon = 25$ |
+| `0→9→18→11→0` | `1280` (`{F9, F11}`) | `W6` (`18`) | `30 / 166` | `196` | `30.70` (`11→0`) | **Pruned**: strictly dominated by `rid 64885` ($152 < 196$ and $26.98 < 30.70$) |
+| `0→6→22→12→4→8→2→10→5→1→13→0` (**`rid 153205`**) | `2747` (`8` farms) | `W10, W1` | `30 / 364` | **304** | **25.12** (`2→10`) | **Kept (30-pt Skyline)**: achieves `(606, 25.12)` globally (`#19`), just `+0.12` over $\varepsilon = 25.0$ |
+| `0→12→22→6→4→8→2→10→5→1→13→0` (**`rid 153189`**) | `2747` (`8` farms) | `W10, W1` | `30 / 370` | **310** | **24.93** (`2→10`) | **Kept (30-pt Skyline)**: swaps `F12` before `F6` (`+6` cost) to push $\omega = 24.93 \le 25.0$; selected at $\varepsilon = 25$ |
+
+### 4.7.3 Symmetry-Broken Cover Join, Dispatch Plan at $\varepsilon = 25$, and Independent Feasibility Scope
+
+Starting from $S_0 = \emptyset$ (`cost = 0, omega = 0`), Stage C of `Algorithm 4.1` joins disjoint skyline columns strictly at the lowest uncovered farm anchor `lsb(S_bar)` so the three selected routes are explored in exactly one canonical order (`0x000 -> 0xabb -> 0xaff -> 0xfff`, avoiding all $3! = 6$ route permutations):
+
+1. **Step 1 (`mask = 0x000`, `anchor = F1`):** Extend by `rid = 153189` (`mask = 0xabb = {F1, F2, F4, F5, F6, F8, F10, F12}`, `wuse = (1, 0, 0, 1)` at `W1, W10`) $\to S_1 = \text{0xabb}$, running `(cost = 310, omega = 24.93, n_routes = 1)`.
+2. **Step 2 (`mask = 0xabb`, `anchor = F3`):** Extend by `rid = 3026` (`mask = 0x044 = {F3, F7}`, `wuse = (1, 0, 0, 0)` at `W1`) $\to S_2 = \text{0xaff}$, running `(cost = 450, omega = 24.93, wuse = (2, 0, 0, 1), n_routes = 2)` (`W1` reaches `2/2` slots).
+3. **Step 3 (`mask = 0xaff`, `anchor = F9`):** Extend by `rid = 64886` (`mask = 0x500 = {F9, F11}`, `wuse = (0, 1, 0, 0)` at `W6`) $\to S_3 = \text{0xfff} = 4095$ (all `12/12` farms covered), obtaining **`cost = 612, omega = 24.929893, wuse = (2, 1, 0, 1) <= (2, 2, 2, 2)`**.
+
+Across the complete `90`-point exact Pareto frontier (`cost` spanning `[465..1425]`, $\Omega \in [9.37, 72.59]$), filtering by $\varepsilon = 25.0$ selects breakpoint `#21` (`PARETO 612 24.929893 3 153189 3026 64886`), detailed in **Table 4.7**. Notice how tightening from $\varepsilon = 26.0$ (where `rid 153205 + rid 3026 + rid 64886` achieves `(606, 25.12)` and `rid 153205 + rid 3026 + rid 64885` achieves `(596, 26.98)`) adds `+6` cost units solely to swap `F12 -> W10 -> F6` in `Trip 1` so arc `(2 -> 10)` stays below `25.0`.
+
+Table 4.7. Complete exact `A2-Profile` dispatch plan at $\varepsilon = 25.0$ (`ch4_cg_instance`, `Exp 2B`, `notebook_baseline`, `mode = 1`), verified independently by `validate_bavrp_solution`.
+
+| Vehicle / Trip | Route ID & Mask | Exact Stop Sequence (`0 = Depot`; `1..12 = Farms`; `13, 18, 22 = W1, W6, W10`) | Load / Cap | Dur. (min) | Active Washes | Route Cost | Peak Arc Risk $\omega_r$ | Independent Verification |
+|:---|:---:|:---|---:|---:|:---:|---:|---:|:---:|
+| **Truck 1 / Trip 1** | `rid 153189` (`0xabb`) | `0→12→22→6→4→8→2→10→5→1→13→0` | `30 / 40` | `370` | `2` (`W10, W1`) | `310` | **24.93** (`2→10`) | `PASS` |
+| **Truck 2 / Trip 1** | `rid 3026` (`0x044`) | `0→3→7→13→0` | `30 / 40` | `150` | `1` (`W1`) | `140` | `15.91` (`13→0`) | `PASS` |
+| **Truck 3 / Trip 1** | `rid 64886` (`0x500`) | `0→9→11→18→0` | `30 / 40` | `172` | `1` (`W6`) | `162` | `13.27` (`18→0`) | `PASS` |
+| **Daily Plan Total** | **3 Routes** (`0xfff`) | **12/12 farms exact single cover**; C&D slots: `W1=2, W6=1, W8=0, W10=1` | **`90 / 120`** | `<= 370` | **4 / 8 slots** | **`612`** | **`24.93 <= 25.0`** | **`feasible = True`** |
+
+- **Exact Scope of the Independent Verification (`validate_bavrp_solution`):** Calling the zero-solver-dependency checker `validate_bavrp_solution` (`experiments/ba_vrp_benchmark/independent_validator.py`) confirms `ValidationReport(feasible=True, routing_cost=612, total_cost=612.0, omega=24.929893, violations=[])`: exact `12/12` farm coverage, single-compartment vehicle load `<= 40`, route duration `<= 800 min`, exogenous wash-station membership (`subseteq {13, 18, 20, 22}`), slot capacity `<= 2`, route wash cap `<= 2`, stateful dirty-flag reset (`z = 0` prior to `Depot 0`), and continuous contamination-memory peak risk `24.929893 <= 25.0`. Because this worked example uses the single-depot homogeneous `§5.2` reduction (`Exp 2B`), this check certifies the reduced specification only and **is not extrapolated** to multi-depot dispatch, backhaul compartments (`G4`), time-window waits (`G5`), zone-crossing caps (`G6`), `V_small` road bans (`G7`), or multi-trip reloads (`G8`), nor does a 12-farm example verify large-scale `A2-Beam-VRP` or `Evo-HGS-LNS-9C` performance (evaluated separately across `n = 8..600` in Chapter 5).
+
+### 4.7.4 Operator Mechanics Illustration for `A2-Beam-VRP` and `Evo-HGS-LNS-9C`
+
+Without solving the full instance across Tiers 2–3, two isolated operator calculations on the same routes above illustrate how `Algorithm 4.2` and `Algorithm 4.3` scale when $n > 25$:
+
+1. **One `A2-Beam-VRP` Pricing & 3-SR Cut Dual Step (`Algorithm 4.2`):** Suppose Master LP duals on the reduced-cost check are $(\pi_3, \pi_7, \mu_{13}, \sigma) = (75, 68, -4, -10)$ and one active 3-farm Subset-Row cut covers triple $T = \{F3, F7, F11\}$ with dual $\psi_T = -8 \le 0$. Because route `rid 3026` (`0 -> 3 -> 7 -> 13 -> 0`, $c_r = 140$) visits `2 >= 2` farms in $T$, `price_vrp_beam_64_cpp` subtracts $\psi_T$ upon adding the second farm (`popcount(mask & T) == 1`) inside its exact-mask bucket `(mask=68, node=7)` with zero extra state bits, yielding reduced cost $\bar{c}_r = 140 - (-10) - (75 + 68) - (-4) - (-8) = +19 > 0$ (preventing re-entry; conversely, if $(\pi_3, \pi_7) = (90, 82)$, $\bar{c}_r = -10 < 0$ enters the column pool).
+2. **One `Evo-HGS-LNS-9C` Bottleneck `Destroy & Repair` Move (`Algorithm 4.3`):** Selecting `worst_risk` destroy on `Trip 1` (`rid 153189`, bottleneck arc `2 -> 10` at $R_{2,10} = 24.93$) ejects farm `F10` into the unassigned pool `unass = [F10]` while preserving wash `W1` so `z = 0` holds before `Depot 0`; `biosecure_wash` repair (`vehicle_best_insertions`) evaluates inserting `F10` after `W1` or onto `Trip 2` (`0 -> 3 -> 7 -> 13 -> F10 -> 0`) natively in $O(1)$ C++ arc-evaluation without invoking any MILP solver.
