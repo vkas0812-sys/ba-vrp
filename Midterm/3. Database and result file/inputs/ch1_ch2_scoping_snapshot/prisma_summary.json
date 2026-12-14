@@ -1,0 +1,31 @@
+{
+  "db_streams_raw": {
+    "S1_Feed_VRP": 25,
+    "S2_Livestock_Routing": 75,
+    "S3_Vet_Epi_CD": 42,
+    "S4_CrossDomain_Risk": 29
+  },
+  "db_raw": 171,
+  "seed_raw": 19,
+  "snowball_raw": 35,
+  "seed_snowball_raw": 54,
+  "total_raw": 225,
+  "duplicates_removed": 18,
+  "total_unique": 207,
+  "excluded_total": 120,
+  "exclusion_codes": {
+    "EC1": 35,
+    "EC2": 27,
+    "EC3": 46,
+    "EC4": 12
+  },
+  "included_total": 87,
+  "primary_total": 83,
+  "role_counts": {
+    "Prior_Review": 4,
+    "Core_Feed_VRP": 13,
+    "Vet_Epi_CD_Calib": 18,
+    "CrossDomain_Risk_Benchmark": 27,
+    "Livestock_Collection_VRP": 25
+  }
+}

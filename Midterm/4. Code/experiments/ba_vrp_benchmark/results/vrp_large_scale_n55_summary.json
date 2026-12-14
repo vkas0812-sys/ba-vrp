@@ -1,0 +1,353 @@
+{
+  "calibration_n12": {
+    "Wang2023-A4": {
+      "feasible_targets": "20/20",
+      "exact_0pct_hits": "0/20",
+      "mean_gap_pct": 17.49,
+      "median_gap_pct": 18.31,
+      "max_gap_pct": 31.58,
+      "mean_time_s": 0.0
+    },
+    "Wang2023-A3": {
+      "feasible_targets": "20/20",
+      "exact_0pct_hits": "0/20",
+      "mean_gap_pct": 7.97,
+      "median_gap_pct": 6.86,
+      "max_gap_pct": 17.19,
+      "mean_time_s": 0.004
+    },
+    "NSGA2-VRP": {
+      "feasible_targets": "20/20",
+      "exact_0pct_hits": "0/20",
+      "mean_gap_pct": 5.07,
+      "median_gap_pct": 4.04,
+      "max_gap_pct": 12.9,
+      "mean_time_s": 0.206
+    },
+    "A2-Beam-VRP": {
+      "feasible_targets": "20/20",
+      "exact_0pct_hits": "17/20",
+      "mean_gap_pct": 0.28,
+      "median_gap_pct": 0.0,
+      "max_gap_pct": 3.07,
+      "mean_time_s": 0.236
+    }
+  },
+  "large_scale_cohorts": [
+    {
+      "cohort": "n35",
+      "algorithm": "Wang2023-A4",
+      "verified": "6/6",
+      "mean_hv": 0.7499,
+      "mean_pts": 4.17,
+      "ref_share_pct": 4.6,
+      "mean_cost_gap_pct": 14.84,
+      "mean_min_omega": 13.99,
+      "median_time_s": 0.007,
+      "sgm_time_s": 0.005
+    },
+    {
+      "cohort": "n35",
+      "algorithm": "Wang2023-A3",
+      "verified": "6/6",
+      "mean_hv": 0.8047,
+      "mean_pts": 4.83,
+      "ref_share_pct": 14.4,
+      "mean_cost_gap_pct": 1.73,
+      "mean_min_omega": 14.73,
+      "median_time_s": 0.095,
+      "sgm_time_s": 0.095
+    },
+    {
+      "cohort": "n35",
+      "algorithm": "NSGA2-VRP",
+      "verified": "6/6",
+      "mean_hv": 0.8133,
+      "mean_pts": 18.67,
+      "ref_share_pct": 64.6,
+      "mean_cost_gap_pct": 4.35,
+      "mean_min_omega": 12.85,
+      "median_time_s": 0.422,
+      "sgm_time_s": 0.427
+    },
+    {
+      "cohort": "n35",
+      "algorithm": "A2-Beam-VRP",
+      "verified": "6/6",
+      "mean_hv": 0.828,
+      "mean_pts": 7.17,
+      "ref_share_pct": 35.2,
+      "mean_cost_gap_pct": 0.0,
+      "mean_min_omega": 10.84,
+      "median_time_s": 18.085,
+      "sgm_time_s": 18.328
+    },
+    {
+      "cohort": "n55",
+      "algorithm": "Wang2023-A4",
+      "verified": "6/6",
+      "mean_hv": 0.7846,
+      "mean_pts": 4.17,
+      "ref_share_pct": 1.1,
+      "mean_cost_gap_pct": 9.16,
+      "mean_min_omega": 14.66,
+      "median_time_s": 0.013,
+      "sgm_time_s": 0.014
+    },
+    {
+      "cohort": "n55",
+      "algorithm": "Wang2023-A3",
+      "verified": "6/6",
+      "mean_hv": 0.821,
+      "mean_pts": 4.17,
+      "ref_share_pct": 14.9,
+      "mean_cost_gap_pct": 0.22,
+      "mean_min_omega": 14.9,
+      "median_time_s": 0.229,
+      "sgm_time_s": 0.245
+    },
+    {
+      "cohort": "n55",
+      "algorithm": "NSGA2-VRP",
+      "verified": "6/6",
+      "mean_hv": 0.8182,
+      "mean_pts": 20.67,
+      "ref_share_pct": 69.3,
+      "mean_cost_gap_pct": 3.15,
+      "mean_min_omega": 13.8,
+      "median_time_s": 0.816,
+      "sgm_time_s": 0.899
+    },
+    {
+      "cohort": "n55",
+      "algorithm": "A2-Beam-VRP",
+      "verified": "6/6",
+      "mean_hv": 0.8361,
+      "mean_pts": 6.5,
+      "ref_share_pct": 30.5,
+      "mean_cost_gap_pct": 0.0,
+      "mean_min_omega": 10.94,
+      "median_time_s": 28.45,
+      "sgm_time_s": 26.636
+    },
+    {
+      "cohort": "ALL",
+      "algorithm": "Wang2023-A4",
+      "verified": "12/12",
+      "mean_hv": 0.7673,
+      "mean_pts": 4.17,
+      "ref_share_pct": 2.8,
+      "mean_cost_gap_pct": 12.0,
+      "mean_min_omega": 14.32,
+      "median_time_s": 0.007,
+      "sgm_time_s": 0.009
+    },
+    {
+      "cohort": "ALL",
+      "algorithm": "Wang2023-A3",
+      "verified": "12/12",
+      "mean_hv": 0.8128,
+      "mean_pts": 4.5,
+      "ref_share_pct": 14.6,
+      "mean_cost_gap_pct": 0.98,
+      "mean_min_omega": 14.81,
+      "median_time_s": 0.151,
+      "sgm_time_s": 0.157
+    },
+    {
+      "cohort": "ALL",
+      "algorithm": "NSGA2-VRP",
+      "verified": "12/12",
+      "mean_hv": 0.8157,
+      "mean_pts": 19.67,
+      "ref_share_pct": 67.0,
+      "mean_cost_gap_pct": 3.75,
+      "mean_min_omega": 13.33,
+      "median_time_s": 0.596,
+      "sgm_time_s": 0.623
+    },
+    {
+      "cohort": "ALL",
+      "algorithm": "A2-Beam-VRP",
+      "verified": "12/12",
+      "mean_hv": 0.832,
+      "mean_pts": 6.83,
+      "ref_share_pct": 32.9,
+      "mean_cost_gap_pct": 0.0,
+      "mean_min_omega": 10.89,
+      "median_time_s": 22.857,
+      "sgm_time_s": 22.096
+    }
+  ],
+  "wilcoxon_all12": [
+    {
+      "metric": "Normalized Hypervolume",
+      "n": 12,
+      "comparison": "A2-Beam-VRP_vs_Wang2023-A4",
+      "wins_proposed": 12,
+      "wins_baseline": 0,
+      "ties": 0,
+      "nonzero_diffs": 12,
+      "wilcoxon_p": 0.00048828125,
+      "rank_biserial": -1.0,
+      "median_ratio_b_over_a": 0.918,
+      "iqr_ratio": [
+        0.905,
+        0.949
+      ]
+    },
+    {
+      "metric": "Normalized Hypervolume",
+      "n": 12,
+      "comparison": "A2-Beam-VRP_vs_Wang2023-A3",
+      "wins_proposed": 12,
+      "wins_baseline": 0,
+      "ties": 0,
+      "nonzero_diffs": 12,
+      "wilcoxon_p": 0.00048828125,
+      "rank_biserial": -1.0,
+      "median_ratio_b_over_a": 0.979,
+      "iqr_ratio": [
+        0.975,
+        0.982
+      ]
+    },
+    {
+      "metric": "Normalized Hypervolume",
+      "n": 12,
+      "comparison": "A2-Beam-VRP_vs_NSGA2-VRP",
+      "wins_proposed": 11,
+      "wins_baseline": 1,
+      "ties": 0,
+      "nonzero_diffs": 12,
+      "wilcoxon_p": 0.0009765625,
+      "rank_biserial": -0.9744,
+      "median_ratio_b_over_a": 0.978,
+      "iqr_ratio": [
+        0.974,
+        0.989
+      ]
+    },
+    {
+      "metric": "Best VRP Cost Gap (%)",
+      "n": 12,
+      "comparison": "A2-Beam-VRP_vs_Wang2023-A4",
+      "wins_proposed": 12,
+      "wins_baseline": 0,
+      "ties": 0,
+      "nonzero_diffs": 12,
+      "wilcoxon_p": 0.00048828125,
+      "rank_biserial": -1.0,
+      "median_ratio_b_over_a": null,
+      "iqr_ratio": null
+    },
+    {
+      "metric": "Best VRP Cost Gap (%)",
+      "n": 12,
+      "comparison": "A2-Beam-VRP_vs_Wang2023-A3",
+      "wins_proposed": 5,
+      "wins_baseline": 0,
+      "ties": 7,
+      "nonzero_diffs": 5,
+      "wilcoxon_p": 0.0625,
+      "rank_biserial": -1.0,
+      "median_ratio_b_over_a": null,
+      "iqr_ratio": null
+    },
+    {
+      "metric": "Best VRP Cost Gap (%)",
+      "n": 12,
+      "comparison": "A2-Beam-VRP_vs_NSGA2-VRP",
+      "wins_proposed": 11,
+      "wins_baseline": 0,
+      "ties": 1,
+      "nonzero_diffs": 11,
+      "wilcoxon_p": 0.0009765625,
+      "rank_biserial": -1.0,
+      "median_ratio_b_over_a": null,
+      "iqr_ratio": null
+    },
+    {
+      "metric": "Minimum Achievable Risk Omega",
+      "n": 12,
+      "comparison": "A2-Beam-VRP_vs_Wang2023-A4",
+      "wins_proposed": 12,
+      "wins_baseline": 0,
+      "ties": 0,
+      "nonzero_diffs": 12,
+      "wilcoxon_p": 0.00048828125,
+      "rank_biserial": -1.0,
+      "median_ratio_b_over_a": 1.331,
+      "iqr_ratio": [
+        1.289,
+        1.353
+      ]
+    },
+    {
+      "metric": "Minimum Achievable Risk Omega",
+      "n": 12,
+      "comparison": "A2-Beam-VRP_vs_Wang2023-A3",
+      "wins_proposed": 12,
+      "wins_baseline": 0,
+      "ties": 0,
+      "nonzero_diffs": 12,
+      "wilcoxon_p": 0.00048828125,
+      "rank_biserial": -1.0,
+      "median_ratio_b_over_a": 1.362,
+      "iqr_ratio": [
+        1.358,
+        1.37
+      ]
+    },
+    {
+      "metric": "Minimum Achievable Risk Omega",
+      "n": 12,
+      "comparison": "A2-Beam-VRP_vs_NSGA2-VRP",
+      "wins_proposed": 12,
+      "wins_baseline": 0,
+      "ties": 0,
+      "nonzero_diffs": 12,
+      "wilcoxon_p": 0.00048828125,
+      "rank_biserial": -1.0,
+      "median_ratio_b_over_a": 1.252,
+      "iqr_ratio": [
+        1.169,
+        1.274
+      ]
+    }
+  ],
+  "friedman_hv": {
+    "n": 12,
+    "k": 4,
+    "avg_ranks": {
+      "Wang2023-A4": 4.0,
+      "Wang2023-A3": 2.667,
+      "NSGA2-VRP": 2.25,
+      "A2-Beam-VRP": 1.083
+    },
+    "friedman_chi2": 31.3,
+    "friedman_p": 7.349668844628159e-07,
+    "iman_davenport_F": 73.2553,
+    "iman_davenport_p": 1.1297140451930812e-14,
+    "holm_vs_control": [
+      {
+        "vs_control": "Wang2023-A4",
+        "p_raw": 0.00048828125,
+        "holm_alpha": 0.0167,
+        "significant": true
+      },
+      {
+        "vs_control": "Wang2023-A3",
+        "p_raw": 0.00048828125,
+        "holm_alpha": 0.025,
+        "significant": true
+      },
+      {
+        "vs_control": "NSGA2-VRP",
+        "p_raw": 0.0009765625,
+        "holm_alpha": 0.05,
+        "significant": true
+      }
+    ]
+  }
+}

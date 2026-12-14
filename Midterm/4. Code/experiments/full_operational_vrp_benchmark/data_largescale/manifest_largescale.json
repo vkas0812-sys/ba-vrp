@@ -1,0 +1,2825 @@
+{
+  "schema_version": "2.0.0-pure-vrp",
+  "suite_name": "bavrp-pure-vrp-largescale-9c-late-defuzz-m50",
+  "generator_version": "2.1.0-pure-vrp-largescale",
+  "problem_type": "FIXED_STATION_PURE_BA_VRP",
+  "instance_count": 50,
+  "cohorts": {
+    "n100": 14,
+    "n200": 14,
+    "n300": 12,
+    "n400": 10
+  },
+  "splits": {
+    "train": 10,
+    "val": 10,
+    "test": 30
+  },
+  "witness_file": "witnesses_largescale.json",
+  "witness_sha256": "af90fbaa9c394f56460747be74372aa50c3aab98ec7366e39e241347c9d560e1",
+  "features_file": "../results/largescale_instance_features.csv",
+  "features_sha256": "c70991cc63d337865240f6f82198c0c5dbadd60ee709cde4b17b79666e0dc6b4",
+  "instances": [
+    {
+      "instance_id": "vrp9_n100_01",
+      "cohort": "n100",
+      "split": "train",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n100_01.json",
+      "sha256": "55a69cc2244e08d4e98a37b9516b955dfa4b8465c67d71c90be016f65f81cc6b",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 7,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 12,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4185.0,
+        "travel_cost": 2925.0,
+        "wash_cost": 1260.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          44.552151,
+          48.540143,
+          52.351453
+        ],
+        "omega_defuzz_late": 49.302405,
+        "omega_defuzz_early": 49.31654,
+        "delta_late_minus_early": -0.014135,
+        "pareto_witness_points": [
+          [
+            4185.0,
+            49.302405
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 54
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_02",
+      "cohort": "n100",
+      "split": "train",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n100_02.json",
+      "sha256": "43ab356517420e2857ba952c845a593850f68b00470327a26b1b691ef825bd4f",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 8,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 11,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4179.0,
+        "travel_cost": 2679.0,
+        "wash_cost": 1500.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.662,
+          48.339297,
+          56.128055
+        ],
+        "omega_defuzz_late": 49.897049,
+        "omega_defuzz_early": 49.966911,
+        "delta_late_minus_early": -0.069862,
+        "pareto_witness_points": [
+          [
+            4179.0,
+            49.897049
+          ],
+          [
+            8214.0,
+            48.710247
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 56
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_03",
+      "cohort": "n100",
+      "split": "train",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n100_03.json",
+      "sha256": "4db46297f89375ce52e1c72d50062f14149af45b6a957f7e8832908265f6f944",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 9,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 10,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4329.0,
+        "travel_cost": 2919.0,
+        "wash_cost": 1410.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          34.069493,
+          47.056824,
+          58.309507
+        ],
+        "omega_defuzz_late": 49.307361,
+        "omega_defuzz_early": 49.315628,
+        "delta_late_minus_early": -0.008267,
+        "pareto_witness_points": [
+          [
+            4329.0,
+            49.307361
+          ],
+          [
+            8580.0,
+            47.401808
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 54
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_04",
+      "cohort": "n100",
+      "split": "val",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n100_04.json",
+      "sha256": "1d7b102af9e3894bf7046412fa459b97e65e124734278029cd2177851869d986",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 7,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 12,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4323.0,
+        "travel_cost": 3003.0,
+        "wash_cost": 1320.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          44.971479,
+          49.084296,
+          52.923286
+        ],
+        "omega_defuzz_late": 49.852094,
+        "omega_defuzz_early": 49.873632,
+        "delta_late_minus_early": -0.021538,
+        "pareto_witness_points": [
+          [
+            4323.0,
+            49.852094
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 58
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_05",
+      "cohort": "n100",
+      "split": "val",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n100_05.json",
+      "sha256": "2de7be44b62a3483a9305d69a1f64f4dedfb4ab3b860d05f5e49d8809bbd58bf",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 8,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 11,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4258.0,
+        "travel_cost": 2788.0,
+        "wash_cost": 1470.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.283062,
+          48.048132,
+          55.958639
+        ],
+        "omega_defuzz_late": 49.630234,
+        "omega_defuzz_early": 49.697461,
+        "delta_late_minus_early": -0.067228,
+        "pareto_witness_points": [
+          [
+            4258.0,
+            49.630234
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 54
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_06",
+      "cohort": "n100",
+      "split": "val",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n100_06.json",
+      "sha256": "7fb9d455e8ae82f7b59e146cfd5228fc647ab00496dcd7585e0dc258d6578921",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 9,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 10,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4659.0,
+        "travel_cost": 3189.0,
+        "wash_cost": 1470.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          34.433353,
+          47.571795,
+          59.384209
+        ],
+        "omega_defuzz_late": 49.934278,
+        "omega_defuzz_early": 50.104634,
+        "delta_late_minus_early": -0.170356,
+        "pareto_witness_points": [
+          [
+            4659.0,
+            49.934278
+          ],
+          [
+            10979.0,
+            49.893418
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 57
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_07",
+      "cohort": "n100",
+      "split": "test",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n100_07.json",
+      "sha256": "7d9e882f61fa2cb647dc307c195197911656f23de1f1ce7ac3651001afd53f84",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 7,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 12,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4555.0,
+        "travel_cost": 3265.0,
+        "wash_cost": 1290.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          44.688106,
+          48.657283,
+          52.50171
+        ],
+        "omega_defuzz_late": 49.426169,
+        "omega_defuzz_early": 49.430299,
+        "delta_late_minus_early": -0.004131,
+        "pareto_witness_points": [
+          [
+            4555.0,
+            49.426169
+          ],
+          [
+            8674.0,
+            48.141458
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 58
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_08",
+      "cohort": "n100",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n100_08.json",
+      "sha256": "b4df701c7ce3ae47590c6c7a6efea8282905ee860236aea33bfefa250d08ebf7",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 8,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 11,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4320.0,
+        "travel_cost": 2910.0,
+        "wash_cost": 1410.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          40.083941,
+          48.231858,
+          56.020281
+        ],
+        "omega_defuzz_late": 49.789542,
+        "omega_defuzz_early": 49.859478,
+        "delta_late_minus_early": -0.069936,
+        "pareto_witness_points": [
+          [
+            4320.0,
+            49.789542
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 54
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_09",
+      "cohort": "n100",
+      "split": "test",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n100_09.json",
+      "sha256": "feb9e15a904ecc69ff293b267a8fa8118b99f9d8f7f7d2c803e855fad7e26bc9",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 9,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 10,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4931.0,
+        "travel_cost": 3431.0,
+        "wash_cost": 1500.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          34.3925,
+          47.628583,
+          58.882146
+        ],
+        "omega_defuzz_late": 49.879296,
+        "omega_defuzz_early": 49.93842,
+        "delta_late_minus_early": -0.059124,
+        "pareto_witness_points": [
+          [
+            4931.0,
+            49.879296
+          ],
+          [
+            8957.0,
+            47.975359
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 57
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_10",
+      "cohort": "n100",
+      "split": "test",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n100_10.json",
+      "sha256": "efcfc20512a2372b89b4f408575f0faa5c4773e222f9175bc7ef72de87b77a56",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 7,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 12,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4265.0,
+        "travel_cost": 3005.0,
+        "wash_cost": 1260.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.142106,
+          49.125532,
+          52.936698
+        ],
+        "omega_defuzz_late": 49.887765,
+        "omega_defuzz_early": 49.901546,
+        "delta_late_minus_early": -0.013781,
+        "pareto_witness_points": [
+          [
+            4265.0,
+            49.887765
+          ],
+          [
+            8577.0,
+            47.603438
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 52
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_11",
+      "cohort": "n100",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n100_11.json",
+      "sha256": "63476c929c0768afceb2a128a446c8850354eb2199a3a6f95239cd1274a57434",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 8,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 11,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4167.0,
+        "travel_cost": 2787.0,
+        "wash_cost": 1380.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          40.260278,
+          48.329241,
+          56.129946
+        ],
+        "omega_defuzz_late": 49.889382,
+        "omega_defuzz_early": 49.959361,
+        "delta_late_minus_early": -0.069979,
+        "pareto_witness_points": [
+          [
+            4167.0,
+            49.889382
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 57
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_12",
+      "cohort": "n100",
+      "split": "test",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n100_12.json",
+      "sha256": "1f0a6b80aa9af6f6c2fed65838250fc02cd82abd16cd3481a4293fe860d9d6a2",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 9,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 10,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4756.0,
+        "travel_cost": 3226.0,
+        "wash_cost": 1530.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          34.304755,
+          47.41755,
+          59.03429
+        ],
+        "omega_defuzz_late": 49.740898,
+        "omega_defuzz_early": 49.799116,
+        "delta_late_minus_early": -0.058218,
+        "pareto_witness_points": [
+          [
+            4756.0,
+            49.740898
+          ],
+          [
+            9170.0,
+            46.566362
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 56
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_13",
+      "cohort": "n100",
+      "split": "test",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n100_13.json",
+      "sha256": "88c631a1ef7fe60c081e32411f28007ac1070ba73e49d16ab5315dea72549d61",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 7,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 12,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4441.0,
+        "travel_cost": 3091.0,
+        "wash_cost": 1350.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          44.948939,
+          48.978348,
+          52.834124
+        ],
+        "omega_defuzz_late": 49.749503,
+        "omega_defuzz_early": 49.763394,
+        "delta_late_minus_early": -0.013891,
+        "pareto_witness_points": [
+          [
+            4441.0,
+            49.749503
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 56
+      }
+    },
+    {
+      "instance_id": "vrp9_n100_14",
+      "cohort": "n100",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n100_14.json",
+      "sha256": "306de024d7c0f5002d4c0e3702b4a9192d87fb61fab8224e4d88d6ed7f5c9efa",
+      "n_depots": 4,
+      "n_farms": 100,
+      "n_ws": 14,
+      "n_active_ws": 8,
+      "active_stations": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111
+      ],
+      "n_vehicles": 28,
+      "ws_cap": 11,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 4216.0,
+        "travel_cost": 2746.0,
+        "wash_cost": 1470.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.001162,
+          47.606042,
+          55.355472
+        ],
+        "omega_defuzz_late": 49.155928,
+        "omega_defuzz_early": 49.223184,
+        "delta_late_minus_early": -0.067256,
+        "pareto_witness_points": [
+          [
+            4216.0,
+            49.155928
+          ],
+          [
+            8726.0,
+            43.403976
+          ]
+        ],
+        "active_vehicles": 21,
+        "total_trips": 54
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_01",
+      "cohort": "n200",
+      "split": "train",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n200_01.json",
+      "sha256": "14f26912ff2036fb3687b0de084339869235f700eb76eefeafe5f580fe59c558",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 9,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 19,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 8529.0,
+        "travel_cost": 5889.0,
+        "wash_cost": 2640.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.186256,
+          49.190676,
+          53.020785
+        ],
+        "omega_defuzz_late": 49.956697,
+        "omega_defuzz_early": 49.970642,
+        "delta_late_minus_early": -0.013945,
+        "pareto_witness_points": [
+          [
+            8529.0,
+            49.956697
+          ],
+          [
+            17225.0,
+            48.478581
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 112
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_02",
+      "cohort": "n200",
+      "split": "train",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n200_02.json",
+      "sha256": "a5ed2358498580f476a65219ffeada3bca4f0b2e125ceb03c087be159d1b3dcf",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 10,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 17,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 8738.0,
+        "travel_cost": 5648.0,
+        "wash_cost": 3090.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.718277,
+          48.022053,
+          55.71209
+        ],
+        "omega_defuzz_late": 49.560061,
+        "omega_defuzz_early": 49.589565,
+        "delta_late_minus_early": -0.029505,
+        "pareto_witness_points": [
+          [
+            8738.0,
+            49.560061
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 113
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_03",
+      "cohort": "n200",
+      "split": "train",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n200_03.json",
+      "sha256": "b344e7f27cc4797d57792fb4f72832f6c9200904316b9788aa5102a08a8206f8",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 11,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 16,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 9192.0,
+        "travel_cost": 6222.0,
+        "wash_cost": 2970.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          34.676244,
+          47.865044,
+          58.39607
+        ],
+        "omega_defuzz_late": 49.971249,
+        "omega_defuzz_early": 50.162924,
+        "delta_late_minus_early": -0.191674,
+        "pareto_witness_points": [
+          [
+            9192.0,
+            49.971249
+          ],
+          [
+            17789.0,
+            48.997248
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 109
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_04",
+      "cohort": "n200",
+      "split": "val",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n200_04.json",
+      "sha256": "ad1b18bea0b46cdda3ffa4e15ceeaf25859f95825d356230acf66deab8c282ab",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 9,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 19,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 8957.0,
+        "travel_cost": 6227.0,
+        "wash_cost": 2730.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.069511,
+          49.06392,
+          52.884534
+        ],
+        "omega_defuzz_late": 49.828043,
+        "omega_defuzz_early": 49.841946,
+        "delta_late_minus_early": -0.013904,
+        "pareto_witness_points": [
+          [
+            8957.0,
+            49.828043
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 113
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_05",
+      "cohort": "n200",
+      "split": "val",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n200_05.json",
+      "sha256": "5686164036cc2c2c520dfb3c0e688305649fef74e49cc7b49b47b28344c3c999",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 10,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 17,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 8903.0,
+        "travel_cost": 5903.0,
+        "wash_cost": 3000.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          40.010431,
+          48.335784,
+          56.134981
+        ],
+        "omega_defuzz_late": 49.895624,
+        "omega_defuzz_early": 49.965385,
+        "delta_late_minus_early": -0.069762,
+        "pareto_witness_points": [
+          [
+            8903.0,
+            49.895624
+          ],
+          [
+            16856.0,
+            49.267478
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 111
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_06",
+      "cohort": "n200",
+      "split": "val",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n200_06.json",
+      "sha256": "8c9a55ef803d5f7b8de832bd53465678c6a0e62e81dd405c182a7ba99c84c7c3",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 11,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 16,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 9142.0,
+        "travel_cost": 6112.0,
+        "wash_cost": 3030.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          34.700725,
+          46.593234,
+          57.773461
+        ],
+        "omega_defuzz_late": 48.829279,
+        "omega_defuzz_early": 48.984141,
+        "delta_late_minus_early": -0.154861,
+        "pareto_witness_points": [
+          [
+            9142.0,
+            48.829279
+          ],
+          [
+            17435.0,
+            48.425424
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 112
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_07",
+      "cohort": "n200",
+      "split": "test",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n200_07.json",
+      "sha256": "3dc2a4a33105b5612857c000e87da4bb7401960d5d3c00769b725738285f576c",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 9,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 19,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 9074.0,
+        "travel_cost": 6284.0,
+        "wash_cost": 2790.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.33842,
+          49.187643,
+          53.061392
+        ],
+        "omega_defuzz_late": 49.962393,
+        "omega_defuzz_early": 49.976654,
+        "delta_late_minus_early": -0.014261,
+        "pareto_witness_points": [
+          [
+            9074.0,
+            49.962393
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 112
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_08",
+      "cohort": "n200",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n200_08.json",
+      "sha256": "108415a991617ea274abb3fa86d85512180fb42bf659192433f0f41d2a05beda",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 10,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 17,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 8746.0,
+        "travel_cost": 5656.0,
+        "wash_cost": 3090.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.530139,
+          48.176823,
+          55.940275
+        ],
+        "omega_defuzz_late": 49.729514,
+        "omega_defuzz_early": 49.798951,
+        "delta_late_minus_early": -0.069438,
+        "pareto_witness_points": [
+          [
+            8746.0,
+            49.729514
+          ],
+          [
+            16399.0,
+            48.342949
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 112
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_09",
+      "cohort": "n200",
+      "split": "test",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n200_09.json",
+      "sha256": "009f407994d6c2aa8cfbfa655217ad1bbef2eaa520629d0eda64ab1bcec0ecaf",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 11,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 16,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 9412.0,
+        "travel_cost": 6352.0,
+        "wash_cost": 3060.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          33.395941,
+          47.11519,
+          58.980759
+        ],
+        "omega_defuzz_late": 49.488303,
+        "omega_defuzz_early": 49.635047,
+        "delta_late_minus_early": -0.146743,
+        "pareto_witness_points": [
+          [
+            9412.0,
+            49.488303
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 112
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_10",
+      "cohort": "n200",
+      "split": "test",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n200_10.json",
+      "sha256": "c4ce23235e6a6bc1f2230ce5e20f2d8992ae4ac2368ce6b3512d07f79b8b102f",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 9,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 19,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 8909.0,
+        "travel_cost": 6209.0,
+        "wash_cost": 2700.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.185695,
+          49.225958,
+          53.048052
+        ],
+        "omega_defuzz_late": 49.990377,
+        "omega_defuzz_early": 50.011432,
+        "delta_late_minus_early": -0.021055,
+        "pareto_witness_points": [
+          [
+            8909.0,
+            49.990377
+          ],
+          [
+            17459.0,
+            46.284072
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 113
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_11",
+      "cohort": "n200",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n200_11.json",
+      "sha256": "904396881915e68e2153c004d789a6d4e3d581efdea6457d936f99463cf5e17f",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 10,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 17,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 8200.0,
+        "travel_cost": 5290.0,
+        "wash_cost": 2910.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.642144,
+          48.334007,
+          56.157924
+        ],
+        "omega_defuzz_late": 49.89879,
+        "omega_defuzz_early": 49.967967,
+        "delta_late_minus_early": -0.069177,
+        "pareto_witness_points": [
+          [
+            8200.0,
+            49.89879
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 115
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_12",
+      "cohort": "n200",
+      "split": "test",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n200_12.json",
+      "sha256": "a3717acc3edd8746f623b857ee99579726a5d158fc61afbfc8a3893c95f81858",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 11,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 16,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 8862.0,
+        "travel_cost": 5892.0,
+        "wash_cost": 2970.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          33.567854,
+          47.600885,
+          59.440595
+        ],
+        "omega_defuzz_late": 49.968827,
+        "omega_defuzz_early": 50.139772,
+        "delta_late_minus_early": -0.170945,
+        "pareto_witness_points": [
+          [
+            8862.0,
+            49.968827
+          ],
+          [
+            16457.0,
+            49.354283
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 115
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_13",
+      "cohort": "n200",
+      "split": "test",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n200_13.json",
+      "sha256": "662825786f0c7359cb9883ed86a8f8f3d90cb817885dad918aa269c484fe1a61",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 9,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 19,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 8051.0,
+        "travel_cost": 5621.0,
+        "wash_cost": 2430.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.153548,
+          49.141432,
+          52.959593
+        ],
+        "omega_defuzz_late": 49.905064,
+        "omega_defuzz_early": 49.918642,
+        "delta_late_minus_early": -0.013578,
+        "pareto_witness_points": [
+          [
+            8051.0,
+            49.905064
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 110
+      }
+    },
+    {
+      "instance_id": "vrp9_n200_14",
+      "cohort": "n200",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n200_14.json",
+      "sha256": "3f239b825c1e4329d51356daf0fdc2a8785740265968f3c7c9b93c38489d9c6a",
+      "n_depots": 4,
+      "n_farms": 200,
+      "n_ws": 18,
+      "n_active_ws": 10,
+      "active_stations": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213
+      ],
+      "n_vehicles": 54,
+      "ws_cap": 17,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 8781.0,
+        "travel_cost": 5811.0,
+        "wash_cost": 2970.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.887309,
+          48.41799,
+          56.227522
+        ],
+        "omega_defuzz_late": 49.979896,
+        "omega_defuzz_early": 50.049923,
+        "delta_late_minus_early": -0.070026,
+        "pareto_witness_points": [
+          [
+            8781.0,
+            49.979896
+          ],
+          [
+            16776.0,
+            49.175269
+          ]
+        ],
+        "active_vehicles": 40,
+        "total_trips": 113
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_01",
+      "cohort": "n300",
+      "split": "train",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n300_01.json",
+      "sha256": "b9d04a52f0aff8d14e41e95fd506de754d619466c943f4b5e3aad33fcc8df3db",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 11,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 23,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 12297.0,
+        "travel_cost": 8157.0,
+        "wash_cost": 4140.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          44.828821,
+          48.726701,
+          52.534933
+        ],
+        "omega_defuzz_late": 49.488347,
+        "omega_defuzz_early": 49.509729,
+        "delta_late_minus_early": -0.021382,
+        "pareto_witness_points": [
+          [
+            12297.0,
+            49.488347
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 165
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_02",
+      "cohort": "n300",
+      "split": "train",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n300_02.json",
+      "sha256": "10bc0a75813547e9e32c229eb3b3431304e31a21f82ce9c248481ceea390f5d3",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 12,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 21,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 12710.0,
+        "travel_cost": 8420.0,
+        "wash_cost": 4290.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          41.052195,
+          48.414612,
+          56.247391
+        ],
+        "omega_defuzz_late": 49.981168,
+        "omega_defuzz_early": 50.051076,
+        "delta_late_minus_early": -0.069908,
+        "pareto_witness_points": [
+          [
+            12710.0,
+            49.981168
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 164
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_03",
+      "cohort": "n300",
+      "split": "val",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n300_03.json",
+      "sha256": "a16f10cdb33414c3c3bee2636724515258d2f4e8d2d8d737ff9a6c91af4f04ee",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 13,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        317
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 20,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 13839.0,
+        "travel_cost": 9129.0,
+        "wash_cost": 4710.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          33.797794,
+          47.484539,
+          59.294938
+        ],
+        "omega_defuzz_late": 49.846619,
+        "omega_defuzz_early": 50.017501,
+        "delta_late_minus_early": -0.170882,
+        "pareto_witness_points": [
+          [
+            13839.0,
+            49.846619
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 169
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_04",
+      "cohort": "n300",
+      "split": "val",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n300_04.json",
+      "sha256": "43fd1bf73076e971890736a34028569753be31a3f7f66840301a622c432f64ec",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 11,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 23,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 12163.0,
+        "travel_cost": 8113.0,
+        "wash_cost": 4050.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          44.800798,
+          48.767851,
+          52.558154
+        ],
+        "omega_defuzz_late": 49.525911,
+        "omega_defuzz_early": 49.540051,
+        "delta_late_minus_early": -0.01414,
+        "pareto_witness_points": [
+          [
+            12163.0,
+            49.525911
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 170
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_05",
+      "cohort": "n300",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n300_05.json",
+      "sha256": "d41782b0bd593ebda2e66567ac45d311c4c718111da3d838c297cc5433b2d702",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 12,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 21,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 13065.0,
+        "travel_cost": 8595.0,
+        "wash_cost": 4470.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.740678,
+          48.431398,
+          56.236002
+        ],
+        "omega_defuzz_late": 49.992319,
+        "omega_defuzz_early": 50.062495,
+        "delta_late_minus_early": -0.070176,
+        "pareto_witness_points": [
+          [
+            13065.0,
+            49.992319
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 164
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_06",
+      "cohort": "n300",
+      "split": "test",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n300_06.json",
+      "sha256": "56ca5658caf3a1cbff79b574fd54f0130ea071f3a60a3691d1b2e6c05f4f8945",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 13,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        317
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 20,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 13324.0,
+        "travel_cost": 8884.0,
+        "wash_cost": 4440.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          33.351213,
+          47.332656,
+          59.171397
+        ],
+        "omega_defuzz_late": 49.700404,
+        "omega_defuzz_early": 49.86732,
+        "delta_late_minus_early": -0.166915,
+        "pareto_witness_points": [
+          [
+            13324.0,
+            49.700404
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 164
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_07",
+      "cohort": "n300",
+      "split": "test",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n300_07.json",
+      "sha256": "2593ad95b373ef1d9dfe1e3af97ea7569cf4db758c242875bdbd9571cb4f871f",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 11,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 23,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 12077.0,
+        "travel_cost": 7997.0,
+        "wash_cost": 4080.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.14712,
+          49.13219,
+          52.940877
+        ],
+        "omega_defuzz_late": 49.893927,
+        "omega_defuzz_early": 49.908038,
+        "delta_late_minus_early": -0.014111,
+        "pareto_witness_points": [
+          [
+            12077.0,
+            49.893927
+          ],
+          [
+            23957.0,
+            49.596568
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 163
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_08",
+      "cohort": "n300",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n300_08.json",
+      "sha256": "1eb0be973b30a67ef8f47db55a707d9205aadf0f42b60f5813c0a9317a1c1639",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 12,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 21,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 12372.0,
+        "travel_cost": 8022.0,
+        "wash_cost": 4350.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          40.069084,
+          48.335886,
+          56.142892
+        ],
+        "omega_defuzz_late": 49.897288,
+        "omega_defuzz_early": 49.966885,
+        "delta_late_minus_early": -0.069597,
+        "pareto_witness_points": [
+          [
+            12372.0,
+            49.897288
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 167
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_09",
+      "cohort": "n300",
+      "split": "test",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n300_09.json",
+      "sha256": "54db8e2f7e6f701f3ded2ecd113588d409cedded7801e7e94052b47f6e08b5cf",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 13,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        317
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 20,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 13130.0,
+        "travel_cost": 8600.0,
+        "wash_cost": 4530.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          35.912028,
+          47.594242,
+          58.725571
+        ],
+        "omega_defuzz_late": 49.820508,
+        "omega_defuzz_early": 49.89168,
+        "delta_late_minus_early": -0.071171,
+        "pareto_witness_points": [
+          [
+            13130.0,
+            49.820508
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 166
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_10",
+      "cohort": "n300",
+      "split": "test",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n300_10.json",
+      "sha256": "98f458c58e148dee9fd53d6ea862c36a36e774a55532997ceabec17fb87286fb",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 11,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 23,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 12191.0,
+        "travel_cost": 8141.0,
+        "wash_cost": 4050.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.00856,
+          48.686191,
+          52.483652
+        ],
+        "omega_defuzz_late": 49.445683,
+        "omega_defuzz_early": 49.459994,
+        "delta_late_minus_early": -0.014311,
+        "pareto_witness_points": [
+          [
+            12191.0,
+            49.445683
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 165
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_11",
+      "cohort": "n300",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n300_11.json",
+      "sha256": "9923d3afbd6b0d6c772405bf3cdd4e88d8cf3ac4e36dc9244345b65f5d324fff",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 12,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 21,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 12846.0,
+        "travel_cost": 8436.0,
+        "wash_cost": 4410.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.829665,
+          48.189551,
+          55.979008
+        ],
+        "omega_defuzz_late": 49.747442,
+        "omega_defuzz_early": 49.816805,
+        "delta_late_minus_early": -0.069363,
+        "pareto_witness_points": [
+          [
+            12846.0,
+            49.747442
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 170
+      }
+    },
+    {
+      "instance_id": "vrp9_n300_12",
+      "cohort": "n300",
+      "split": "test",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n300_12.json",
+      "sha256": "dd9558675e1b312f8572490f570f271158a81c9194391f6cd309acf1d772f383",
+      "n_depots": 5,
+      "n_farms": 300,
+      "n_ws": 22,
+      "n_active_ws": 13,
+      "active_stations": [
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        317
+      ],
+      "n_vehicles": 80,
+      "ws_cap": 20,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 12132.0,
+        "travel_cost": 7752.0,
+        "wash_cost": 4380.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          33.442269,
+          47.386416,
+          59.16875
+        ],
+        "omega_defuzz_late": 49.742883,
+        "omega_defuzz_early": 49.91125,
+        "delta_late_minus_early": -0.168367,
+        "pareto_witness_points": [
+          [
+            12132.0,
+            49.742883
+          ]
+        ],
+        "active_vehicles": 60,
+        "total_trips": 166
+      }
+    },
+    {
+      "instance_id": "vrp9_n400_01",
+      "cohort": "n400",
+      "split": "train",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n400_01.json",
+      "sha256": "57eee4691c9ca1f9446a666498a0fa342560b01950ebe29115896a848342c7ed",
+      "n_depots": 5,
+      "n_farms": 400,
+      "n_ws": 26,
+      "n_active_ws": 13,
+      "active_stations": [
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417
+      ],
+      "n_vehicles": 106,
+      "ws_cap": 26,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 16182.0,
+        "travel_cost": 10782.0,
+        "wash_cost": 5400.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.866168,
+          49.115843,
+          52.93004
+        ],
+        "omega_defuzz_late": 49.878682,
+        "omega_defuzz_early": 49.884402,
+        "delta_late_minus_early": -0.00572,
+        "pareto_witness_points": [
+          [
+            16182.0,
+            49.878682
+          ]
+        ],
+        "active_vehicles": 80,
+        "total_trips": 223
+      }
+    },
+    {
+      "instance_id": "vrp9_n400_02",
+      "cohort": "n400",
+      "split": "train",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n400_02.json",
+      "sha256": "9bb8c360c9f79dcdb1e989017917745ce84b7ed954a0f3c0040c2881a9b5d8d5",
+      "n_depots": 5,
+      "n_farms": 400,
+      "n_ws": 26,
+      "n_active_ws": 14,
+      "active_stations": [
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418
+      ],
+      "n_vehicles": 106,
+      "ws_cap": 24,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 17017.0,
+        "travel_cost": 10987.0,
+        "wash_cost": 6030.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.831867,
+          48.381509,
+          56.180084
+        ],
+        "omega_defuzz_late": 49.941224,
+        "omega_defuzz_early": 50.011319,
+        "delta_late_minus_early": -0.070096,
+        "pareto_witness_points": [
+          [
+            17017.0,
+            49.941224
+          ]
+        ],
+        "active_vehicles": 80,
+        "total_trips": 222
+      }
+    },
+    {
+      "instance_id": "vrp9_n400_03",
+      "cohort": "n400",
+      "split": "val",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n400_03.json",
+      "sha256": "4103f01c9cdb5dadf10412c16acee2b75ee59940fc753e716d6f7ce2ada9d858",
+      "n_depots": 5,
+      "n_farms": 400,
+      "n_ws": 26,
+      "n_active_ws": 15,
+      "active_stations": [
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418,
+        419
+      ],
+      "n_vehicles": 106,
+      "ws_cap": 23,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 16720.0,
+        "travel_cost": 10750.0,
+        "wash_cost": 5970.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          34.455237,
+          47.648187,
+          59.395685
+        ],
+        "omega_defuzz_late": 49.997687,
+        "omega_defuzz_early": 50.115279,
+        "delta_late_minus_early": -0.117592,
+        "pareto_witness_points": [
+          [
+            16720.0,
+            49.997687
+          ]
+        ],
+        "active_vehicles": 80,
+        "total_trips": 220
+      }
+    },
+    {
+      "instance_id": "vrp9_n400_04",
+      "cohort": "n400",
+      "split": "val",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n400_04.json",
+      "sha256": "7ca57f55a3dcf170bc38eaa73ebba3cb3dc1b25bc1eaa438e9c38c3483407082",
+      "n_depots": 5,
+      "n_farms": 400,
+      "n_ws": 26,
+      "n_active_ws": 13,
+      "active_stations": [
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417
+      ],
+      "n_vehicles": 106,
+      "ws_cap": 26,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 16377.0,
+        "travel_cost": 10977.0,
+        "wash_cost": 5400.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.487074,
+          49.2389,
+          53.022038
+        ],
+        "omega_defuzz_late": 49.995527,
+        "omega_defuzz_early": 49.966753,
+        "delta_late_minus_early": 0.028774,
+        "pareto_witness_points": [
+          [
+            16377.0,
+            49.995527
+          ]
+        ],
+        "active_vehicles": 80,
+        "total_trips": 227
+      }
+    },
+    {
+      "instance_id": "vrp9_n400_05",
+      "cohort": "n400",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n400_05.json",
+      "sha256": "08f8ba977e2234df0fdfdbfeb5e8e83efc0d59f21ecb4d74b4c17954f416ef80",
+      "n_depots": 5,
+      "n_farms": 400,
+      "n_ws": 26,
+      "n_active_ws": 14,
+      "active_stations": [
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418
+      ],
+      "n_vehicles": 106,
+      "ws_cap": 24,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 16508.0,
+        "travel_cost": 10598.0,
+        "wash_cost": 5910.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          40.106875,
+          48.431106,
+          55.843987
+        ],
+        "omega_defuzz_late": 49.913682,
+        "omega_defuzz_early": 49.985381,
+        "delta_late_minus_early": -0.071699,
+        "pareto_witness_points": [
+          [
+            16508.0,
+            49.913682
+          ]
+        ],
+        "active_vehicles": 80,
+        "total_trips": 225
+      }
+    },
+    {
+      "instance_id": "vrp9_n400_06",
+      "cohort": "n400",
+      "split": "test",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n400_06.json",
+      "sha256": "a71ed3497f68055eaa3fa09e151b1cb892932c5c1814e7f23c8527ac061507a0",
+      "n_depots": 5,
+      "n_farms": 400,
+      "n_ws": 26,
+      "n_active_ws": 15,
+      "active_stations": [
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418,
+        419
+      ],
+      "n_vehicles": 106,
+      "ws_cap": 23,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 17317.0,
+        "travel_cost": 11317.0,
+        "wash_cost": 6000.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          35.535729,
+          47.587315,
+          59.4728
+        ],
+        "omega_defuzz_late": 49.964412,
+        "omega_defuzz_early": 50.128474,
+        "delta_late_minus_early": -0.164062,
+        "pareto_witness_points": [
+          [
+            17317.0,
+            49.964412
+          ]
+        ],
+        "active_vehicles": 80,
+        "total_trips": 224
+      }
+    },
+    {
+      "instance_id": "vrp9_n400_07",
+      "cohort": "n400",
+      "split": "test",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n400_07.json",
+      "sha256": "1a67a829ad3cf50889e90028853661106b1f2cada728da710f57a39d04c11ea6",
+      "n_depots": 5,
+      "n_farms": 400,
+      "n_ws": 26,
+      "n_active_ws": 13,
+      "active_stations": [
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417
+      ],
+      "n_vehicles": 106,
+      "ws_cap": 26,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 16212.0,
+        "travel_cost": 10722.0,
+        "wash_cost": 5490.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.790834,
+          49.156969,
+          53.119929
+        ],
+        "omega_defuzz_late": 49.949561,
+        "omega_defuzz_early": 49.967899,
+        "delta_late_minus_early": -0.018338,
+        "pareto_witness_points": [
+          [
+            16212.0,
+            49.949561
+          ]
+        ],
+        "active_vehicles": 80,
+        "total_trips": 222
+      }
+    },
+    {
+      "instance_id": "vrp9_n400_08",
+      "cohort": "n400",
+      "split": "test",
+      "layout": "clustered",
+      "fuzzy_regime": "moderate_epistemic",
+      "file": "vrp9_n400_08.json",
+      "sha256": "e3a2f6386add340e430ab86278566ac37a37086a7a6f02671f6eace85225dbb4",
+      "n_depots": 5,
+      "n_farms": 400,
+      "n_ws": 26,
+      "n_active_ws": 14,
+      "active_stations": [
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418
+      ],
+      "n_vehicles": 106,
+      "ws_cap": 24,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 16959.0,
+        "travel_cost": 10959.0,
+        "wash_cost": 6000.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          39.740168,
+          48.056424,
+          55.501713
+        ],
+        "omega_defuzz_late": 49.545482,
+        "omega_defuzz_early": 49.615057,
+        "delta_late_minus_early": -0.069575,
+        "pareto_witness_points": [
+          [
+            16959.0,
+            49.545482
+          ]
+        ],
+        "active_vehicles": 80,
+        "total_trips": 224
+      }
+    },
+    {
+      "instance_id": "vrp9_n400_09",
+      "cohort": "n400",
+      "split": "test",
+      "layout": "mixed",
+      "fuzzy_regime": "high_conflict_svns",
+      "file": "vrp9_n400_09.json",
+      "sha256": "d68e9292fb7b89404ed0ab11e57493153ef3edf13635d5de66ae88e65c16beb0",
+      "n_depots": 5,
+      "n_farms": 400,
+      "n_ws": 26,
+      "n_active_ws": 15,
+      "active_stations": [
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418,
+        419
+      ],
+      "n_vehicles": 106,
+      "ws_cap": 23,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 17041.0,
+        "travel_cost": 10921.0,
+        "wash_cost": 6120.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          33.581383,
+          47.607728,
+          59.440858
+        ],
+        "omega_defuzz_late": 49.974354,
+        "omega_defuzz_early": 50.145274,
+        "delta_late_minus_early": -0.17092,
+        "pareto_witness_points": [
+          [
+            17041.0,
+            49.974354
+          ]
+        ],
+        "active_vehicles": 80,
+        "total_trips": 223
+      }
+    },
+    {
+      "instance_id": "vrp9_n400_10",
+      "cohort": "n400",
+      "split": "test",
+      "layout": "uniform",
+      "fuzzy_regime": "consensus_low_spread",
+      "file": "vrp9_n400_10.json",
+      "sha256": "4666853b3b90c20574568eeb3325792061a56d38417ba6ab3f3690b9a7e1f6ce",
+      "n_depots": 5,
+      "n_farms": 400,
+      "n_ws": 26,
+      "n_active_ws": 13,
+      "active_stations": [
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417
+      ],
+      "n_vehicles": 106,
+      "ws_cap": 26,
+      "witness_validation": {
+        "eps": 50.0,
+        "alpha": 0.8,
+        "defuzz_method": "right_alpha_cut",
+        "defuzz_timing": "late",
+        "feasible": true,
+        "total_cost": 15855.0,
+        "travel_cost": 10515.0,
+        "wash_cost": 5340.0,
+        "fleet_fixed_cost": 0.0,
+        "omega_tfn": [
+          45.069736,
+          49.065176,
+          52.884799
+        ],
+        "omega_defuzz_late": 49.8291,
+        "omega_defuzz_early": 49.842662,
+        "delta_late_minus_early": -0.013562,
+        "pareto_witness_points": [
+          [
+            15855.0,
+            49.8291
+          ]
+        ],
+        "active_vehicles": 80,
+        "total_trips": 221
+      }
+    }
+  ]
+}

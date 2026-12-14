@@ -262,7 +262,11 @@ def _load_git_index(repo_root: Path | None) -> tuple[list[str], dict[str, list[s
     )
     if proc.returncode != 0:
         return [], {}
-    files = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+    files = [
+        line.strip()
+        for line in proc.stdout.splitlines()
+        if line.strip() and not line.strip().startswith("Midterm/")
+    ]
     by_base: dict[str, list[str]] = defaultdict(list)
     for rel in files:
         by_base[Path(rel).name].append(rel)

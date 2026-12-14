@@ -595,9 +595,10 @@ def build_midterm_bundle(
     proposal_ppt_path: Path | None = None,
     source_commit: str | None = None,
     zip_name: str | None = None,
+    zip_out_path: Path | None = None,
     overwrite: bool = True,
 ) -> ZipAuditReport:
-    """Assemble ``<out_dir>/Midterm/`` and ``<out_dir>/<zip_name>``, then verify the ZIP."""
+    """Assemble ``<out_dir>/Midterm/`` and the verified Midterm ZIP archive."""
     if not docx_path.is_file():
         raise FileNotFoundError(f"Missing Word DOCX file: {docx_path}")
     if not word_pdf_path.is_file():
@@ -617,7 +618,8 @@ def build_midterm_bundle(
     exported_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     out_dir.mkdir(parents=True, exist_ok=True)
     midterm_dir = out_dir / "Midterm"
-    zip_path = out_dir / final_zip_name
+    zip_path = zip_out_path.resolve() if zip_out_path is not None else (out_dir / final_zip_name)
+    zip_path.parent.mkdir(parents=True, exist_ok=True)
 
     if midterm_dir.exists():
         if not overwrite:
@@ -685,6 +687,9 @@ def build_midterm_bundle(
             shutil.copy2(payload, dst)
         else:
             dst.write_bytes(payload)
+    # Keep Folder 2 visible in Git even when no repo PPTX is committed yet (excluded from ZIP)
+    if proposal_ppt_path is None:
+        (midterm_dir / MIDTERM_SUBFOLDERS[1] / ".gitkeep").write_bytes(b"")
 
     # Write ZIP directly from curated source bytes/paths so exFAT AppleDouble (`._*`) cannot leak in
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
@@ -815,6 +820,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--proposal-ppt", type=Path, default=None, help="Optional proposal PPT/PPTX slide file for Folder 2")
     parser.add_argument("--source-commit", type=str, default=None, help="Override recorded Git commit SHA")
     parser.add_argument("--zip-name", type=str, default=None, help="Override ZIP filename (default Midterm_<ID>_<Slug>.zip)")
+    parser.add_argument("--zip-out", type=Path, default=None, help="Explicit output path for the .zip archive (outside repo)")
     parser.add_argument("--report-out", type=Path, default=None, help="Optional Markdown verification report output path")
     parser.add_argument("--verify-zip", type=Path, default=None, help="Verify an existing Midterm ZIP archive and exit")
     parser.add_argument("--self-test", action="store_true", help="Run synthetic unit tests and exit")
@@ -847,6 +853,7 @@ def main() -> int:
         proposal_ppt_path=proposal_ppt,
         source_commit=commit_sha,
         zip_name=args.zip_name,
+        zip_out_path=args.zip_out,
     )
     md = render_markdown_report(report, commit_sha)
     if args.report_out is not None:

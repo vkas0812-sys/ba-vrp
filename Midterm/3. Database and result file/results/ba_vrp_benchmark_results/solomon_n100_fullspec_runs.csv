@@ -1,0 +1,19 @@
+instance_id,algorithm,pareto_pts,hv,best_cost,cost_gap_pct,min_omega,routes_at_best,trucks_at_best,multi_trip_trucks,washes_at_best,tfn_spread_at_best,runtime_s,avg_pool_cols,verified_9c
+sol_c1_n100_fullspec,Wang2023-A4-FullSpec,6,0.5567,3565,28.61,13.95,22,18,4,15,"[45.07, 68.31, 89.70]",0.077,0,PASS
+sol_c1_n100_fullspec,Wang2023-A3-FullSpec,6,0.8116,2976,7.36,13.93,21,18,3,17,"[43.67, 67.04, 89.55]",1.534,0,PASS
+sol_c1_n100_fullspec,A2-Beam-FullSpec,5,0.849,2772,0.0,17.56,23,17,5,15,"[48.05, 70.09, 89.55]",8.211,2129,PASS
+sol_c2_n100_fullspec,Wang2023-A4-FullSpec,5,0.6514,2797,28.78,13.99,15,8,5,14,"[51.64, 72.09, 89.39]",0.103,0,PASS
+sol_c2_n100_fullspec,Wang2023-A3-FullSpec,5,0.8456,2172,0.0,13.96,15,11,4,14,"[51.86, 72.16, 90.32]",2.085,0,PASS
+sol_c2_n100_fullspec,A2-Beam-FullSpec,5,0.848,2172,0.0,13.96,15,12,3,14,"[51.86, 72.16, 90.32]",2.333,823,PASS
+sol_r1_n100_fullspec,Wang2023-A4-FullSpec,2,0.0468,3202,8.21,44.42,26,26,0,18,"[47.75, 67.91, 86.42]",0.119,0,PASS
+sol_r1_n100_fullspec,Wang2023-A3-FullSpec,2,0.4183,3124,5.58,41.39,28,28,0,20,"[44.95, 66.14, 86.97]",2.197,0,PASS
+sol_r1_n100_fullspec,A2-Beam-FullSpec,2,0.5437,2959,0.0,44.42,29,28,1,17,"[48.27, 68.99, 87.10]",10.007,393,PASS
+sol_r2_n100_fullspec,Wang2023-A4-FullSpec,5,0.6763,2972,21.9,13.96,13,10,3,11,"[49.46, 69.77, 87.76]",0.106,0,PASS
+sol_r2_n100_fullspec,Wang2023-A3-FullSpec,4,0.837,2505,2.75,13.96,12,9,3,9,"[47.73, 67.96, 87.66]",1.748,0,PASS
+sol_r2_n100_fullspec,A2-Beam-FullSpec,4,0.8658,2438,0.0,13.96,12,10,2,9,"[47.75, 68.22, 87.66]",5.547,1036,PASS
+sol_rc1_n100_fullspec,Wang2023-A4-FullSpec,1,0.4427,4121,29.63,17.67,26,26,0,27,"[35.84, 55.70, 79.35]",0.11,0,PASS
+sol_rc1_n100_fullspec,Wang2023-A3-FullSpec,5,0.7626,3322,4.5,13.99,24,23,1,19,"[48.14, 69.51, 87.71]",2.428,0,PASS
+sol_rc1_n100_fullspec,A2-Beam-FullSpec,6,0.8691,3179,0.0,14.0,22,21,1,18,"[48.14, 69.51, 87.71]",6.798,1050,PASS
+sol_rc2_n100_fullspec,Wang2023-A4-FullSpec,5,0.5988,3915,18.39,13.86,15,11,4,10,"[47.24, 69.42, 89.50]",0.106,0,PASS
+sol_rc2_n100_fullspec,Wang2023-A3-FullSpec,4,0.8917,3382,2.27,13.83,14,11,3,13,"[43.65, 64.73, 84.89]",1.803,0,PASS
+sol_rc2_n100_fullspec,A2-Beam-FullSpec,4,0.9143,3307,0.0,13.98,14,12,2,10,"[45.39, 66.72, 86.23]",2.266,938,PASS

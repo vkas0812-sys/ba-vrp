@@ -1,0 +1,399 @@
+{
+  "suite_name": "ba-vrp-scaling-v1.1-m55",
+  "suite_version": "1.1.0",
+  "generator_version": "1.0.0",
+  "distance_convention": "truncated Euclidean int(hypot) matching Chapter 4 ch4_nb_core.py",
+  "cohorts": {
+    "n12": 18,
+    "n16": 17,
+    "n20": 20
+  },
+  "total_instances": 55,
+  "instances": [
+    {
+      "instance_id": "ba_n12_s01",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s01.json",
+      "sha256": "f644c7fc204def8a3c3ae0c23f98d09d45775cc9f2bff9348a8a67d4b03cd9e7"
+    },
+    {
+      "instance_id": "ba_n12_s02",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s02.json",
+      "sha256": "bb099e7ac1da9ab0d67fcdb3803e5605977bc66885c0da9352a68fcf5d9c5986"
+    },
+    {
+      "instance_id": "ba_n12_s03",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s03.json",
+      "sha256": "0bb92f1ceb37bb6b2ce7de88f6060ad4c9aca037c0b9445255d23b06f552ef09"
+    },
+    {
+      "instance_id": "ba_n12_s04",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s04.json",
+      "sha256": "8787bff8bd028b7e1e631619c0a8b6aa92ffdd38cc555d7103b7f212723f82cd"
+    },
+    {
+      "instance_id": "ba_n12_s05",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s05.json",
+      "sha256": "1a979ba322ec580860661d0ed108b50e1c7e21cfd3a105bc9672e7b34e3f052e"
+    },
+    {
+      "instance_id": "ba_n12_s06",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s06.json",
+      "sha256": "1799d83c34d2ec3fa4c7039258b5eacad070f1ee1912496904f249a4e00e82c1"
+    },
+    {
+      "instance_id": "ba_n12_s07",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s07.json",
+      "sha256": "b78309a1debeb17cbf93d031ddab32d4d2cdae49d0e7c08b51bdad8ad1ae8373"
+    },
+    {
+      "instance_id": "ba_n12_s08",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s08.json",
+      "sha256": "a069d478ae76ce71ff3a1897273c26e6f73bbf68fb0bcf11e04d1dcb5e9baeb7"
+    },
+    {
+      "instance_id": "ba_n12_s09",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s09.json",
+      "sha256": "1070b8227257f0741c3b5f96ba481758c2f4cf82a9b2458932fe39ca16e40957"
+    },
+    {
+      "instance_id": "ba_n12_s10",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s10.json",
+      "sha256": "0235535330d8cb27a23d9b02485736a7ad74e8cf3990d408a85aea0538f916a7"
+    },
+    {
+      "instance_id": "ba_n12_s11",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s11.json",
+      "sha256": "243c4ed7595c1abd2d71a0e8bfd8747b221d9e241e809fc48363782621168e65"
+    },
+    {
+      "instance_id": "ba_n12_s12",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s12.json",
+      "sha256": "6ec5a92266f7f16db615ec88ee28ffa2f374155ed63f239a2a03e1ffcb3e5437"
+    },
+    {
+      "instance_id": "ba_n12_s13",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s13.json",
+      "sha256": "f6dddea058ccbac7819f04d76746069853c5b9ef9dc1e4e6e43568e259235d87"
+    },
+    {
+      "instance_id": "ba_n12_s14",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s14.json",
+      "sha256": "5d9caf5ea431c4851a02c3c8e7d7edad7741f092ab0b7b4fa6db3cf6847ca443"
+    },
+    {
+      "instance_id": "ba_n12_s15",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s15.json",
+      "sha256": "8b2b9bd3013a675e81844c46295d025e0d6e18e88ea28ab00354d875fe75df03"
+    },
+    {
+      "instance_id": "ba_n12_s16",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s16.json",
+      "sha256": "19383db054615dd9923309ca0a6780423d455be3b514a4358fec10595dc8dd1c"
+    },
+    {
+      "instance_id": "ba_n12_s17",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s17.json",
+      "sha256": "c0b796825201340922c2671cbd4560afadc64ca20326e315ce3fd8e748985bef"
+    },
+    {
+      "instance_id": "ba_n12_s18",
+      "cohort": "n12",
+      "n_farms": 12,
+      "file": "ba_n12_s18.json",
+      "sha256": "5d6f67f933c87b5d6fcde8def9f164645fe116da24780971fcc85234ffb5a429"
+    },
+    {
+      "instance_id": "ba_n16_s01",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s01.json",
+      "sha256": "153d6fb652c6a226ffc9029a5aa6678e6d552330c1ccdf6beaf703eed7baa4a6"
+    },
+    {
+      "instance_id": "ba_n16_s02",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s02.json",
+      "sha256": "ebb9778839d01fad34ae2685bac14004ead717edc31c7ec063196c051f1763a6"
+    },
+    {
+      "instance_id": "ba_n16_s03",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s03.json",
+      "sha256": "af77f3951a51a6a8d2fcf63d580c8ed549ca70fdd3e3db3fda8aa97d48fd9579"
+    },
+    {
+      "instance_id": "ba_n16_s04",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s04.json",
+      "sha256": "028aec1cf00db026899dd2c4122e6284bd27c2aff97a5cbc00dfc4f42b08e3e8"
+    },
+    {
+      "instance_id": "ba_n16_s05",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s05.json",
+      "sha256": "3ebd7b48cec0077d3a5b689f9affc0ceceed35ae6e4a15f2268cd42ca96ad6db"
+    },
+    {
+      "instance_id": "ba_n16_s06",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s06.json",
+      "sha256": "9cb60ff9ef6230d538a0df55944bc80686f20ae2dff96a60f42b227189aed737"
+    },
+    {
+      "instance_id": "ba_n16_s07",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s07.json",
+      "sha256": "a417a7a48ea28928e289d3d04a374099d77bc0a7a92503659bcacb7511f54ab3"
+    },
+    {
+      "instance_id": "ba_n16_s08",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s08.json",
+      "sha256": "62acee4bd3e6f4ed539f710098a01dcd423b4f1834fe6c8c774ed6f36b07f864"
+    },
+    {
+      "instance_id": "ba_n16_s09",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s09.json",
+      "sha256": "9d3214052d9245df076db21e0457a27c252ee6bff3dded8a8a035df2c76ed8da"
+    },
+    {
+      "instance_id": "ba_n16_s10",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s10.json",
+      "sha256": "57ab0e7d5cb3ef5dd7de73676ec09667158e7dab2a3403b9ce606dfe90c62ee4"
+    },
+    {
+      "instance_id": "ba_n16_s11",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s11.json",
+      "sha256": "82703812a73a08016e944ea984a5c4761b92a408ea0855ec65aa0c54c7902f02"
+    },
+    {
+      "instance_id": "ba_n16_s12",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s12.json",
+      "sha256": "4ee8c7ba7222c0975201b53edd761604193ea5c426ab4f64887fcdc3478611a8"
+    },
+    {
+      "instance_id": "ba_n16_s13",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s13.json",
+      "sha256": "96e7de042725f96e8f10ce1daca2ece070b2b75846db6b06fb9b52332f27704e"
+    },
+    {
+      "instance_id": "ba_n16_s14",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s14.json",
+      "sha256": "54e0e5c93d14265ccba78f5cd369516863cf283fa4793dacd249a62c0018252b"
+    },
+    {
+      "instance_id": "ba_n16_s15",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s15.json",
+      "sha256": "91bbc0c8681bcb73b2e71ed8f015e4c1a77eadc06431d0fca866abf21327a57c"
+    },
+    {
+      "instance_id": "ba_n16_s16",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s16.json",
+      "sha256": "5439e982e302e01fdce9b81cee50df83f9d73dbfaaa1edd096b1e6c74473fb6a"
+    },
+    {
+      "instance_id": "ba_n16_s17",
+      "cohort": "n16",
+      "n_farms": 16,
+      "file": "ba_n16_s17.json",
+      "sha256": "38cb14820fa24637df9ada03a04c760d12b36ac469983c1c910d32855fadc8e0"
+    },
+    {
+      "instance_id": "ba_n20_xsh01",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh01.json",
+      "sha256": "4c30c7bc76da12fb0d7a6b3bf451187456834d01f5b3f62ec7b12851993f2d0e"
+    },
+    {
+      "instance_id": "ba_n20_xsh02",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh02.json",
+      "sha256": "334d2ebd188f74b9afa10d0d13996826e7a63340580c1ba3d6f83905c7f0ee25"
+    },
+    {
+      "instance_id": "ba_n20_xsh03",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh03.json",
+      "sha256": "5783d356cf591242d3cd0165a70d7814ff24a3d6e55906212bc1f908d31aeaa1"
+    },
+    {
+      "instance_id": "ba_n20_xsh04",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh04.json",
+      "sha256": "8534bdbee1dfd18c5650caaf83cd5db3b3602d99404469fbb186edab3edac0fd"
+    },
+    {
+      "instance_id": "ba_n20_xsh05",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh05.json",
+      "sha256": "f6c34513e0af9b4310fd1184b30a47c0dcce3388497b5d97f67e031803c1440a"
+    },
+    {
+      "instance_id": "ba_n20_xsh06",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh06.json",
+      "sha256": "4993fc5fa689b4fb770580da50c40fcaea0e1b74b2fb685fe521fc82c39ec0e9"
+    },
+    {
+      "instance_id": "ba_n20_xsh07",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh07.json",
+      "sha256": "06dcc38b71c279368131a19f33a61d51ffb2e4f788eca00264428457051ea3f2"
+    },
+    {
+      "instance_id": "ba_n20_xsh08",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh08.json",
+      "sha256": "1038158680247c4cf3ddc4096b416fefb0dee41a695b63224484799c9674fcf9"
+    },
+    {
+      "instance_id": "ba_n20_xsh09",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh09.json",
+      "sha256": "97897ca978fdf2219490f6e123f5399d9765bfe95be6835f3f1a2d1720f3c8fc"
+    },
+    {
+      "instance_id": "ba_n20_xsh10",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh10.json",
+      "sha256": "8dd59a1da612167882fc47e13f805fc565cac3debeb902141024ffff05262c49"
+    },
+    {
+      "instance_id": "ba_n20_xsh11",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh11.json",
+      "sha256": "45391406c4354f66c9f5654813d54db8dcca3bf30d2554c002784434ffd7e5e8"
+    },
+    {
+      "instance_id": "ba_n20_xsh12",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh12.json",
+      "sha256": "7c649efc16366bdcba0a796b0e9919e9150b4b0000e9fa2fa4ebabbfca8e8b40"
+    },
+    {
+      "instance_id": "ba_n20_xsh13",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh13.json",
+      "sha256": "2afd59e4a2709ef05ee95aebfaacc56a28c617afc182bd71769eb00c9eb1f018"
+    },
+    {
+      "instance_id": "ba_n20_xsh14",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh14.json",
+      "sha256": "418b7f05281d8f296d77c76fbdcf2f727e787ddf93850ec1cfeb6a8fceff99b2"
+    },
+    {
+      "instance_id": "ba_n20_xsh15",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh15.json",
+      "sha256": "842fb9841a03219fd86ee36dd19f5c817f60194c447b1cd3728a654c033e4a67"
+    },
+    {
+      "instance_id": "ba_n20_xsh16",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh16.json",
+      "sha256": "9bdfa8d8de3cd3c318dc3b98eaa8ace631ea3dd104cb4beabefae82c8abce479"
+    },
+    {
+      "instance_id": "ba_n20_xsh17",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh17.json",
+      "sha256": "5e23d4a0f1a2241da3e420814d73958349253af4bba7b86091c643e3f83741c2"
+    },
+    {
+      "instance_id": "ba_n20_xsh18",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh18.json",
+      "sha256": "d003327f52f0244c24ae23f52c71cae0c832f5f293a6e1639bfca7fc6cb5e279"
+    },
+    {
+      "instance_id": "ba_n20_xsh19",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh19.json",
+      "sha256": "d34cafda2199db1f868f98bd7f6a2c061b4ca47a86d7ae512ba546950123c485"
+    },
+    {
+      "instance_id": "ba_n20_xsh20",
+      "cohort": "n20",
+      "n_farms": 20,
+      "file": "ba_n20_xsh20.json",
+      "sha256": "9b5237e4628033f5a013b75bf2d341bc2aaa03d4781941dabd199a9d0b37ce1a"
+    }
+  ]
+}

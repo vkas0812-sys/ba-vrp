@@ -33,6 +33,5 @@ doc/references/pdfs/*.pdf
 **/._*
 *.swp
 
-# Local Midterm submission bundle & ZIP archives (never commit to Git; Issue #59)
-Midterm/
+# Local Midterm ZIP archives (Midterm/ folder is tracked; never commit *.zip)
 Midterm_*.zip
