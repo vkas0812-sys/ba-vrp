@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: check docx word-pdf pdf all clean
+.PHONY: check docx word-pdf pdf all docx-audit clean
 
 check:
 	$(PYTHON) scripts/build_thesis.py --check
@@ -17,6 +17,9 @@ pdf:
 
 all:
 	$(PYTHON) scripts/build_thesis.py
+
+docx-audit:
+	$(PYTHON) ../../scripts/audit_docx.py --docx output/BA_VRP_Master_Thesis.docx --repo-root ../.. --fail-on-true-leaks
 
 clean:
 	rm -rf output/latex output/*.docx output/*.pdf
