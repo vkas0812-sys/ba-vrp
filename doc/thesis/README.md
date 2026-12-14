@@ -23,7 +23,8 @@ doc/thesis/
 │   ├── 03_methodology/
 │   │   ├── chapter_03_methodology.md                 # Includes Table 3.1 (ε-constraint) & Table 3.2 (Where–What–How–How Many)
 │   │   ├── table_3_1_eps_constraint_comparison.tex   # Publication-grade LaTeX Table 3.1 (ε-constraint comparison)
-│   │   └── figures/fig_3_1_research_framework.png
+│   │   ├── figures/fig_3_1_research_framework.png    # Monochrome ISO 5807 vertical spine (+ .pdf / .tex vector source)
+│   │   └── supplementary_figures/                    # 22 supplementary OR-journal & systems-design figure alternatives + README.md
 │   ├── 04_solution_development/
 │   ├── 05_results/chapter_05_results.md
 │   └── 06_conclusions/chapter_06_conclusions.md  # Includes Section 6.4 Companion Paper 2 Extension (BA-LRP)

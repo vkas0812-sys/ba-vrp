@@ -20,6 +20,7 @@ import argparse
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -371,6 +372,19 @@ def collect_figure_captions(sources: Iterable[Path]) -> list[TocEntry]:
                 TocEntry(level=1, text=label, bookmark=f"Fig{len(entries) + 1:03d}")
             )
     return entries
+
+
+def compute_docx_picture_width_cm(path: Path, max_w_cm: float = 14.5, max_h_cm: float = 16.0) -> float:
+    """Cap both width and height on A4 portrait pages (keeps 14.5 cm for all landscape figures)."""
+    try:
+        raw = path.read_bytes()
+        if len(raw) >= 24 and raw[:8] == b"\x89PNG\r\n\x1a\n" and raw[12:16] == b"IHDR":
+            w, h = struct.unpack(">II", raw[16:24])
+            if w > 0 and h > 0:
+                return min(max_w_cm, max_h_cm * (w / h))
+    except OSError:
+        pass
+    return max_w_cm
 
 
 def resolve_figure_path(source: Path, image_ref: str) -> Path | None:
@@ -1297,7 +1311,10 @@ def add_markdown_chapter(
             fig_para.paragraph_format.space_before = Pt(8)
             fig_para.paragraph_format.space_after = Pt(4)
             fig_para.paragraph_format.keep_with_next = True
-            fig_para.add_run().add_picture(str(resolved), width=Cm(14.5))
+            fig_para.add_run().add_picture(
+                str(resolved),
+                width=Cm(compute_docx_picture_width_cm(resolved)),
+            )
             index += 1
             continue
         tab_cap = TABLE_CAPTION_RE.match(stripped)

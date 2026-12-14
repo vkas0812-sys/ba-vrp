@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960">
+<rect width="1600" height="960" fill="#FFFFFF"/>
+<defs>
+  <marker id="mInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1A202C"/>
+  </marker>
+  <marker id="mBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#0072B2"/>
+  </marker>
+  <marker id="mOrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#D55E00"/>
+  </marker>
+  <marker id="mOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#D55E00" stroke-width="1.8"/>
+  </marker>
+</defs>
+<text x="40" y="42" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700" fill="#1A202C">Concentric Onion Architecture — Fixed-Station BA-VRP System Stack</text>
+<text x="40" y="66" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" fill="#4A5568">Nested Dependency Invariant: Outer Governance &amp; Solvers Rely Strictly on Verified Mathematical Core</text>
+<circle cx="440" cy="505" r="395" fill="#E8F8F3" stroke="#009E73" stroke-width="2.4"/>
+<text x="440" y="138" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#009E73" text-anchor="middle">Layer 4: Governance &amp; SOP</text>
+<circle cx="440" cy="505" r="305" fill="#F2EFF9" stroke="#5B4B8A" stroke-width="2.4"/>
+<text x="440" y="228" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#5B4B8A" text-anchor="middle">Layer 3: 3-Tier Solvers</text>
+<circle cx="440" cy="505" r="215" fill="#EBF5FB" stroke="#0072B2" stroke-width="2.4"/>
+<text x="440" y="318" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0072B2" text-anchor="middle">Layer 2: SVNS &amp; ESPPRC</text>
+<circle cx="440" cy="505" r="120" fill="#FEF3EB" stroke="#D55E00" stroke-width="2.4"/>
+<text x="440" y="487" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#D55E00" text-anchor="middle">CORE:</text>
+<text x="440" y="506" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#D55E00" text-anchor="middle">27 Lean 4</text>
+<text x="440" y="525" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#D55E00" text-anchor="middle">Theorems</text>
+<text x="440" y="544" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#D55E00" text-anchor="middle">(0 sorry)</text>
+<rect x="910" y="110" width="650" height="165" rx="10" fill="#E8F8F3" stroke="#009E73" stroke-width="2"/>
+<text x="932" y="140" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#009E73" text-anchor="start">Layer 4 (Assurance): R4.3 TFN Audit, 50k MC &amp; Plant SOP</text>
+<text x="932" y="172" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• Parallel R4.3 channel preserves raw (L, M, R) (Nguyen 1978 + Thm 11)</text>
+<text x="932" y="200" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• 50,000 x 8 MC stress drops exceedance 52.56% -&gt; 14.38% (0.06% R1)</text>
+<text x="932" y="228" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• Releases multi-trip rosters, fixed C&amp;D wash plans &amp; 3-Regime SOP</text>
+<circle cx="681" cy="192" r="5" fill="#009E73"/>
+<line x1="681" y1="192" x2="907" y2="192" stroke="#009E73" stroke-width="2.4" marker-end="url(#mInk)"/>
+<rect x="910" y="300" width="650" height="165" rx="10" fill="#F2EFF9" stroke="#5B4B8A" stroke-width="2"/>
+<text x="932" y="330" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#5B4B8A" text-anchor="start">Layer 3 (Solvers): Tier 1 Exact, Tier 2 Beam &amp; Tier 3 Fleet</text>
+<text x="932" y="362" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• Tier 1: A2-Profile 0-MILP (55/55 QOBLIB 30.2 ms) &amp; Hybrid Baldacci (n&lt;=25)</text>
+<text x="932" y="390" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• Tier 2: 128-bit A2-Beam-FullSpec (6/6 Solomon n=100 FullSpec wins)</text>
+<text x="932" y="418" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• Tier 3: Zero-MILP Evo-HGS-LNS-9C + StrictDom (-6.11% cost n&lt;=600)</text>
+<circle cx="719" cy="382" r="5" fill="#5B4B8A"/>
+<line x1="719" y1="382" x2="907" y2="382" stroke="#5B4B8A" stroke-width="2.4" marker-end="url(#mInk)"/>
+<rect x="910" y="490" width="650" height="165" rx="10" fill="#EBF5FB" stroke="#0072B2" stroke-width="2"/>
+<text x="932" y="520" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#0072B2" text-anchor="start">Layer 2 (Domain Engine): SVNS-TFN Fusion &amp; 9-Rule Pricing</text>
+<text x="932" y="552" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• Multi-source vet &amp; PCR lag (T,I,F) -&gt; TFN -&gt; U_0.80 &amp; intact (L,M,R)</text>
+<text x="932" y="580" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• All 9 operational constraints G1–G9 (dual comp., V_small, TW, 30m reload)</text>
+<text x="932" y="608" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• Exact ESPPRC column generator replaces 173,912-row Big-M LP</text>
+<circle cx="644" cy="572" r="5" fill="#0072B2"/>
+<line x1="644" y1="572" x2="907" y2="572" stroke="#0072B2" stroke-width="2.4" marker-end="url(#mInk)"/>
+<rect x="910" y="680" width="650" height="165" rx="10" fill="#FEF3EB" stroke="#D55E00" stroke-width="2"/>
+<text x="932" y="710" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#D55E00" text-anchor="start">Layer 1 (Core Kernel): Formal Proofs &amp; Biosecurity Physics</text>
+<text x="932" y="742" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• Decay rho_u * exp(-0.005d), farm sum s + (1-s)rho, wash residue delta_w</text>
+<text x="932" y="770" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• Dirty-depot protection (G3) + Route Skyline Sufficiency (Thm 18)</text>
+<text x="932" y="798" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#1A202C" text-anchor="start">• 27 Core Lean 4 theorems (0 sorry): SplitMix64Hash &amp; Delta-slack bounds</text>
+<circle cx="498" cy="610" r="5" fill="#D55E00"/>
+<path d="M 498 610 L 498 762 L 907 762" fill="none" stroke="#D55E00" stroke-width="2.4" marker-end="url(#mInk)"/>
+</svg>
