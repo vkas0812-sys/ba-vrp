@@ -1,0 +1,127 @@
+name: Docker — Build, Smoke-Test & Publish Multi-Arch Images (GHCR)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - "docker/**"
+      - "app/**"
+      - "experiments/**"
+      - "lean/**"
+      - ".github/workflows/docker.yml"
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - "docker/**"
+      - "app/**"
+      - "experiments/**"
+      - "lean/**"
+      - ".github/workflows/docker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  build-and-smoke-test:
+    name: Build & Smoke-Test Docker Targets (app, verify)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build `app` target locally for smoke testing
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: app
+          load: true
+          tags: ba-vrp:app-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke-test `app` container (HTTP health + catalog + live C++17 solve)
+        run: |
+          docker run -d --name bavrp-smoke -p 8501:8501 ba-vrp:app-test
+          trap 'docker logs bavrp-smoke || true; docker rm -f bavrp-smoke || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8501/api/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8501/api/health
+          echo ""
+          curl -fsS http://127.0.0.1:8501/api/catalog | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['engines_ready']==11 and d['lean_declaration_count']>=23, d; print('Catalog OK:', d['engines_ready'], 'engines,', d['lean_declaration_count'], 'Lean decls')"
+          curl -fsS -X POST http://127.0.0.1:8501/api/solve/canonical \
+            -H 'Content-Type: application/json' \
+            -d '{"mode":"static","scenario":"notebook_baseline","active_ws":[15,22],"eps_max":58.0}' \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['all_verified'] and d['n_pareto']==14, d; print('Live C++17 Static Solve OK:', d['n_pareto'], 'exact Pareto pts in', d['stats']['wall_ms'], 'ms')"
+
+      - name: Build `verify` target & run full Lean 4 + C++17 verification suite
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: verify
+          load: true
+          tags: ba-vrp:verify-test
+          cache-from: type=gha
+
+      - name: Run `/workspace/docker/verify_all.sh` inside `verify` container
+        run: docker run --rm ba-vrp:verify-test
+
+  publish-ghcr:
+    name: Publish Multi-Arch Images (amd64 + arm64) to GHCR
+    needs: build-and-smoke-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [solver, app, verify]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU (for arm64 cross-builds)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push multi-arch `${{ matrix.target }}` image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ matrix.target }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ matrix.target }}-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

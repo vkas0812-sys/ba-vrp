@@ -1,0 +1,29 @@
+# Git & editor metadata
+.git
+.gitignore
+.DS_Store
+*.swp
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Pre-existing host-compiled C++ binaries/shared libs (rebuilt cleanly inside container)
+experiments/ba_vrp_benchmark/bavrp_profile_bin
+experiments/ba_vrp_benchmark/join_only_bin
+experiments/ba_vrp_benchmark/bavrp_profile_gen_bin
+experiments/ba_vrp_benchmark/join_only_gen_bin
+experiments/ba_vrp_benchmark/bavrp_fuzzy_engine_bin
+experiments/ba_vrp_benchmark/bavrp_full_ch4_bin
+experiments/ba_vrp_benchmark/*.so
+experiments/ba_vrp_benchmark/*.dylib
+experiments/full_operational_vrp_benchmark/*.so
+experiments/full_operational_vrp_benchmark/*.dylib
+
+# Heavy / copyrighted / generated artifacts not needed inside container images
+doc/references/pdfs/
+doc/handouts/
+doc/thesis/output/
