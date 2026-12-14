@@ -817,7 +817,7 @@ def plot_fig_2_5() -> Path:
         "Dirty Flag $z$\n& Multi-Trip",
         "Zero-MILP\n(A2-Profile)",
         "Right $\\alpha$-Cut /\nIn-Solver+MC",
-        "Lean 4 (23)\n& 3-L Oracle",
+        "Lean 4 (27)\n& 3-L Oracle",
     ]
 
     # Objective binary encoding directly from Table 2.2: 1 = Present (✓), 0 = Absent (·)

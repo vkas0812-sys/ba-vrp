@@ -43,7 +43,7 @@ Multiple sources \& shared transfer/treatment plants; continuous split flows; no
 Deterministic farm demands ($d_{jr}$), asymmetric $D_{ij}/\mathrm{tra}_{ij}$, TW $[e_i, \gamma_i]$, fuel $E$, 3PL tariffs ($P_k, H, L$); no uncertainty or disease score &
 Deterministic parameters; VanUlden box + S--I incident infectious-exposure engine (no uncertainty layer) &
 \texttt{TNHFN} on waste supply \& plant capacities ($\tilde{\check{a}}, \tilde{\check{b}}$), pre-defuzzified via average ranking $\mathfrak{R} = \frac{a+b+c}{3} s(\tilde{\hat{A}})$ &
-\textbf{SVNS $(T,I,F)$ across 5 scenarios (\texttt{baseline}, \texttt{laya}, \texttt{bart\_mnli}, \texttt{deberta\_ft}, \texttt{ensemble}) $\to$ max-Indeterminacy $\to$ TFN $\to$ right $\alpha$-cut $U_\alpha = z^R - \alpha(z^R-z^M)$ ($\alpha = 0.80$)} \\
+\textbf{SVNS $(T,I,F)$ across 5 scenarios (\texttt{baseline}, \texttt{laya}, \texttt{bart\_mnli}, \texttt{deberta\_ft}, \texttt{ensemble}) $\to$ max-$I$ $\to$ TFN $\to$ right $\alpha$-cut $U_{0.80}$ + parallel \texttt{R4.3} TFN audit \& In-Solver Credibility ($\text{Cr} \ge 0.90$)} \\
 \addlinespace[1.2pt]
 \textbf{Facility Setting} &
 Fixed central mill ($\Theta$), subcontractor depots ($D$), and warehouses ($B$); no C\&D wash stations &
@@ -55,7 +55,7 @@ Fixed transfer stations \& treatment/energy plants (no C\&D LRP) &
 Compact 3-index arc-flow MILP (Eqs.\ 1--20): binary $X_{ijk}$, dispatch $Y_k$, split load $Z_{jrk}$, precedence (Eq.\ 11), Big-$M$ TW, DFJ subtours &
 Two-commodity arc-flow bi-objective MIP with load-dependent infectious risk &
 Multi-echelon closed-loop network-flow MILP with VRP time windows (forward waste + reverse electricity/CNG; arc binary $\eta$) &
-\textbf{Set-Partitioning route master ($x_r$) + C++17 ESPPRC contamination-memory pricing ($n \le 62$, replacing 52\%--87\% arc-MIP gaps), separating \texttt{(G1)--(G9)}} \\
+\textbf{Set-Partitioning route master ($x_r$) + C++17 ESPPRC contamination-memory pricing (64/128-bit $n \le 126$ + zero-bitwidth core to $n{=}600$, replacing 52\%--87\% arc-MIP gaps), separating \texttt{(G1)--(G9)}} \\
 \addlinespace[1.2pt]
 \textbf{Biosecurity, C\&D \& Compliance} &
 Hard TW $[e_i, \gamma_i]$, delivery-before-pickup precedence (Eq.\ 11), and 3PL tariffs ($P_k, H, L$); split permitted; zero biosecurity/C\&D state &
@@ -79,19 +79,19 @@ None (single-objective cost minimization; no disease or biosecurity risk metric)
 Exact LINGO 16.0 MILP (\texttt{1A--6A} optimal, \texttt{6B} hits 48\,h limit, \texttt{7A--11B} intractable) + \texttt{EAGWO} (Go 1.19) vs.\ \texttt{PSO}/\texttt{DE}/\texttt{ISADE}/\texttt{SCSO}/\texttt{GWO} &
 Weighted $\varepsilon$-constraint MIP (\texttt{A1}, exact \texttt{\#1--\#6}) + $O(mn^4)$ split (\texttt{A2}/\texttt{A3}: 18.8\% risk / 16.3\% cost avg.\ gap; \texttt{A4} w/o TSP) \& \texttt{NSGA-II} (\texttt{A5}) &
 Three scalarization methods --- \texttt{NHFP} (Model 4B), \texttt{NLP}, \texttt{GCM} --- ranked by \textbf{TOPSIS} (1 compromise point per method; misses full non-convex Pareto front) &
-\textbf{Exact \texttt{A2-Profile} (\texttt{0} MILPs; 14/14 Static in 0.176\,s [$223.1\times$], 147/147 Memory [$2.30\times$]) + 64-bit \texttt{A2-Beam-VRP} on Solomon $n \in \{35,55\}$ ($p{=}7.35\times 10^{-7}$)} \\
+\textbf{3-Tier Spine: Exact \texttt{A2-Profile} (\texttt{0} MILPs; 14/14 Static 0.176\,s [$223.1\times$], 55/55 QOBLIB 30.2\,ms) \& Hybrid Baldacci SP ($n{=}20..25$); 64/128b \texttt{A2-Beam} ($n \in \{35..100\}$); \texttt{0}-MILP \texttt{Evo-HGS-LNS-9C} + \texttt{PostPolish} ($n{=}100..600$, $-6.11\%$)} \\
 \addlinespace[1.2pt]
 \textbf{Case Study \& Verification (\texttt{5W1H})} &
 8-node worked example + 22 Thai feed-industry datasets (\texttt{1A--11B}: 2--35 delivery + 2--20 pickup, 2--8 depots, 3--10 vehicles) &
 12 adapted Solomon instances (\texttt{\#1--\#6}: 11--16 vertices / 8--13 hospitals; \texttt{\#7--\#12}: 31--101 vertices / 27--95 hospitals); Wilcoxon 95\% \& HV &
 2 hypothetical numerical examples (\texttt{CAP = 1500} vs.\ \texttt{4500}; 8 sources, 2 TS, 5 plants); TOPSIS ranking (\texttt{NHFP = 1.0}) \& Table 13 benchmark &
-\textbf{VN provincial zone (12 farms, 2 depots, 10 C\&D) + $M{=}55$ ($n \in \{12,16,20\}$) + 12 Solomon ($n \in \{35,55\}$) + Full Solomon $n{=}100$; 27 core Lean 4 (\texttt{v4.36.0}) theorems (\texttt{0 sorry}) + 3-layer exact oracle ($30.6\times$) + 40-ref SSOT} \\
+\textbf{185 BA-VRP ($n{=}6..600$) + 35 addl.\ QOBLIB \texttt{XSH-21..55} (220 unique: VN 12-farm + $M{=}55$ + Solomon 35,55,100 + 56 \texttt{vrp9} + 50 MD $100..400$ + $n{=}500,600$); 27 core Lean 4 (\texttt{v4.36.0}) theorems (31 decl., \texttt{0 sorry}) + Gurobi/CPLEX oracle + 40-ref SSOT} \\
 \addlinespace[1.2pt]
 \textbf{Sensitivity \& Impact Audit} &
 10 runs/dataset yielding 97.6\% (\texttt{HP}) MILP proximity \& 38.1\% (\texttt{RI}) saving vs.\ practice; SPSS \texttt{v28} paired $t$-tests &
 Cost--risk frontier; vehicle capacity ($0.75Q$) \& disposal-centre capacity ($0.75/1.25\,l_j$) sensitivity &
 Sensitivity on $T_{\max}$, waste supply, plant demand \& conversion factors ($\alpha,\beta,\gamma,\delta$) &
-\textbf{\texttt{Exp\,2/4}, Track 1A/1B, Solomon $n \in \{35,55\}$, \texttt{M0/M2} Price of Biosecurity ($+23.7\%$--$+60.3\%$) \& $\alpha \in [0,1]$ ex-post TFN spread audit $[\Omega_L,\Omega_M,\Omega_R]$} \\
+\textbf{\texttt{Exp\,2/4}, 55/55 QOBLIB, Hybrid $n{=}20..25$, Solomon $n{=}35..100$, \texttt{TestLarge30} (360/360), \texttt{PostPolish} ($n{=}400..600$), $50\text{k}\times 8$ MC (52.56\%$\to$14.38\%), \texttt{M0/M2} PoB ($+23.7\%$--$+60.3\%$) \& $\alpha \in [0,1]$ ex-post TFN audit} \\
 \bottomrule
 \end{tabularx}
 \par\smallskip
