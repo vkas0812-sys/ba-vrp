@@ -68,6 +68,8 @@ LATEX_HEADER = r"""
 \emergencystretch=3em
 \AtBeginEnvironment{longtable}{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{0.86}}
 \AtBeginEnvironment{tabular}{\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{0.88}}
+\AtBeginEnvironment{Highlighting}{\footnotesize}
+\AtBeginEnvironment{verbatim}{\footnotesize}
 \pretocmd{\tableofcontents}{\pagenumbering{roman}}{}{}
 \apptocmd{\tableofcontents}{\clearpage\listoftables\clearpage\listoffigures}{}{}
 \graphicspath{{./}{figures/}{chapters/01_introduction/}{chapters/01_introduction/figures/}{chapters/02_related_works/}{chapters/02_related_works/figures/}{chapters/03_methodology/}{chapters/03_methodology/figures/}{chapters/04_solution_development/}{chapters/05_results/}}
@@ -262,7 +264,13 @@ def prepare_latex_sources(destination: Path) -> list[Path]:
     token_re = re.compile(r"(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|```[\s\S]*?```|`[^`\n]+`)")
 
     for index, source in enumerate(SOURCES, start=1):
-        content = re.sub(r"<!--[\s\S]*?-->", "", source.read_text(encoding="utf-8"))
+        raw_content = (
+            source.read_text(encoding="utf-8")
+            .replace("<!-- pagebreak -->", "@@BA_VRP_PAGEBREAK@@")
+            .replace("<!-- compact-onepage-start -->", "@@BA_VRP_COMPACT_START@@")
+            .replace("<!-- compact-onepage-end -->", "@@BA_VRP_COMPACT_END@@")
+        )
+        content = re.sub(r"<!--[\s\S]*?-->", "", raw_content)
         if source == REFERENCES:
             ref_headings: list[str] = []
             ref_entries: list[str] = []
@@ -299,6 +307,19 @@ def prepare_latex_sources(destination: Path) -> list[Path]:
         transformed_lines: list[str] = []
         for line in normalized.splitlines():
             stripped = line.strip()
+            if stripped == "@@BA_VRP_PAGEBREAK@@":
+                transformed_lines.append("```{=latex}\n\\clearpage\n```")
+                continue
+            if stripped == "@@BA_VRP_COMPACT_START@@":
+                transformed_lines.append(
+                    "```{=latex}\n\\begingroup\\setstretch{1.0}\\fontsize{8.5pt}{9.8pt}\\selectfont"
+                    "\\setlength{\\parskip}{1.0pt}\\setlength{\\abovedisplayskip}{2.0pt}"
+                    "\\setlength{\\belowdisplayskip}{2.0pt}\\setlength{\\jot}{1.0pt}\n```"
+                )
+                continue
+            if stripped == "@@BA_VRP_COMPACT_END@@":
+                transformed_lines.append("```{=latex}\n\\par\\endgroup\n```")
+                continue
             img_match = MD_IMAGE_LINE_RE.match(stripped)
             if img_match:
                 img_path = img_match.group(2).strip()

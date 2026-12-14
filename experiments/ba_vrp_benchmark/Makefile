@@ -5,7 +5,7 @@ WORKERS_FLAG := $(if $(WORKERS),--workers $(WORKERS),)
 
 BINS := bavrp_profile_bin join_only_bin libch4srprice.so bavrp_profile_gen_bin join_only_gen_bin libbavrpsrprice_gen.so libbavrpbeam.so libbavrpfullspec.so bavrp_fuzzy_engine_bin bavrp_full_ch4_bin
 
-.PHONY: all build test test-fullspec exp2 exp4 scaling-gen scaling exact-verify large-n55 fullspec-n100 sensitivity fuzzy-bench full-ch4 test-full-ch4 stateful-sa-mc mc-deep qoblib-xsh20 gurobi-wls cplex-gurobi clean
+.PHONY: all build test test-fullspec test-worked-example exp2 exp4 scaling-gen scaling exact-verify large-n55 fullspec-n100 sensitivity fuzzy-bench full-ch4 test-full-ch4 stateful-sa-mc mc-deep qoblib-xsh20 gurobi-wls cplex-gurobi clean
 
 all: build
 
@@ -43,8 +43,12 @@ bavrp_full_ch4_bin: bavrp_full_ch4_engine.cpp
 
 test: build
 	$(PYTHON) test_validator_fault_injection.py
+	$(PYTHON) verify_ch4_worked_example.py
 	$(PYTHON) generate_solomon_n100_fullspec.py
 	$(PYTHON) validate_fullspec_n100.py
+
+test-worked-example: build
+	$(PYTHON) verify_ch4_worked_example.py --full-frontier
 
 test-fullspec: libbavrpfullspec.so
 	$(PYTHON) generate_solomon_n100_fullspec.py

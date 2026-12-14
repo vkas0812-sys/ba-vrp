@@ -165,7 +165,12 @@ def parse_args() -> argparse.Namespace:
 
 
 def strip_html_comments(text: str) -> str:
-    return HTML_COMMENT_RE.sub("", text)
+    preserved = (
+        text.replace("<!-- pagebreak -->", "@@BA_VRP_PAGEBREAK@@")
+        .replace("<!-- compact-onepage-start -->", "@@BA_VRP_COMPACT_START@@")
+        .replace("<!-- compact-onepage-end -->", "@@BA_VRP_COMPACT_END@@")
+    )
+    return HTML_COMMENT_RE.sub("", preserved)
 
 
 def validate_inputs(template: Path, sources: Iterable[Path]) -> list[str]:
@@ -1155,8 +1160,20 @@ def unique_tex(items: Iterable[str]) -> list[str]:
 def iter_markdown_lines_outside_display(source: Path) -> Iterable[str]:
     lines = strip_html_comments(source.read_text(encoding="utf-8")).splitlines()
     index = 0
+    in_fence = False
     while index < len(lines):
         stripped = lines[index].strip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            index += 1
+            continue
+        if in_fence or stripped in (
+            "@@BA_VRP_PAGEBREAK@@",
+            "@@BA_VRP_COMPACT_START@@",
+            "@@BA_VRP_COMPACT_END@@",
+        ):
+            index += 1
+            continue
         if stripped == "$$":
             index += 1
             while index < len(lines) and lines[index].strip() != "$$":
@@ -1175,8 +1192,16 @@ def display_equations(sources: Iterable[Path]) -> list[str]:
     for source in sources:
         lines = strip_html_comments(source.read_text(encoding="utf-8")).splitlines()
         index = 0
+        in_fence = False
         while index < len(lines):
             stripped = lines[index].strip()
+            if stripped.startswith("```"):
+                in_fence = not in_fence
+                index += 1
+                continue
+            if in_fence:
+                index += 1
+                continue
             if stripped == "$$":
                 index += 1
                 block: list[str] = []
@@ -1434,13 +1459,68 @@ def ensure_math_properties(document: Document) -> None:
     math_pr.append(OxmlElement("m:wrapRight"))
 
 
-def add_equation_paragraph(document: Document, tex: str, omml: OmmlLibrary) -> None:
+def _set_omml_font_size(
+    omml_node: etree._Element, pt: float, *, compact_nary: bool = False
+) -> None:
+    """Force explicit Word font size on OMML runs/ctrlPr and optionally use compact subSup limits."""
+    half_pts = str(int(round(pt * 2)))
+    if compact_nary:
+        for npr in omml_node.findall(f".//{{{MATH_NS}}}naryPr"):
+            lim = npr.find(f"{{{MATH_NS}}}limLoc")
+            if lim is None:
+                lim = etree.Element(f"{{{MATH_NS}}}limLoc")
+                chr_el = npr.find(f"{{{MATH_NS}}}chr")
+                insert_idx = list(npr).index(chr_el) + 1 if chr_el is not None else 0
+                npr.insert(insert_idx, lim)
+            lim.set(f"{{{MATH_NS}}}val", "subSup")
+            grow = npr.find(f"{{{MATH_NS}}}grow")
+            if grow is None:
+                grow = etree.Element(f"{{{MATH_NS}}}grow")
+                insert_idx = list(npr).index(lim) + 1
+                npr.insert(insert_idx, grow)
+            grow.set(f"{{{MATH_NS}}}val", "0")
+    for mr in omml_node.findall(f".//{{{MATH_NS}}}r"):
+        wrpr = mr.find(f"{{{WORD_NS}}}rPr")
+        if wrpr is None:
+            wrpr = etree.Element(f"{{{WORD_NS}}}rPr")
+            mrpr = mr.find(f"{{{MATH_NS}}}rPr")
+            insert_idx = list(mr).index(mrpr) + 1 if mrpr is not None else 0
+            mr.insert(insert_idx, wrpr)
+    for cpr in omml_node.findall(f".//{{{MATH_NS}}}ctrlPr"):
+        if cpr.find(f"{{{WORD_NS}}}rPr") is None:
+            etree.SubElement(cpr, f"{{{WORD_NS}}}rPr")
+    for wrpr in omml_node.findall(f".//{{{WORD_NS}}}rPr"):
+        for sz_tag in ("sz", "szCs"):
+            el = wrpr.find(f"{{{WORD_NS}}}{sz_tag}")
+            if el is None:
+                el = etree.SubElement(wrpr, f"{{{WORD_NS}}}{sz_tag}")
+            el.set(f"{{{WORD_NS}}}val", half_pts)
+
+
+def add_equation_paragraph(
+    document: Document, tex: str, omml: OmmlLibrary, *, compact: bool = False
+) -> None:
     paragraph = document.add_paragraph(style=body_style_name(document))
     paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    paragraph.paragraph_format.space_before = Pt(6)
-    paragraph.paragraph_format.space_after = Pt(6)
+    paragraph.paragraph_format.space_before = Pt(0.0 if compact else 6)
+    paragraph.paragraph_format.space_after = Pt(0.0 if compact else 6)
+    paragraph.paragraph_format.line_spacing = 0.96 if compact else 1.15
     paragraph.paragraph_format.keep_together = True
-    paragraph._p.append(omml.display(tex))
+    node = omml.display(tex)
+    if compact:
+        _set_omml_font_size(node, 8.0, compact_nary=True)
+        ppr = paragraph._p.get_or_add_pPr()
+        prpr = ppr.find(qn("w:rPr"))
+        if prpr is None:
+            prpr = OxmlElement("w:rPr")
+            ppr.append(prpr)
+        for sz_tag in ("w:sz", "w:szCs"):
+            el = prpr.find(qn(sz_tag))
+            if el is None:
+                el = OxmlElement(sz_tag)
+                prpr.append(el)
+            el.set(qn("w:val"), "16")
+    paragraph._p.append(node)
 
 
 def add_inline_markdown(
@@ -1502,7 +1582,10 @@ def add_inline_markdown(
             m = INLINE_MATH_RE.match(text, i)
             if m:
                 flush()
-                paragraph._p.append(omml.inline(m.group(1)))
+                inline_node = omml.inline(m.group(1))
+                if size is not None and size <= 10.0:
+                    _set_omml_font_size(inline_node, size)
+                paragraph._p.append(inline_node)
                 i = m.end()
                 continue
 
@@ -1583,6 +1666,8 @@ def add_manual_heading(
     omml: OmmlLibrary,
     bookmarks: BookmarkRegistry | None = None,
     bookmark: str | None = None,
+    *,
+    compact: bool = False,
 ) -> None:
     """Add a thesis heading as Word Heading 1–4 without list auto-numbering."""
     paragraph = document.add_paragraph(style=heading_style_name(document, level))
@@ -1593,6 +1678,11 @@ def add_manual_heading(
         add_inline_markdown(paragraph, text, omml, size=14, bold=True)
         paragraph.paragraph_format.space_before = Pt(6)
         paragraph.paragraph_format.space_after = Pt(16)
+    elif compact and level >= 3:
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        add_inline_markdown(paragraph, text, omml, size=10.5, bold=True, italic=True)
+        paragraph.paragraph_format.space_before = Pt(0)
+        paragraph.paragraph_format.space_after = Pt(1.0)
     else:
         paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
         add_inline_markdown(
@@ -1862,6 +1952,97 @@ def body_style_name(document: Document) -> str:
     return "Normal"
 
 
+def add_code_block(
+    document: Document, code_lines: list[str], *, compact: bool = False
+) -> None:
+    """Render a fenced code or pseudocode block inside a clean 16.0 cm bordered monospace box."""
+    clean_lines = list(code_lines) if code_lines else [""]
+    table = document.add_table(rows=1, cols=1)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+
+    tbl = table._tbl
+    tblPr = tbl.tblPr
+    total_dxa = int(round(PRINTABLE_WIDTH_CM * 566.929))
+    for tag in ("w:tblW", "w:tblLayout", "w:tblCellMar", "w:tblBorders"):
+        for old in list(tblPr.findall(qn(tag))):
+            tblPr.remove(old)
+
+    tblW = OxmlElement("w:tblW")
+    tblW.set(qn("w:w"), str(total_dxa))
+    tblW.set(qn("w:type"), "dxa")
+    tblPr.append(tblW)
+
+    tblLayout = OxmlElement("w:tblLayout")
+    tblLayout.set(qn("w:type"), "fixed")
+    tblPr.append(tblLayout)
+
+    tblCellMar = parse_xml(
+        f'<w:tblCellMar {nsdecls("w")}>'
+        '<w:top w:w="55" w:type="dxa"/>'
+        '<w:left w:w="95" w:type="dxa"/>'
+        '<w:bottom w:w="55" w:type="dxa"/>'
+        '<w:right w:w="95" w:type="dxa"/>'
+        "</w:tblCellMar>"
+    )
+    tblPr.append(tblCellMar)
+
+    tblBorders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '<w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+        '<w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+        '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+        '<w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+        "</w:tblBorders>"
+    )
+    tblPr.append(tblBorders)
+
+    tblGrid = tbl.find(qn("w:tblGrid"))
+    if tblGrid is not None:
+        for old_gc in list(tblGrid.findall(qn("w:gridCol"))):
+            tblGrid.remove(old_gc)
+        gc = OxmlElement("w:gridCol")
+        gc.set(qn("w:w"), str(total_dxa))
+        tblGrid.append(gc)
+
+    row = table.rows[0]
+    if len(clean_lines) <= 34:
+        trPr = row._tr.get_or_add_trPr()
+        if trPr.find(qn("w:cantSplit")) is None:
+            trPr.append(OxmlElement("w:cantSplit"))
+
+    cell = row.cells[0]
+    tcPr = cell._tc.get_or_add_tcPr()
+    for old_w in list(tcPr.findall(qn("w:tcW"))):
+        tcPr.remove(old_w)
+    tcW = OxmlElement("w:tcW")
+    tcW.set(qn("w:w"), str(total_dxa))
+    tcW.set(qn("w:type"), "dxa")
+    tcPr.insert(0, tcW)
+    tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="F8FAFC"/>'))
+
+    font_pt = 8.0 if compact else 8.5
+    line_sp = 1.02 if compact else 1.06
+    for idx_ln, raw_ln in enumerate(clean_lines):
+        p = cell.paragraphs[0] if idx_ln == 0 else cell.add_paragraph(style="Normal")
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(0)
+        p.paragraph_format.line_spacing = line_sp
+        p.paragraph_format.left_indent = Cm(0)
+        p.paragraph_format.first_line_indent = Cm(0)
+        expanded = raw_ln.replace("\t", "    ")
+        leading = len(expanded) - len(expanded.lstrip(" "))
+        formatted = ("\u00A0" * leading) + expanded[leading:]
+        run = p.add_run(formatted if formatted else "\u00A0")
+        set_font(run, name="Courier New", size=font_pt, bold=False)
+
+    spacer = document.add_paragraph(style="Normal")
+    spacer.paragraph_format.space_before = Pt(0)
+    spacer.paragraph_format.space_after = Pt(2 if compact else 4)
+    spacer.paragraph_format.line_spacing = 1.0
+
+
 def add_list_paragraph(
     document: Document,
     text: str,
@@ -1869,18 +2050,20 @@ def add_list_paragraph(
     *,
     numbered: bool,
     marker: str | None = None,
+    compact: bool = False,
 ) -> None:
     paragraph = document.add_paragraph(style=body_style_name(document))
     clear_paragraph_numbering(paragraph)
     paragraph.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    paragraph.paragraph_format.left_indent = Cm(0.85)
-    paragraph.paragraph_format.first_line_indent = Cm(-0.55)
+    paragraph.paragraph_format.left_indent = Cm(0.55 if compact else 0.85)
+    paragraph.paragraph_format.first_line_indent = Cm(-0.35 if compact else -0.55)
     paragraph.paragraph_format.space_before = Pt(0)
-    paragraph.paragraph_format.space_after = Pt(3)
-    paragraph.paragraph_format.line_spacing = 1.4
+    paragraph.paragraph_format.space_after = Pt(1.0 if compact else 3)
+    paragraph.paragraph_format.line_spacing = 1.02 if compact else 1.4
+    font_pt = 9.0 if compact else 13
     prefix = f"{marker} " if marker else ("1. " if numbered else "• ")
-    set_font(paragraph.add_run(prefix), size=13)
-    add_inline_markdown(paragraph, text, omml, size=13)
+    set_font(paragraph.add_run(prefix), size=font_pt)
+    add_inline_markdown(paragraph, text, omml, size=font_pt)
 
 
 def _reference_sort_key(entry: str) -> str:
@@ -1946,11 +2129,34 @@ def add_markdown_chapter(
         return
 
     index = 0
+    compact_mode = False
     while index < len(lines):
         line = lines[index]
         stripped = line.strip()
-        if not stripped:
+        if not stripped or stripped == "---":
             index += 1
+            continue
+        if stripped == "@@BA_VRP_PAGEBREAK@@":
+            add_page_break_paragraph(document)
+            index += 1
+            continue
+        if stripped == "@@BA_VRP_COMPACT_START@@":
+            compact_mode = True
+            index += 1
+            continue
+        if stripped == "@@BA_VRP_COMPACT_END@@":
+            compact_mode = False
+            index += 1
+            continue
+        if stripped.startswith("```"):
+            index += 1
+            code_block: list[str] = []
+            while index < len(lines) and not lines[index].strip().startswith("```"):
+                code_block.append(lines[index].rstrip("\r\n"))
+                index += 1
+            if index < len(lines) and lines[index].strip().startswith("```"):
+                index += 1
+            add_code_block(document, code_block, compact=compact_mode)
             continue
         if stripped == "$$" or stripped.startswith("$$"):
             if stripped == "$$":
@@ -1961,12 +2167,12 @@ def add_markdown_chapter(
                     index += 1
                 if index < len(lines) and lines[index].strip() == "$$":
                     index += 1
-                add_equation_paragraph(document, "\n".join(block), omml)
+                add_equation_paragraph(document, "\n".join(block), omml, compact=compact_mode)
                 continue
             inner = stripped[2:]
             if inner.endswith("$$"):
                 inner = inner[:-2]
-                add_equation_paragraph(document, inner, omml)
+                add_equation_paragraph(document, inner, omml, compact=compact_mode)
                 index += 1
                 continue
         if is_table_row(stripped):
@@ -1991,7 +2197,7 @@ def add_markdown_chapter(
                     )
                 bookmark = entry.bookmark
             add_manual_heading(
-                document, heading.group(2), level, omml, bookmarks, bookmark
+                document, heading.group(2), level, omml, bookmarks, bookmark, compact=compact_mode
             )
             index += 1
             continue
@@ -2004,6 +2210,7 @@ def add_markdown_chapter(
                 omml,
                 numbered=bool(numbered),
                 marker=None if bullet else numbered.group(1),
+                compact=compact_mode,
             )
             index += 1
             continue
@@ -2058,7 +2265,13 @@ def add_markdown_chapter(
             continue
         paragraph = document.add_paragraph(style=body_style_name(document))
         paragraph.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        add_inline_markdown(paragraph, stripped, omml, size=13)
+        if compact_mode:
+            paragraph.paragraph_format.space_before = Pt(0)
+            paragraph.paragraph_format.space_after = Pt(0.4)
+            paragraph.paragraph_format.line_spacing = 0.96
+            add_inline_markdown(paragraph, stripped, omml, size=8.0)
+        else:
+            add_inline_markdown(paragraph, stripped, omml, size=13)
         index += 1
 
 

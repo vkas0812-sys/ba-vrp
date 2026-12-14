@@ -92,3 +92,223 @@ Table B.3. Extended head-to-head positioning matrix (Part II: Epistemic Uncertai
 | **Case Study & Data (`5W1H`)** | `8`-node worked example + `22` Thai feed datasets (`1A–11B`: `2–30` delivery + `2–20` pickup, `2–8` depots, `3–10` trucks; Table 6) | 12 Solomon-derived medical-waste instances (Table 5): `#1–#6` small (`8–13` institutions, `2` sites) & `#7–#12` large (`27, 27, 46, 46, 70, 95` institutions, `3–5` sites) | 2 hypothetical numerical examples (`Ex. 6.1`: `CAP = 1500`, `3` options in `3A`; `Ex. 6.2`: `CAP = 4500`, `6` options across `3A`/`3B`; 8 sources, 2 TS, 5 plants) | **`185` BA-VRP ($n = 6..600$) + `35` addl. QOBLIB `XSH-21..55` (`220` unique synthetic/benchmark instances):** VN `12`-farm grid + `M = 55` + Solomon $n \in \{35, 55, 100\}$ + `56` `vrp9` + `50` multi-depot ($n = 100..600$) |
 | **Evaluation & Verification (4 Pillars)** | `10` runs/dataset vs. LINGO (`1A–6B`: mean `HP = 97.6%`, Eq. 32), Current Practice (`1A–11B`: mean `RI = 38.1%`, Eq. 33), `PSO`, `DE`, `ISADE`, `SCSO`, `GWO`; SPSS paired $t$-tests | Small `#1–#6` exact vs. `A0`/`A1`/`A3`/`A4`/`A5` (Wilcoxon 95%, HV); vehicle (`0.75Q`) & center (`0.75/1.25 l_j`) sensitivity | TOPSIS ranking (`Model 3A` + `NHFP = 1.0`) + qualitative Table 13 comparison vs. Xu, Midya, and Giri & Roy; sensitivity on $T_{\max}$, supply, demand & $(\alpha,\beta,\gamma,\delta)$ | **(1) Multi-scale & exactness:** `Exp 2/4`, `M = 55`, `55/55` QOBLIB, Hybrid $n = 20..25$, Solomon $n \in \{35..100\}$ (single-pass $p = 7.35 \times 10^{-7}$ + 10-seed equal-time control), `TestLarge30` (`360/360`), `PostPolish` ($n = 400..600$), 3-layer oracle (`Gurobi 14.0` & `CPLEX 22.2`) + **27 core Lean 4 theorems (`0 sorry`)**; **(2) Sensitivity:** $\alpha \in [0,1]$, `50k × 8` MC (`52.12% → 14.38%` on `224` matched pairs; `52.56%` [`240/240`] vs. `14.38%` [`224/240`]), `B0–B5` (`91` solves); **(3) Impact:** `M0/M2` PoB (`+23.65%`–`+60.32%`); **(4) 3-Regime SOP** |
 | **Conclusion & Gap Closed** | Establishes industrial Thai feed-VRP MILP with backhauling & 3PL, but minimizes cost alone, permits split delivery, hits `48 h` LINGO cap on `6B` (`7A–11B` unreported), and omits biosecurity/C&D & uncertainty. | Establishes exact Min–Max infectious-risk VRP over fixed disposal centers, but lacks epistemic fuzzy inputs, path-dependent contamination memory, and C&D washing. | Demonstrates `TNHFN` + `NHFP`/`NLP`/`GCM` + `TOPSIS` (`Model 3A`/`3B`) for closed-loop waste flows, but lacks a biosecurity risk objective, uses non-conservative average ranking, and outputs 1 point. | **Addresses all 4 gaps on Fixed-Station benchmarks ($n = 6..600$): prohibits split delivery (Eq. 4.12), unites SVNS/TFN right $\alpha$-cut & in-solver credibility scoring, continuous C&D memory $\rho$, exact `A2-Profile` + Baldacci Hybrid ($n \le 25$), 64/128b `A2-Beam`, and `Evo-HGS-LNS-9C` + `PostPolish_StrictDom` with 27 core Lean 4 theorems—reserving endogenous station opening ($y_w \in \{0,1\}$) for Companion Paper 2 (`BA-LRP`, Section 6.4).** |
+
+## Appendix C Reproducibility Package
+
+This appendix provides a self-contained reproducibility package linking the mathematical model and worked example in Chapter 4 to exact frozen inputs (`Section C.1`), concise core solver code excerpts (`Section C.2`), verified multi-tier solver outputs (`Section C.3`), commit-pinned companion theoretical review links (`Section C.4`), and a one-page canonical mathematical formulation (`Section C.5`). Complete datasets, raw JSON/CSV archives, build scripts, and offline reference snapshots are packaged outside the manuscript in the accompanying Midterm submission folders so all experiments remain independently verifiable without bloating the printed thesis.
+
+### C.1 Example Input
+
+**Table C.1** summarises the exact input configuration and solver settings used in the Chapter 4 worked example (**Section 4.7**), matching the single-depot continuous contamination-memory `Exp 2B` protocol of Section 5.2 (`experiments/ba_vrp_benchmark/data/ch4_cg_instance.json`). Complete raw dataset files and full experimental logs are packaged inside folder `3. Database and result file/` of the Midterm submission archive rather than printed in full here.
+
+Table C.1. Summary of exact input specification and solver configuration for the Section 4.7 worked example (`ch4_cg_instance`, `Exp 2B`).
+
+| Attribute | Value / Setting | Units & Notes |
+|:---|:---|:---|
+| **Source File & Runner** | `experiments/ba_vrp_benchmark/data/ch4_cg_instance.json` $\to$ `bavrp_profile_bin` | Invoked identically by `run_exp2_clean.py` (`Exp 2B`) and `verify_ch4_worked_example.py` |
+| **Instance ID & Variant** | `ch4_cg_instance` (single-depot `§5.2` reduction, `12` farms, `23` physical nodes) | `Depot 0` at `(50, 50)`; `12` farms on `[10, 90]^2` km (`RAW_COORDS`); distinct from 2-depot `§4.6` |
+| **Risk Mode & SVNS Scenario** | `mode = 1` continuous memory; `notebook_baseline` ($\alpha = 0.80$ right $\alpha$-cut) | `s = 0.28 / 0.33 / 0.74`, `GS = 0.1504 / 0.3484 / 0.79692`, `HIGH = {3, 6, 9, 12}` |
+| **Peak Risk Threshold ($\varepsilon$)** | Operational target **$\varepsilon = 25.0$** (`eps_max = 120.0` full Pareto sweep) | `0–100` risk scale; $s_{\text{clean}} = 0.150$, $\delta_h = 0.250$, $\lambda = 0.005\text{ km}^{-1}$ |
+| **Exogenous Active C&D Set ($\bar{W}$)** | $\bar{W} = \{13, 18, 20, 22\} \equiv \{W_1, W_6, W_8, W_{10}\}$ (`ws_cap = 2`, `w_max = 2`) | Fixed active parameter ($\bar{y}_w = 1$ on $\bar{W}$); `c_wash = 30` units, `t_wash = 20` min |
+| **Fleet & Shift Constraints** | Homogeneous $|K| = 10$, $Q = 40$, $H = 800\text{ min}$, `t_service = 10` min | `QF = [0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0]` (`90` demand units total) |
+
+Below is the verbatim structured excerpt of `ch4_cg_instance.json` (showing schema scalars, demand vector, representative depot/farm/wash rows of `CST`, `TT`, and `DEC`, and the exact `notebook_baseline` SVNS vectors) paired with the 2-line deterministic C++17 `stdin` header:
+
+```json
+// C++17 stdin header (run_exp2_clean.py -> bavrp_profile_bin):
+// Line 1: mode=1 HOR=800 CAP=40 NVEH=10 wcap=2 allow_dw=0 join=1 eps_max=120.0
+// Line 2: n_active_ws=4  active_ws=[13, 18, 20, 22]
+{
+  "NN": 23, "HOR": 800, "CAP": 40, "NVEH": 10,
+  "FARMS": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  "WS": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+  "QF": [0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "CST_row0_to_F1..F6": [36, 42, 50, 44, 44, 44],
+  "CST_F3_to_F7_and_W1": {"3->7": 20, "7->13": 25, "13->0": 15, "c_wash_add": 30},
+  "DEC_sample": {"0->1": 0.8350, "0->6": 0.7996, "6->13": 0.7520, "13->0": 0.9240},
+  "scenarios": {
+    "notebook_baseline": {
+      "S":  [0.0,0.28,0.33,0.74,0.33,0.28,0.74,0.28,0.28,0.74,0.33,0.28,0.74],
+      "GS": [0.0, 0.1504, 0.3484, 0.79692, 0.3484, 0.1504, 0.79692, 0.1504, ...],
+      "HIGH": [0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],
+      "sc": 0.15, "dH": 0.25
+    }
+  }
+}
+```
+
+### C.2 Core Algorithm Code
+
+Rather than printing full multi-thousand-line C++17 and Python files in the printed thesis, **Table C.2** indexes the core solver routines implemented in `vkas0812-sys/ba-vrp` (`main @ 28f9a6a`) directly against Section 4.5's pseudocode blocks, followed by concise verbatim code excerpts for all three solver tiers. Complete source trees, `Makefile` build rules, execution commands, and Python dependency manifests are packaged in folder `4. Code/` of the Midterm submission bundle.
+
+Table C.2. Provenance index mapping Chapter 4 solver pseudocode to native C++17 and Python source routines (`vkas0812-sys/ba-vrp`, `main @ 28f9a6a`).
+
+| Solver Tier | Ch. 4 Algorithm | Source File Path | Core Function(s) & Lines | Algorithmic Mechanism Shown in Excerpt |
+|:---|:---|:---|:---|:---|
+| **Tier 1 (Exact)** | `Algorithm 4.1` (`§4.5.2`) | `experiments/ba_vrp_benchmark/bavrp_profile_engine.cpp` | `main()` (`L169–188`, `L374–413`) | `(mask, wcode)` Route Skyline filter & `lsb`-anchored bitmask join |
+| **Tier 2 (Matheuristic)** | `Algorithm 4.2` (`§4.5.3`) | `experiments/ba_vrp_benchmark/bavrp_vrp_beam_price.cpp`; `run_vrp_large_n55_benchmark.py` | `price_vrp_beam_64_cpp()` (`L201–237`); `solve_vrp_cover_ip()` (`L728–769`) | Exact-mask 64-bit zero-state 3-SR pricing & 0–1 Set-Partitioning Cover IP |
+| **Tier 3 (Metaheuristic)** | `Algorithm 4.3` (`§4.5.4`) | `experiments/full_operational_vrp_benchmark/hgs_lns_9c.py` | `solve_hgs_lns_9c()` (`L1634–1650`, `L1686–1691`) | Adaptive LNS destroy–repair step & zero-MILP anytime Pareto archive return |
+
+*Excerpt C.2.1 — Tier 1 `A2-Profile`: Route Skyline filtering & `lsb`-anchored cover join (`bavrp_profile_engine.cpp`):*
+
+```cpp
+// Stage B: Route Skyline filtering within (mask, wcode)
+int mw_key = cur.mask * NW_STATES + cur.wcode;
+bool dom = false;
+for (int o = completed_head[mw_key]; o >= 0; o = pool[o].next_in_bucket) {
+    if (pool[o].cost <= c2 && pool[o].omega <= om2 + 1e-11) { dom = true; break; }
+}
+if (!dom) { /* remove newly dominated endpoints, push end_id to skyline */ }
+
+// Stage C: Symmetry-broken lsb(S_bar) cover join (Theorem 18, 0 MILPs)
+for (int mask = 0; mask < FULL_MASK; ++mask) {
+    if (dp[mask].empty()) continue;
+    int anchor = __builtin_ctz(FULL_MASK ^ mask);
+    for (const auto& [scode, sky] : dp[mask]) {
+        for (const auto& fr : by_first[anchor]) {
+            if ((mask & fr.mask) || any_station_over_cap(scode, fr)) continue;
+            int nmask = mask | fr.mask;
+            for (const auto& ce : sky) {
+                if (ce.n_routes + 1 > nveh) continue;
+                int nc = ce.cost + fr.cost;
+                double nom = std::max(ce.omega, fr.omega);
+                prune_and_insert_skyline(dp[nmask][ncode], nc, nom, ce, fr.id);
+            }
+        }
+    }
+}
+```
+
+*Excerpt C.2.2 — Tier 2 `A2-Beam-VRP`: Exact-mask 3-SR pricing (`bavrp_vrp_beam_price.cpp`) & Cover IP (`run_vrp_large_n55_benchmark.py`):*
+
+```cpp
+// Exact-mask bucket (mask, node, nw): apply 3-SR dual with 0 extra state bits
+double nrc = rc + static_cast<double>(CST[node * NN + b]) - pi[b];
+for (int64_t s = 0; s < n_sr; ++s) {
+    uint64_t tm_s = sr_masks[s];
+    if ((tm_s & bit) && __builtin_popcountll(mask & tm_s) == 1)
+        nrc -= sr_duals[s];
+}
+BucketKey key{nm, static_cast<int32_t>(b), static_cast<int32_t>(nw)};
+```
+
+```python
+# Pure 0-1 Fixed-Station Set-Partitioning VRP Cover IP (solve_vrp_cover_ip)
+valid = [c for c in cols_list if c["omega"] <= eps + 1e-9]
+c_vec = np.array([c["cost"] + 1e-5 * c["omega"] for c in valid], dtype=np.float64)
+# Rows: exact farm cover == 1, active wash <= ws_cap, fleet routes <= nveh
+res = milp(c_vec, integrality=np.ones(nC), bounds=Bounds(np.zeros(nC), np.ones(nC)),
+           constraints=LinearConstraint(mat, lhs, rhs),
+           options={"time_limit": tl, "mip_rel_gap": 0.0, "threads": 1})
+chosen = [valid[k] for k in range(nC) if res.x[k] > 0.5]
+```
+
+*Excerpt C.2.3 — Tier 3 `Evo-HGS-LNS-9C`: Adaptive LNS destroy–repair loop & zero-MILP archive finalization (`hgs_lns_9c.py`):*
+
+```python
+# Core Evo-HGS-LNS-9C inner destroy-repair-VND loop (0 MILP calls)
+q = rng.randint(q_lo, min(p.n_farms - 1, q_hi))
+victims = _select_destroy_farms(fast, geo, cur, d_op, q, genome, rng,
+                                force_bottleneck=is_bn)
+partial, unass = _remove_farms_smart(fast, cur, victims, pool)
+cand, touched = _repair_state_fast(fast, geo, partial, unass, r_op, eps,
+                                   genome, rng, pool)
+if genome.use_vnd and time.perf_counter() < deadline:
+    cand = _run_biosecurity_vnd(fast, geo, cand, eps, touched, genome, pool,
+                                deadline=deadline)
+archive.append(cand); tracker.add_record(cand.to_record())
+# Finalization (outside inner loop): milp_calls == 0; SP post-polish is optional Tier 3+
+fin = tracker.finalize_front(); fin["milp_calls"] = 0
+fin["harvested_cols"] = skyline_prune_3d(list(pool.values()), by_group=True)
+```
+
+### C.3 Example Output
+
+To prevent mixing numbers across incompatible runs, **Table C.3** pairs exact verification and benchmark outputs for all three tiers strictly from their native provenance runs: (1) exact **`A2-Profile`** from the identical run in **Section 4.7** and **Section C.1**, (2) **`A2-Beam-VRP`** on Solomon $n = 55$ (`sol_c1_n55`, Section 5.5), and (3) **`Evo-HGS-LNS-9C`** on multi-depot `TestLarge30` $n = 400$ (`vrp9_n400_05`, `seed = 42`, contrasting base `0`-MILP `§5.9.2` against the pre- vs. post-`PostPolish_StrictDom` pair in `§5.9.7`).
+
+Table C.3. Verified solver output records across the three-tier `BA-VRP` architecture (worked example `n = 12` and full-scale `n = 55, 400` benchmarks).
+
+| Solver Tier & Provenance | Instance ID & Budget / Seed | Optimal / Best Cost | Peak Risk $\Omega$ | Validator Status | Certification Status |
+|:---|:---|:---:|---:|:---:|:---|
+| **Tier 1: `A2-Profile`** (exact `§4.7` / `§C.1` run) | `ch4_cg_instance` (`Exp 2B`, `notebook_baseline`, $\varepsilon = 25.0$, 1-thread, deterministic) | **`612`** (`3` routes, `4` washes) | **`24.929893`** (`2→10`) | `PASS` (`validate_bavrp_solution`, `violations=[]`) | **Certified `0.00%` Globally Exact** (`90` Pareto pts, `0` MILPs) |
+| **Tier 2: `A2-Beam-VRP`** (`§5.5`, `vrp_large_scale_n55_runs.csv`) | `sol_c1_n55` ($n = 55$, `6` active $\bar{W}$, `laya`, deterministic `budget_s = 30.0`, `wall_s = 18.50 s`) | **`926`** best cost (`0.00%` gap vs. union; HV `0.83184`) | **`10.991`** min $\Omega$ (`6` Pareto pts) | `PASS` (`validate_general_bavrp_solution`) | **Verified Primal-Feasible Matheuristic** (not globally exact) |
+| **Tier 3: `Evo-HGS-LNS-9C`** (`§5.9.2`, base `0`-MILP pre-polish) | `vrp9_n400_05` ($n = 400$, clustered, `seed = 42`, `budget_s = 10.0`, `runtime = 10.32 s`, `milp_calls = 0`) | **`10675.0`** (`best_cost`; HV `0.16434`) | **`21.0975`** min $\Omega_{\text{late}}$ (`21` Pareto pts) | `PASS` (`validate_pure_vrp_solution`) | **Verified Primal-Feasible Metaheuristic** (`0` MILPs, pre-polish) |
+| **Tier 3 vs. Tier 3+ (`§5.9.7`)** (`audit_sp_polish_part1_8inst.csv`) | `vrp9_n400_05` (`seed = 42`): `HGS_1x` (`10.00 s`, `0` MILP) $\to$ `PostPolish_StrictDom` (`10.22 s`, `185.25 ms` Gurobi SP) | **`10898.0` $\to$ `10020.0`** (`-8.057%`, `171` trips) | **`79.7791` $\to$ `79.7791`** ($\Delta\Omega = 0.0000$) | `PASS` (`feasible = True`, `ws_cap_ok = True`) | `0.0%` MIP gap **over `4,117`-col harvested pool only** (not global exact) |
+
+Below is the verbatim stdout & validator verification output for the exact **`A2-Profile`** worked run (`Section 4.7`), together with the verbatim frontier record for `A2-Beam-VRP` (`sol_c1_n55`):
+
+```text
+# 1. Exact A2-Profile stdout (Exp 2B ch4_cg_instance, notebook_baseline, eps=25.0):
+STATS 11317184 6425949 230093 36885.511458 6164.943666 90
+PARETO 596 26.980914 3 153205 3026 64885    # (#19: above eps=25.0)
+PARETO 606 25.122821 3 153205 3026 64886    # (#20: +0.12 over eps=25.0)
+PARETO 612 24.929893 3 153189 3026 64886    # (#21: OPTIMAL DISPATCH AT eps=25.0)
+PARETO 624 24.599687 3 153405 3026 64884    # (#22: tighter risk ceiling)
+ROUTE 153189 2747 20 310 24.929893 12 0 12 22 6 4 8 2 10 5 1 13 0
+ROUTE 3026 68 1 140 15.907598 5 0 3 7 13 0
+ROUTE 64886 1280 6 162 13.267505 5 0 9 11 18 0
+# Independent checker: ValidationReport(feasible=True, routing_cost=612,
+#   total_cost=612.0, omega=24.929893, violations=[]) -> CERTIFIED EXACT
+
+# 2. A2-Beam-VRP frontier JSON (sol_c1_n55, wall_s=18.5012, verified=True):
+[[926, 25.988], [1064, 24.854], [1395, 19.413], [1690, 14.940], [1957, 12.881], [2473, 10.991]]
+```
+
+### C.4 Companion Theoretical Review
+
+To keep Chapter 2 focused cleanly on primary peer-reviewed citations and Chapter 4 self-contained, an extended systematic scoping and theoretical synthesis manuscript is maintained in the companion repository `vkas0812-sys/ba-routing-review` at locked commit `c9634a0247e22cb3f07a5786bf29992248acb895`. The three core theoretical chapters can be verified directly at the version-pinned links below, and a static PDF snapshot at that exact commit is archived in folder `5. References list and related files/` of the Midterm submission bundle for offline inspection without GitHub access:
+
+- **Section 3 — Four-Axis Mathematical Taxonomy:** <https://github.com/vkas0812-sys/ba-routing-review/blob/c9634a0247e22cb3f07a5786bf29992248acb895/manuscript/section3_mathematical_taxonomy.md>
+- **Section 4 — Formal Modeling Pitfalls and Counterexamples:** <https://github.com/vkas0812-sys/ba-routing-review/blob/c9634a0247e22cb3f07a5786bf29992248acb895/manuscript/section4_formal_modeling_pitfalls.md>
+- **Section 5 — Algorithmic Family Synthesis:** <https://github.com/vkas0812-sys/ba-routing-review/blob/c9634a0247e22cb3f07a5786bf29992248acb895/manuscript/section5_algorithmic_synthesis.md>
+
+<!-- pagebreak -->
+
+<!-- compact-onepage-start -->
+
+### C.5 One-Page Mathematical Formulation of the Fixed-Station BA-VRP
+
+This single-page formulation consolidates the complete canonical **arc-flow** Fixed-Station **`BA-VRP`** model from Sections 4.2–4.4 in self-contained OR form. Exogenous facility activation $\bar{y}_w \in \{0, 1\}$ fixes active wash stations $\bar{W} = \{w \in W : \bar{y}_w = 1\}$ as input data (zero endogenous `BA-LRP` opening variables $y_w \in \{0,1\}$, which are reserved for Companion Paper 2), whereas vehicle visit decisions to virtual slots $w^{(s)} \in \mathcal{W}_w^{\text{slot}}$ are routing variables $x_{i, w^{(s)}}^m$ with shorthand $x_{iw}^m := \sum_{w^{(s)} \in \mathcal{W}_w^{\text{slot}}} x_{i, w^{(s)}}^m$.
+
+**Input Data, Sets, and Variables.** *Sets:* $V = V_{\text{depot}} \cup V_{\text{farm}} \cup W$, tiers $V_{\text{farm}} = V_{\text{low}} \cup V_{\text{med}} \cup V_{\text{high}}$, restricted farms $V_{\text{small}} \subseteq V_{\text{farm}}$, pre-activated C&D $\bar{W} \subseteq W$, virtual nodes $N_{\text{virt}}$ (holding $\text{start}(m), \text{end}(m)$ and slots $\mathcal{W}_w^{\text{slot}} = \{w^{(1)}, \dots, w^{(\text{ws\_cap})}\}$), valid arcs $E$, and fleet trips $M_{\text{veh}} = K \times T$. *Exogenous data:* $\bar{y}_w$, $\text{ws\_cap}$, $w_{\max}$, $C_{\max}^{\text{cross}}$, $(d_{ij}, c_{ij}, t_{ij})$, durations $(\tau_i \in \{t_{\text{service}}, t_{\text{wash}}\}, t_{\text{reload}})$, $[a_i, b_i]$, horizon $H$, tight $M_{ij} = \max(0, b_i + \tau_i + t_{ij} - a_j)$, fees $(c_{\text{wash}}, F_{\text{out}})$, capacities $(Q_m^{\text{piglet}}, Q_m^{\text{adult}}, Q_m^{\text{total}})$, demands $(q_i^{\text{piglet}}, q_i^{\text{adult}}, q_i^{\text{backhaul}})$, $\text{AllowedTypes}(j)$, decay $\lambda$, clean load $s_{\text{clean}}$, right $\alpha$-cut vectors $(s_j, g_j, \text{Sus}_j, \delta_w)$ via Eq. `(4.1)`, bound $\Omega_{\max}$, and target ceiling $\varepsilon \in [0, \Omega_{\max}]$. *Variables:* $x_{ij}^m \in \{0,1\}$, loads $(u_{i,m}^c, u_{i,m}^{\text{tot}})$, start times $t_i^m$, contamination $\rho_i^m$, dirty flag $z_i^m$, and peak arc risk $\Omega$.
+
+**Bi-Objective & $\varepsilon$-Constraint Program (at risk limit $\varepsilon$):** The trade-off minimizes $(Z_{\text{cost}}(x),\, \Omega(x))$ where $Z_{\text{cost}}(x)$ sums routing, wash, and outsourced dispatch fees (Eq. `4.6`) and $\Omega(x) = \max_{m, (i,j): x_{ij}^m = 1} R_{ij}(\rho_i^m)$ (Eq. `4.7`). Solving at ceiling $\varepsilon$ yields **Minimize**:
+
+$$
+\begin{aligned}
+Z_{\text{cost}}(x) &= \sum_{m \in M_{\text{veh}}} \sum_{(i,j) \in E} c_{ij} x_{ij}^m + \sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} \sum_{w \in \bar{W}} c_{\text{wash}} x_{iw}^m \\
+&\quad + \sum_{m \in M_{\text{veh}}:\,\text{out}(m)=1} F_{\text{out}} \sum_{j \in N_{\text{virt}}} x_{\text{start}(m), j}^m
+\end{aligned} \tag{C.1}
+$$
+
+**Subject to** depot boundary initialization ($\rho_{\text{start}(m)}^m = s_{\text{clean}}$, $z_{\text{start}(m)}^m = 0$, $t_{\text{start}(m)}^m \ge a_{\text{start}(m)}$ $\forall m \in M_{\text{veh}}$), biosecurity & zoning rules `(G1)–(G3), (G6)`:
+
+$$
+\begin{aligned}
+\text{(G1)} \quad & \sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} \sum_{w^{(s)} \in \mathcal{W}_w^{\text{slot}}} x_{i, w^{(s)}}^m \le \text{ws\_cap} \cdot \bar{y}_w \;\;\forall w \in W, \quad \sum_{m \in M_{\text{veh}}} \sum_{i \in N_{\text{virt}}} x_{i, w^{(s)}}^m \le \bar{y}_w \;\;\forall w, w^{(s)}, \\
+&\quad \sum_{i \in N_{\text{virt}}} \sum_{w \in \bar{W}} \sum_{w^{(s)} \in \mathcal{W}_w^{\text{slot}}} x_{i, w^{(s)}}^m \le w_{\max} \;\;\forall m \in M_{\text{veh}} \quad \text{(Eq. 4.8)} \\
+\text{(G2)} \quad & \rho_{\text{arr}}(i \to j) = \rho_i^m e^{-\lambda d_{ij}}, \quad R_{ij}(\rho_i^m) = 100\,\rho_{\text{arr}}\, g_j\,\text{Sus}_j \;\;(j \in V_{\text{farm}}), \quad R_{i,d} = 100\,\rho_{\text{arr}} \;\;(d \in V_{\text{depot}}), \\
+&\quad R_{iw} = 0 \;\;(w \in \bar{W}), \quad R_{ij}(\rho_i^m)\, x_{ij}^m \le \varepsilon \le \Omega_{\max}, \quad \Omega \ge R_{ij}(\rho_i^m) - \Omega_{\max}(1 - x_{ij}^m) \;\;\forall (i,j), m \quad \text{(Eqs. 4.2, 4.3, 4.9)} \\
+\text{(G3)} \quad & x_{ij}^m = 1 \implies \rho_j^m = s_j + (1 - s_j)\rho_{\text{arr}}(i \to j) \;\;(j \in V_{\text{farm}}), \quad x_{i,w^{(s)}}^m = 1 \implies \rho_{w^{(s)}}^m = \delta_w \rho_{\text{arr}}(i \to w) \;\;(w \in \bar{W}), \\
+&\quad z_i^m = 1 \;\;\forall i \in V_{\text{high}}, \quad z_{w^{(s)}}^m = 0 \;\;\forall w \in \bar{W}, w^{(s)}, \quad z_j^m \ge z_i^m - (1 - x_{ij}^m), \quad x_{ud}^m + z_u^m \le 1 \quad \text{(Eqs. 4.4, 4.5, 4.9a)} \\
+\text{(G6)} \quad & \sum_{(i,j) \in E:\,\text{zone}(i) \ne \text{zone}(j)} x_{ij}^m \le C_{\max}^{\text{cross}} \;\;\forall m \in M_{\text{veh}}
+\end{aligned} \tag{C.2a}
+$$
+
+and operational load, time-window, rural-access, multi-trip, & flow-conservation constraints `(G4)–(G5), (G7)–(G9)`:
+
+$$
+\begin{aligned}
+\text{(G4)} \quad & u_{\text{start}(m),m}^{\text{tot}} \ge \sum_{i \in V_{\text{farm}}} (q_i^{\text{piglet}} + q_i^{\text{adult}}) \sum_{j \in N_{\text{virt}}} x_{ij}^m, \quad u_{j,m}^c \ge u_{i,m}^c + q_j^c - Q_m^c(1 - x_{ij}^m) \;\;(c \in \{\text{piglet}, \text{adult}\}), \\
+&\quad u_{j,m}^{\text{tot}} \ge u_{i,m}^{\text{tot}} + q_j^{\text{backhaul}} - (q_j^{\text{piglet}} + q_j^{\text{adult}}) - Q_m^{\text{total}}(1 - x_{ij}^m) \;\;\forall (i,j) \in E,\; m \in M_{\text{veh}} \quad \text{(Eq. 4.10)} \\
+\text{(G5)} \quad & t_j^m \ge t_i^m + \tau_i + t_{ij} - M_{ij}(1 - x_{ij}^m) \;\;\forall (i,j), m, \quad a_i \le t_i^m \le b_i \;\;\forall i, m, \quad t_{\text{end}(m)}^m \le H \;\;\forall m \quad \text{(Eq. 4.11)} \\
+\text{(G7)} \quad & x_{ij}^m = 0 \;\;\forall j \in V_{\text{small}},\; i \in N_{\text{virt}} \setminus \{j\},\; \text{type}(m) \notin \text{AllowedTypes}(j) \\
+\text{(G8)} \quad & t_{\text{start}}^{k,t+1} \ge t_{\text{end}}^{k,t} + t_{\text{reload}} \;\;\forall k, t < |T|, \quad \sum_j x_{\text{start}(k),j}^{k,1} \ge \sum_j x_{\text{start}(k+1),j}^{k+1,1}, \quad \sum_j x_{\text{start}(k),j}^{k,t} \ge \sum_j x_{\text{start}(k),j}^{k,t+1} \\
+\text{(G9)} \quad & \sum_{m \in M_{\text{veh}}} \sum_{j \in N_{\text{virt}}} x_{ij}^m = 1 \;\;\forall i \in V_{\text{farm}}, \quad \sum_{j \in N_{\text{virt}}} x_{\text{start}(m), j}^m = \sum_{i \in N_{\text{virt}}} x_{i, \text{end}(m)}^m \le 1 \;\;\forall m, \\
+&\quad \sum_{i \in N_{\text{virt}}} x_{ij}^m = \sum_{l \in N_{\text{virt}}} x_{jl}^m \;\;\forall j \in N_{\text{virt}} \setminus \{\text{start}(m), \text{end}(m)\},\; m \in M_{\text{veh}} \quad \text{(Eq. 4.12)}
+\end{aligned} \tag{C.2b}
+$$
+
+**Variable Domains & Decision Outputs:** $x_{ij}^m \in \{0,1\}\;\forall (i,j) \in E, m$; $z_i^m \in \{0,1\}$, $\rho_i^m \in [0,1]$, $t_i^m \ge 0\;\forall i \in N_{\text{virt}}, m$; $q_i^c \le u_{i,m}^c \le Q_m^c\;(c \in \{\text{piglet}, \text{adult}\})$, $0 \le u_{i,m}^{\text{tot}} \le Q_m^{\text{total}}\;\forall i, m$; $\Omega \in [0, \varepsilon]$. Optimal outputs give daily vehicle routes ($x_{ij}^m$), active wash detours ($x_{iw}^m$), multi-trip schedules ($t_i^m$), and trade-off pair $(Z_{\text{cost}}^*, \Omega^*)$. *Cross-references:* See Section 4.5 (Eqs. `4.13`–`4.14`) for the path-based Set-Partitioning / ESPPRC reformulation (`A2-Profile`, `A2-Beam-VRP`, `Evo-HGS-LNS-9C`), and Section 4.7 (`Tables 4.6–4.7`) for the input-to-dispatch worked example.
+
+<!-- compact-onepage-end -->
