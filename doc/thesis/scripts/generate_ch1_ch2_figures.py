@@ -864,29 +864,29 @@ def plot_fig_2_5() -> Path:
     ax_top.grid(axis="y", ls=":", alpha=0.45, zorder=0)
     ax_top.axvline(4.5, color="#B91C1C", lw=1.8, ls="--", zorder=4)
     ax_top.text(
-        2.0,
+        1.90,
         3.18,
-        "Isolated Single-Pillar Capabilities (Each Key Paper Covers 1 Dimension)",
+        "Structural Pillars (Each Paper Anchors One Primary Pillar)",
         ha="center",
         va="center",
-        fontsize=8.6,
+        fontsize=8.3,
         fontweight="bold",
         color=C_BLUE,
-        bbox=dict(boxstyle="round,pad=0.28", fc="#EFF6FF", ec="#BFDBFE", lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.26", fc="#EFF6FF", ec="#BFDBFE", lw=0.9),
     )
     ax_top.text(
-        7.0,
+        7.05,
         3.18,
-        "0 / 3 Key Papers Cover Emergent BA-VRP Mathematical & Solver Core!",
+        "0 / 3 Selected Key Papers Cover the Combined BA-VRP Core",
         ha="center",
         va="center",
-        fontsize=8.6,
+        fontsize=8.3,
         fontweight="bold",
         color="#B91C1C",
-        bbox=dict(boxstyle="round,pad=0.28", fc="#FEF2F2", ec="#FECACA", lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.26", fc="#FEF2F2", ec="#FECACA", lw=0.9),
     )
     ax_top.set_title(
-        "Head-to-Head Capability Matrix: Three Locked VRP Key Papers (Table 2.2) vs. This Thesis (BA-VRP)",
+        "Structural Capability Matrix: Three Selected VRP Key Papers (Table 2.2) vs. This Thesis (BA-VRP)",
         pad=14,
         fontsize=12.6,
         fontweight="bold",
@@ -930,12 +930,12 @@ def plot_fig_2_5() -> Path:
     ax_mat.axhline(nrows - 1.5, color="#059669", lw=2.3, zorder=5)
     ax_mat.axvline(4.5, color="#B91C1C", lw=1.8, ls="--", zorder=5)
     ax_mat.text(
-        7.0,
+        7.08,
         -0.66,
-        "0 / 3 Key Papers — New Nonlinear Memory, Zero-MILP & Formal Proof Core",
+        "0 / 3 Selected Key Papers — Path-Dependent Memory, Zero-MILP & Lean 4 Core",
         ha="center",
         va="center",
-        fontsize=8.3,
+        fontsize=8.0,
         fontweight="bold",
         color="#B91C1C",
     )
@@ -952,12 +952,13 @@ def plot_fig_2_5() -> Path:
 
     fig.text(
         0.52,
-        -0.02,
-        "Note: Derived objectively from Table 2.2 (no subjective scoring). Sessomboon et al. (2025) solve single-objective feed MILP + EAGWO (allowing split delivery, 0 biosecurity/C&D); "
-        "Wang et al. (2023) solve exact A1 via iterative MILPs (not zero-MILP); Ghosh & Roy (2023) use average-ranking pre-defuzzification (U2a) without biosecurity risk.",
+        -0.015,
+        "Note: Structural comparison restricted to the 3 selected key papers in Table 2.2 (empirical solver benchmarking on shared BA-VRP instances appears in Ch. 5).\n"
+        "Sessomboon et al. (2025): single-objective feed MILP + EAGWO; Wang et al. (2023): exact A0/A1 MIPs + A3/A4/A5; Ghosh & Roy (2023): average-ranking TNHFN (U2a) without disease risk.",
         ha="center",
         va="top",
-        fontsize=8.0,
+        fontsize=8.1,
+        linespacing=1.3,
         color=C_SLATE,
     )
     return save_fig(fig, CH2_FIG_DIR / "fig_2_5_key_papers_feature_matrix.png")

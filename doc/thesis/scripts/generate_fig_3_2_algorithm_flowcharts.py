@@ -182,7 +182,7 @@ def main() -> None:
         "(1 MILP/pt; 116 MILPs on continuous contamination memory).",
     ]))
     el.append(txt(cxB, 770, "(b) Weighted ε-constraint (A1 — PRIMARY BASELINE)", fs=19.5, weight="700"))
-    el.append(txt(cxB, 796, "Wang et al. (2023, ESWA) anchor (+ A3/A4 &amp; NSGA-II at n ≥ 35)", fs=16.5, style="italic"))
+    el.append(txt(cxB, 796, "Wang-inspired BA-VRP adaptation of A1 (+ Wang2023-A3/A4 &amp; NSGA2-VRP)", fs=16.5, style="italic"))
 
     # ==========================================================================
     # PANEL (c): Proposed Tier 1 Exact Engine — Bottom Left (cx = 408)
