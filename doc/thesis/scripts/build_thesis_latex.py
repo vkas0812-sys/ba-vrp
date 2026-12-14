@@ -175,6 +175,34 @@ def remove_template_heading_numbering(docx_path: Path) -> None:
     temporary_path.replace(docx_path)
 
 
+def _concise_lot_lof_body(body: str) -> str:
+    cleaned = re.sub(r"\s*Source:\s+.*$", "", body.strip(), flags=re.IGNORECASE)
+    cleaned = re.sub(
+        r"\s*,?\s*(?:results/)?[A-Za-z0-9_./-]+\.(?:csv|json|md|py|tex)\b",
+        "",
+        cleaned,
+    )
+    cleaned = re.sub(r"\(\s*[,;]\s*", "(", cleaned)
+    cleaned = re.sub(r"\s*[,;]\s*\)", ")", cleaned)
+    cleaned = re.sub(r"\(\s*\)", "", cleaned)
+    if ": " in cleaned:
+        for m_col in re.finditer(r":\s+", cleaned):
+            head = cleaned[: m_col.start()].strip()
+            if len(head) >= 24 and head.count("(") == head.count(")"):
+                cleaned = head
+                break
+    sent_match = re.match(
+        r"^(.{28,}?(?<!\bet al)(?<!\bvs)(?<!\bCh)(?<!\bFig)(?<!\bEq)(?<!\bSec)(?<!\bDr)\.)\s+[A-Z]",
+        cleaned,
+    )
+    if sent_match:
+        cleaned = sent_match.group(1).strip()
+    cleaned = re.sub(r"\s+", " ", cleaned).strip().rstrip(":;,")
+    if cleaned and not cleaned.endswith("."):
+        cleaned += "."
+    return cleaned
+
+
 def latex_toc_escape(text: str) -> str:
     """Produce a LaTeX-safe label for \\addcontentsline{lot/lof}."""
     cleaned = text.replace("**", "").replace("`", "")
@@ -190,7 +218,7 @@ def latex_toc_escape(text: str) -> str:
 
 
 def prepare_latex_sources(destination: Path) -> list[Path]:
-    """Normalize Unicode symbols, populate LoT/LoF entries, and switch front/main pagination."""
+    """Normalize Unicode symbols, strip HTML comments, sort APA references, and switch front/main pagination."""
     destination.mkdir(parents=True, exist_ok=True)
     copied: list[Path] = []
     prose_replacements = (
@@ -234,7 +262,27 @@ def prepare_latex_sources(destination: Path) -> list[Path]:
     token_re = re.compile(r"(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|```[\s\S]*?```|`[^`\n]+`)")
 
     for index, source in enumerate(SOURCES, start=1):
-        content = source.read_text(encoding="utf-8")
+        content = re.sub(r"<!--[\s\S]*?-->", "", source.read_text(encoding="utf-8"))
+        if source == REFERENCES:
+            ref_headings: list[str] = []
+            ref_entries: list[str] = []
+            for raw_ln in content.splitlines():
+                s_ln = raw_ln.strip()
+                if not s_ln:
+                    continue
+                if s_ln.startswith("#"):
+                    ref_headings.append(s_ln)
+                else:
+                    ref_entries.append(re.sub(r"^\[\d+\]\s*", "", s_ln))
+            ref_entries.sort(
+                key=lambda e: e.replace("**", "").replace("*", "").replace("`", "").casefold()
+            )
+            content = (
+                "\n\n".join(ref_headings)
+                + "\n\n```{=latex}\n\\begingroup\\setlength{\\parindent}{-1.27cm}\\setlength{\\leftskip}{1.27cm}\\setlength{\\parskip}{4pt}\n```\n\n"
+                + "\n\n".join(ref_entries)
+                + "\n\n```{=latex}\n\\par\\endgroup\n```\n"
+            )
         parts = token_re.split(content)
         for i, seg in enumerate(parts):
             if i % 2 == 0:
@@ -247,7 +295,7 @@ def prepare_latex_sources(destination: Path) -> list[Path]:
                 parts[i] = seg
         normalized = "".join(parts)
 
-        # Inject LoT / LoF entries and keep images centered with their caption
+        # Inject concise LoT / LoF entries and keep images centered with their caption
         transformed_lines: list[str] = []
         for line in normalized.splitlines():
             stripped = line.strip()
@@ -256,13 +304,14 @@ def prepare_latex_sources(destination: Path) -> list[Path]:
                 img_path = img_match.group(2).strip()
                 transformed_lines.append(
                     f"\n```{{=latex}}\n\\begin{{center}}\n"
-                    f"\\includegraphics[width=0.92\\linewidth,height=0.68\\textheight,keepaspectratio]{{{img_path}}}\n"
+                    f"\\includegraphics[width=0.92\\linewidth,height=0.66\\textheight,keepaspectratio]{{{img_path}}}\n"
                     f"\\end{{center}}\\nopagebreak\n```\n"
                 )
                 continue
             tab_match = TABLE_CAP_RE.match(stripped)
             if tab_match:
-                label = latex_toc_escape(f"{tab_match.group(1)} {tab_match.group(2)}")
+                short_body = _concise_lot_lof_body(tab_match.group(2))
+                label = latex_toc_escape(f"{tab_match.group(1)} {short_body}")
                 transformed_lines.append(
                     f"```{{=latex}}\n\\addcontentsline{{lot}}{{table}}{{{label}}}\n```\n"
                     f"{line}"
@@ -270,7 +319,8 @@ def prepare_latex_sources(destination: Path) -> list[Path]:
                 continue
             fig_match = FIGURE_CAP_RE.match(stripped)
             if fig_match:
-                label = latex_toc_escape(f"{fig_match.group(1)} {fig_match.group(2)}")
+                short_body = _concise_lot_lof_body(fig_match.group(2))
+                label = latex_toc_escape(f"{fig_match.group(1)} {short_body}")
                 transformed_lines.append(
                     f"```{{=latex}}\n\\addcontentsline{{lof}}{{figure}}{{{label}}}\n```\n"
                     f"{line}"
