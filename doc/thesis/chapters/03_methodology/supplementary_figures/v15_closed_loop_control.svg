@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="880" viewBox="0 0 1700 880">
+<rect width="1700" height="880" fill="#FFFFFF"/>
+<defs>
+  <marker id="mInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1A202C"/>
+  </marker>
+  <marker id="mBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#0072B2"/>
+  </marker>
+  <marker id="mOrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#D55E00"/>
+  </marker>
+  <marker id="mOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#D55E00" stroke-width="1.8"/>
+  </marker>
+</defs>
+<text x="40" y="42" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700" fill="#1A202C">Closed-Loop Cybernetic Control Architecture — BA-VRP &amp; Rolling Re-Dispatch</text>
+<text x="40" y="66" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" fill="#4A5568">Control-Theoretic Feedback: Biosecurity Comparator (eps, Cr >= 0.90) + Mid-Shift PCR Disturbance Loop</text>
+<text x="42" y="232" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">Reference Setpoints:</text>
+<text x="42" y="250" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">eps &lt;= 25, Cr &gt;= 0.90,</text>
+<text x="42" y="268" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="start">Fixed C&amp;D y_w, G1–G9</text>
+<line x1="210" y1="255" x2="275" y2="255" stroke="#1A202C" stroke-width="2.2" marker-end="url(#mInk)"/>
+<circle cx="305" cy="255" r="28" fill="#F7FAFC" stroke="#1A202C" stroke-width="2.2"/>
+<text x="305" y="262" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700" fill="#1A202C" text-anchor="middle">&#931;</text>
+<line x1="333" y1="255" x2="395" y2="255" stroke="#1A202C" stroke-width="2.2" marker-end="url(#mInk)"/>
+<rect x="398" y="185" width="335" height="140" rx="8" fill="#EBF5FB" stroke="#0072B2" stroke-width="2.2"/>
+<text x="565" y="218" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0072B2" text-anchor="middle">BIOSECURE CONTROLLER</text>
+<text x="565" y="241" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0072B2" text-anchor="middle">SVNS-&gt;TFN (U_0.80) + 3-Tier Solver</text>
+<text x="565" y="264" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0072B2" text-anchor="middle">Exact (n&lt;=25) | Beam | HGS+StrictDom</text>
+<text x="565" y="287" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0072B2" text-anchor="middle">Min Z_cost vs Min Omega</text>
+<line x1="733" y1="255" x2="795" y2="255" stroke="#1A202C" stroke-width="2.2" marker-end="url(#mInk)"/>
+<rect x="798" y="185" width="335" height="140" rx="8" fill="#F2EFF9" stroke="#5B4B8A" stroke-width="2.2"/>
+<text x="965" y="218" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#5B4B8A" text-anchor="middle">PHYSICAL PLANT &amp; PATH DYNAMICS</text>
+<text x="965" y="241" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#5B4B8A" text-anchor="middle">Route x_r* Traversal (V_small, TW, 30m)</text>
+<text x="965" y="264" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#5B4B8A" text-anchor="middle">Decay e^(-0.005d), Sum rho_v = s + (1-s)rho</text>
+<text x="965" y="287" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#5B4B8A" text-anchor="middle">Imperfect C&amp;D Wash rho_w &amp; G3 Ban</text>
+<line x1="965" y1="98" x2="965" y2="182" stroke="#D55E00" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#mOrg)"/>
+<text x="980" y="122" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700" fill="#D55E00" text-anchor="start">Exogenous Disturbances:</text>
+<text x="980" y="139" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700" fill="#D55E00" text-anchor="start">Mid-Shift PCR+, Road/Bay Outage</text>
+<line x1="1133" y1="255" x2="1195" y2="255" stroke="#1A202C" stroke-width="2.2" marker-end="url(#mInk)"/>
+<polygon points="1310,175 1422,255 1310,335 1198,255" fill="#E8F8F3" stroke="#009E73" stroke-width="2.2"/>
+<text x="1310" y="245" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#009E73" text-anchor="middle">Omega_R &lt;= eps &amp;</text>
+<text x="1310" y="263" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#009E73" text-anchor="middle">27 Lean 4 OK?</text>
+<line x1="1422" y1="255" x2="1500" y2="255" stroke="#009E73" stroke-width="2.4" marker-end="url(#mInk)"/>
+<rect x="1503" y="185" width="165" height="140" rx="8" fill="#009E73" stroke="#1A202C" stroke-width="1.8"/>
+<text x="1585" y="222" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">PLANT DISPATCH</text>
+<text x="1585" y="246" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Multi-Trip Roster</text>
+<text x="1585" y="270" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C&amp;D Schedule</text>
+<text x="1585" y="294" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">3-Regime SOP</text>
+<line x1="1310" y1="335" x2="1310" y2="480" stroke="#D55E00" stroke-width="2.2" stroke-dasharray="8,4"/>
+<line x1="1310" y1="480" x2="1125" y2="480" stroke="#D55E00" stroke-width="2.2" stroke-dasharray="8,4" marker-end="url(#mOrg)"/>
+<rect x="580" y="418" width="540" height="124" rx="8" fill="#FEF3EB" stroke="#D55E00" stroke-width="2.2" stroke-dasharray="8,4"/>
+<text x="850" y="452" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.8" font-weight="700" fill="#D55E00" text-anchor="middle">R4.3 TFN OBSERVER &amp; 50k MC STRESS SENSOR</text>
+<text x="850" y="476" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.8" font-weight="700" fill="#D55E00" text-anchor="middle">Audits [Om_L, Om_M, Om_R] without interval loss (Nguyen '78 + Thm 11)</text>
+<text x="850" y="500" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.8" font-weight="700" fill="#D55E00" text-anchor="middle">Triggers alpha / Cr &gt;= 0.90 shift if breach &gt; threshold</text>
+<path d="M 580 480 L 305 480 L 305 286" fill="none" stroke="#D55E00" stroke-width="2.2" stroke-dasharray="8,4" marker-end="url(#mOrg)"/>
+<text x="318" y="340" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#D55E00">(-) TFN Feedback</text>
+<path d="M 1585 325 L 1585 680 L 305 680 L 305 480" fill="none" stroke="#1A202C" stroke-width="2.0"/>
+<rect x="580" y="625" width="540" height="110" rx="8" fill="#F7FAFC" stroke="#4A5568" stroke-width="2.0"/>
+<text x="850" y="658" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.8" font-weight="700" fill="#1A202C" text-anchor="middle">ROLLING-HORIZON MID-SHIFT RECOVERY LOOP</text>
+<text x="850" y="681" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.8" font-weight="700" fill="#1A202C" text-anchor="middle">Locks completed truck stops with realized rho_u telemetry</text>
+<text x="850" y="704" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.8" font-weight="700" fill="#1A202C" text-anchor="middle">Warm-starts HGS+StrictDom (&lt;4s) or Tier 1 clusters on shift alerts</text>
+</svg>

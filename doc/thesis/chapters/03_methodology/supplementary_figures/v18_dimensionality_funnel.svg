@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="900" viewBox="0 0 1720 900">
+<rect width="1720" height="900" fill="#FFFFFF"/>
+<defs>
+  <marker id="mInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1A202C"/>
+  </marker>
+  <marker id="mBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#0072B2"/>
+  </marker>
+  <marker id="mOrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#D55E00"/>
+  </marker>
+  <marker id="mOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#D55E00" stroke-width="1.8"/>
+  </marker>
+</defs>
+<text x="40" y="42" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700" fill="#1A202C">Mathematical State-Space &amp; Dimensionality-Collapse Funnel (BA-VRP)</text>
+<text x="40" y="66" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" fill="#4A5568">How Set-Partitioning, Route Skyline Dominance, SplitMix64 + Delta-Pruning &amp; Baldacci RC Compress Intractable Combinatorics</text>
+<polygon points="50,225 340,280 340,570 50,625" fill="#F7FAFC" stroke="#4A5568" stroke-width="2.4"/>
+<rect x="40" y="96" width="310" height="115" rx="8" fill="#FFFFFF" stroke="#4A5568" stroke-width="1.8"/>
+<text x="195" y="120" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#4A5568" text-anchor="middle">1. Compact Arc-Flow MILP</text>
+<text x="54" y="144" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• 173,912 linear rows (n=12)</text>
+<text x="54" y="163" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• Big-M contamination linearization</text>
+<text x="54" y="182" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• 52%–87% LP relaxation gap</text>
+<text x="54" y="201" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• Stalls Gurobi/CPLEX past n=12</text>
+<line x1="195" y1="211" x2="195" y2="253" stroke="#4A5568" stroke-width="1.6"/>
+<text x="195" y="431" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#4A5568" text-anchor="middle">173,912 linear rows (n=12)</text>
+<line x1="343" y1="425" x2="371" y2="425" stroke="#1A202C" stroke-width="2.4" marker-end="url(#mInk)"/>
+<polygon points="375,260 665,307 665,543 375,590" fill="#EBF5FB" stroke="#0072B2" stroke-width="2.4"/>
+<rect x="365" y="632" width="310" height="115" rx="8" fill="#FFFFFF" stroke="#0072B2" stroke-width="1.8"/>
+<text x="520" y="656" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0072B2" text-anchor="middle">2. ESPPRC Dynamic Prog.</text>
+<text x="379" y="680" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• 30M–63M DP labels (n=24–25)</text>
+<text x="379" y="699" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• Exponential decay &amp; wash rho_w</text>
+<text x="379" y="718" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• SplitMix64Hash + Delta-prune</text>
+<text x="379" y="737" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• Exact G1–G9 + G3 dirty block</text>
+<line x1="520" y1="632" x2="520" y2="566" stroke="#0072B2" stroke-width="1.6"/>
+<text x="520" y="431" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0072B2" text-anchor="middle">30M–63M DP labels (n=24–25)</text>
+<line x1="668" y1="425" x2="696" y2="425" stroke="#1A202C" stroke-width="2.4" marker-end="url(#mInk)"/>
+<polygon points="700,295 990,333 990,517 700,555" fill="#F2EFF9" stroke="#5B4B8A" stroke-width="2.4"/>
+<rect x="690" y="96" width="310" height="115" rx="8" fill="#FFFFFF" stroke="#5B4B8A" stroke-width="1.8"/>
+<text x="845" y="120" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#5B4B8A" text-anchor="middle">3. Route Skyline Pool</text>
+<text x="704" y="144" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• ~770k unique (mask, wcode)</text>
+<text x="704" y="163" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• Theorem 18 Pareto dominance</text>
+<text x="704" y="182" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• QOBLIB: 536 cols (30.2 ms)</text>
+<text x="704" y="201" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• Eliminates duplicate trajectories</text>
+<line x1="845" y1="211" x2="845" y2="314" stroke="#5B4B8A" stroke-width="1.6"/>
+<text x="845" y="431" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#5B4B8A" text-anchor="middle">~770k unique (mask, wcode)</text>
+<line x1="993" y1="425" x2="1021" y2="425" stroke="#1A202C" stroke-width="2.4" marker-end="url(#mInk)"/>
+<polygon points="1025,327 1315,353 1315,497 1025,523" fill="#EBF5FB" stroke="#0072B2" stroke-width="2.4"/>
+<rect x="1015" y="632" width="310" height="115" rx="8" fill="#FFFFFF" stroke="#0072B2" stroke-width="1.8"/>
+<text x="1170" y="656" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0072B2" text-anchor="middle">4. Baldacci / StrictDom</text>
+<text x="1029" y="680" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• Baldacci RC: &lt;= 2,375 active cols</text>
+<text x="1029" y="699" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• 942x lossless compression (n=24)</text>
+<text x="1029" y="718" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• Provincial HGS: ~4,500 trips</text>
+<text x="1029" y="737" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• &lt;1s SP recombination (-6.11%)</text>
+<line x1="1170" y1="632" x2="1170" y2="510" stroke="#0072B2" stroke-width="1.6"/>
+<text x="1170" y="431" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0072B2" text-anchor="middle">Baldacci RC: &lt;= 2,375 active cols</text>
+<line x1="1318" y1="425" x2="1346" y2="425" stroke="#1A202C" stroke-width="2.4" marker-end="url(#mInk)"/>
+<polygon points="1350,347 1640,365 1640,485 1350,503" fill="#E8F8F3" stroke="#009E73" stroke-width="2.4"/>
+<rect x="1340" y="96" width="310" height="115" rx="8" fill="#FFFFFF" stroke="#009E73" stroke-width="1.8"/>
+<text x="1495" y="120" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#009E73" text-anchor="middle">5. Certified Output</text>
+<text x="1354" y="144" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• 12–22 Exact Pareto points</text>
+<text x="1354" y="163" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• 27 Lean 4 thms (0 sorry)</text>
+<text x="1354" y="182" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• 100% zero-solver validator</text>
+<text x="1354" y="201" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.2" font-weight="400" fill="#1A202C" text-anchor="start">• Multi-trip &amp; 3-Regime SOP</text>
+<line x1="1495" y1="211" x2="1495" y2="356" stroke="#009E73" stroke-width="1.6"/>
+<text x="1495" y="431" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#009E73" text-anchor="middle">12–22 Exact Pareto points</text>
+<rect x="40" y="778" width="1640" height="86" rx="10" fill="#FEF3EB" stroke="#D55E00" stroke-width="2.2" stroke-dasharray="8,5"/>
+<text x="860" y="810" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#D55E00" text-anchor="middle">PARALLEL R4.3 RISK-COMPRESSION FUNNEL: 50,000 x 8 Monte Carlo Stress (76.8M Trajectories)</text>
+<text x="860" y="838" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#D55E00" text-anchor="middle">Pre-Defuzzification (52.56% ceiling exceedance)  ==&gt;  Native TFN Secant Envelope Cr &gt;= 0.90 (14.38% overall; 0.06% endemic R1)</text>
+</svg>

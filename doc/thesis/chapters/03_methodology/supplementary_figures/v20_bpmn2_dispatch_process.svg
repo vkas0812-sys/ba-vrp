@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="920" viewBox="0 0 1760 920">
+<rect width="1760" height="920" fill="#FFFFFF"/>
+<defs>
+  <marker id="mInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1A202C"/>
+  </marker>
+  <marker id="mBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#0072B2"/>
+  </marker>
+  <marker id="mOrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#D55E00"/>
+  </marker>
+  <marker id="mOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#D55E00" stroke-width="1.8"/>
+  </marker>
+</defs>
+<text x="40" y="40" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700" fill="#1A202C">BPMN 2.0 Operational Workflow — Daily Biosecure Feed Dispatch</text>
+<text x="40" y="64" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" fill="#4A5568">Two-Pool Process Model: Parallel Optimization Gateways (+), SOP Regime Branching (X), and Asynchronous R4.3 Audit</text>
+<rect x="30" y="90" width="1700" height="475" fill="#F7FAFC" stroke="#1A202C" stroke-width="2"/>
+<rect x="30" y="90" width="52" height="475" fill="#1A202C"/>
+<text x="62" y="328" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle" transform="rotate(-90 62 328)">BIOSECURE OPTIMIZATION SYSTEM POOL</text>
+<rect x="30" y="585" width="1700" height="300" fill="#FEF3EB" stroke="#D55E00" stroke-width="2"/>
+<rect x="30" y="585" width="52" height="300" fill="#D55E00"/>
+<text x="62" y="735" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle" transform="rotate(-90 62 735)">VET &amp; R4.3 ASSURANCE</text>
+<circle cx="145" cy="300" r="24" fill="#E8F8F3" stroke="#009E73" stroke-width="2.5"/>
+<text x="145" y="344" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#1A202C" text-anchor="middle">Daily Shift</text>
+<text x="145" y="359" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#1A202C" text-anchor="middle">Start</text>
+<line x1="169" y1="300" x2="215" y2="300" stroke="#1A202C" stroke-width="2" marker-end="url(#mInk)"/>
+<rect x="218" y="250" width="185" height="100" rx="10" fill="#FFFFFF" stroke="#009E73" stroke-width="2"/>
+<text x="310" y="285" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">T1: Fuse SVNS</text>
+<text x="310" y="304" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">to TFN &amp; U_0.80</text>
+<text x="310" y="323" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">(Thms 9–12)</text>
+<line x1="403" y1="300" x2="448" y2="300" stroke="#1A202C" stroke-width="2" marker-end="url(#mInk)"/>
+<polygon points="485,263 522,300 485,337 448,300" fill="#FFFFFF" stroke="#1A202C" stroke-width="2.2"/>
+<text x="485" y="309" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="26" font-weight="700" fill="#1A202C" text-anchor="middle">+</text>
+<line x1="522" y1="300" x2="575" y2="300" stroke="#1A202C" stroke-width="2" marker-end="url(#mInk)"/>
+<rect x="578" y="250" width="195" height="100" rx="10" fill="#EBF5FB" stroke="#0072B2" stroke-width="2"/>
+<text x="675" y="283" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">T2: Price ESPPRC</text>
+<text x="675" y="302" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">rho, delta_w, G1–G9</text>
+<text x="675" y="321" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">&amp; Skyline Prune</text>
+<path d="M 625 425 A 50 14 0 1 1 725 425 L 725 495 A 50 14 0 1 1 625 495 Z" fill="#FFFFFF" stroke="#0072B2" stroke-width="2"/>
+<ellipse cx="675" cy="425" rx="50" ry="14" fill="#EBF5FB" stroke="#0072B2" stroke-width="2"/>
+<text x="675" y="462" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#0072B2" text-anchor="middle">Skyline Pool</text>
+<text x="675" y="478" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#0072B2" text-anchor="middle">R_sky(M,W)</text>
+<line x1="675" y1="350" x2="675" y2="410" stroke="#0072B2" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#mBlue)"/>
+<line x1="773" y1="300" x2="828" y2="300" stroke="#1A202C" stroke-width="2" marker-end="url(#mInk)"/>
+<polygon points="868,260 908,300 868,340 828,300" fill="#FFFFFF" stroke="#5B4B8A" stroke-width="2.2"/>
+<text x="868" y="309" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700" fill="#5B4B8A" text-anchor="middle">&#215;</text>
+<path d="M 868 260 L 868 170 L 975 170" fill="none" stroke="#1A202C" stroke-width="1.9" marker-end="url(#mInk)"/>
+<text x="942" y="162" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" fill="#5B4B8A" text-anchor="middle">n&lt;=25</text>
+<rect x="978" y="130" width="225" height="80" rx="10" fill="#F2EFF9" stroke="#5B4B8A" stroke-width="2"/>
+<text x="1090" y="165" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">T3a: Exact A2-Profile</text>
+<text x="1090" y="184" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">or Baldacci (n&lt;=25)</text>
+<line x1="908" y1="300" x2="975" y2="300" stroke="#1A202C" stroke-width="1.9" marker-end="url(#mInk)"/>
+<text x="942" y="292" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" fill="#5B4B8A" text-anchor="middle">n&lt;=100</text>
+<rect x="978" y="260" width="225" height="80" rx="10" fill="#F2EFF9" stroke="#5B4B8A" stroke-width="2"/>
+<text x="1090" y="295" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">T3b: 128-bit Beam CG</text>
+<text x="1090" y="314" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">&amp; FullSpec (n&lt;=100)</text>
+<path d="M 868 340 L 868 430 L 975 430" fill="none" stroke="#1A202C" stroke-width="1.9" marker-end="url(#mInk)"/>
+<text x="942" y="422" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" fill="#5B4B8A" text-anchor="middle">n&gt;100</text>
+<rect x="978" y="390" width="225" height="80" rx="10" fill="#F2EFF9" stroke="#5B4B8A" stroke-width="2"/>
+<text x="1090" y="425" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">T3c: Evo-HGS-LNS</text>
+<text x="1090" y="444" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1A202C" text-anchor="middle">+ StrictDom (n&lt;=600)</text>
+<polygon points="1285,260 1325,300 1285,340 1245,300" fill="#FFFFFF" stroke="#5B4B8A" stroke-width="2.2"/>
+<text x="1285" y="309" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700" fill="#5B4B8A" text-anchor="middle">&#215;</text>
+<path d="M 1203 170 L 1285 170 L 1285 258" fill="none" stroke="#1A202C" stroke-width="1.9" marker-end="url(#mInk)"/>
+<line x1="1203" y1="300" x2="1243" y2="300" stroke="#1A202C" stroke-width="1.9" marker-end="url(#mInk)"/>
+<path d="M 1203 430 L 1285 430 L 1285 342" fill="none" stroke="#1A202C" stroke-width="1.9" marker-end="url(#mInk)"/>
+<path d="M 485 337 L 485 735 L 575 735" fill="none" stroke="#D55E00" stroke-width="2.2" stroke-dasharray="8,4" marker-end="url(#mOrg)"/>
+<rect x="578" y="685" width="265" height="100" rx="10" fill="#FFFFFF" stroke="#D55E00" stroke-width="2"/>
+<text x="710" y="718" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#D55E00" text-anchor="middle">T4: R4.3 Retained TFN</text>
+<text x="710" y="737" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#D55E00" text-anchor="middle">Audit &amp; Nguyen/Thm 11</text>
+<text x="710" y="756" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#D55E00" text-anchor="middle">[Om_L, Om_M, Om_R]</text>
+<line x1="843" y1="735" x2="975" y2="735" stroke="#D55E00" stroke-width="2.2" stroke-dasharray="8,4" marker-end="url(#mOrg)"/>
+<rect x="978" y="685" width="265" height="100" rx="10" fill="#FFFFFF" stroke="#009E73" stroke-width="2"/>
+<text x="1110" y="718" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#009E73" text-anchor="middle">T5: Verify 27 Lean 4</text>
+<text x="1110" y="737" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#009E73" text-anchor="middle">Proofs + Validators +</text>
+<text x="1110" y="756" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#009E73" text-anchor="middle">50k MC Cr &gt;= 0.90</text>
+<line x1="1325" y1="300" x2="1370" y2="300" stroke="#1A202C" stroke-width="2" marker-end="url(#mInk)"/>
+<path d="M 1243 735 L 1410 735 L 1410 340" fill="none" stroke="#009E73" stroke-width="2.2" stroke-dasharray="8,4" marker-end="url(#mInk)"/>
+<polygon points="1410,263 1447,300 1410,337 1373,300" fill="#FFFFFF" stroke="#1A202C" stroke-width="2.2"/>
+<text x="1410" y="309" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="26" font-weight="700" fill="#1A202C" text-anchor="middle">+</text>
+<line x1="1447" y1="300" x2="1485" y2="300" stroke="#009E73" stroke-width="2.2" marker-end="url(#mInk)"/>
+<rect x="1488" y="250" width="150" height="100" rx="10" fill="#E8F8F3" stroke="#009E73" stroke-width="2"/>
+<text x="1563" y="285" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700" fill="#1A202C" text-anchor="middle">T6: Emit Rosters</text>
+<text x="1563" y="304" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700" fill="#1A202C" text-anchor="middle">&amp; 3-Regime SOP</text>
+<text x="1563" y="323" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700" fill="#1A202C" text-anchor="middle">(G / A / R)</text>
+<line x1="1638" y1="300" x2="1668" y2="300" stroke="#1A202C" stroke-width="2.2" marker-end="url(#mInk)"/>
+<circle cx="1692" cy="300" r="22" fill="#009E73" stroke="#1A202C" stroke-width="4.2"/>
+<text x="1692" y="342" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" fill="#1A202C" text-anchor="middle">Dispatch</text>
+<text x="1692" y="356" font-family="Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" fill="#1A202C" text-anchor="middle">End</text>
+</svg>
