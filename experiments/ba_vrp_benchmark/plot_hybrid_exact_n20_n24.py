@@ -35,19 +35,19 @@ def main() -> int:
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",
-            "font.size": 8.6,
-            "axes.titlesize": 10.0,
+            "font.size": 9.6,
+            "axes.titlesize": 10.8,
             "axes.titleweight": "bold",
-            "axes.labelsize": 9.0,
-            "xtick.labelsize": 8.0,
-            "ytick.labelsize": 8.0,
-            "legend.fontsize": 7.6,
+            "axes.labelsize": 10.0,
+            "xtick.labelsize": 9.0,
+            "ytick.labelsize": 9.0,
+            "legend.fontsize": 8.5,
             "axes.spines.top": False,
             "axes.spines.right": False,
         }
     )
 
-    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.5), dpi=300)
+    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.7), dpi=300)
     fig.subplots_adjust(wspace=0.28, top=0.83, bottom=0.20, left=0.055, right=0.985)
 
     # Panel (a): Baldacci (2011) compression funnel across n = 20, 22, 24, 25
@@ -74,15 +74,15 @@ def main() -> int:
     ax.set_ylim(100, 7.0e7)
     for i in range(4):
         ratio = sky_m[i] / red_m[i]
-        ax.text(x[i] - bw, sky_m[i] * 1.25, f"{sky_m[i]/1e3:.0f}k" if sky_m[i] < 1e6 else f"{sky_m[i]/1e6:.2f}M", ha="center", va="bottom", fontsize=7.2, color="#334155")
-        ax.text(x[i], prof_m[i] * 1.25, f"{prof_m[i]/1e3:.0f}k" if prof_m[i] < 1e6 else f"{prof_m[i]/1e6:.2f}M", ha="center", va="bottom", fontsize=7.2, color="#1d4ed8")
-        ax.text(x[i] + bw + 0.03, red_m[i] * 1.32, f"{red_m[i]:.0f}\n(-{ratio:.0f}x)", ha="center", va="bottom", fontsize=7.1, fontweight="bold", color="#0f766e")
+        ax.text(x[i] - bw, sky_m[i] * 1.25, f"{sky_m[i]/1e3:.0f}k" if sky_m[i] < 1e6 else f"{sky_m[i]/1e6:.2f}M", ha="center", va="bottom", fontsize=8.0, color="#334155")
+        ax.text(x[i], prof_m[i] * 1.25, f"{prof_m[i]/1e3:.0f}k" if prof_m[i] < 1e6 else f"{prof_m[i]/1e6:.2f}M", ha="center", va="bottom", fontsize=8.0, color="#1d4ed8")
+        ax.text(x[i] + bw + 0.03, red_m[i] * 1.32, f"{red_m[i]:.0f}\n(-{ratio:.0f}x)", ha="center", va="bottom", fontsize=7.9, fontweight="bold", color="#0f766e")
 
     ax.set_xticks(x)
     ax.set_xticklabels(["n=20\n(7 veh)", "n=22\n(8 veh)", "n=24\n(9 veh)", "n=25 h01\n(10 veh)"])
     ax.set_ylabel("Routes / Columns (Log Scale)")
     ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.set_title("(a) Baldacci RC Compression Funnel (0-TO Exact)")
+    ax.set_title("(a) Baldacci RC Compression Funnel")
     ax.legend(loc="upper left", frameon=True, framealpha=0.94)
     _ = (b_sky, b_prf, b_red)
 
@@ -125,14 +125,14 @@ def main() -> int:
     totals = p_a + p_b + p_c + p_d
     pts_ann = ["15.3 pts", "17.3 pts", "16.5 pts", "22 pts", "118 pts", "106 pts"]
     for j in range(len(labels_b)):
-        ax.text(xb[j], totals[j] + 1.8, f"{totals[j]:.1f}s\n({pts_ann[j]})", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#0f172a")
+        ax.text(xb[j], totals[j] + 1.8, f"{totals[j]:.1f}s\n({pts_ann[j]})", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#0f172a")
 
     ax.set_xticks(xb)
     ax.set_xticklabels(labels_b)
     ax.set_ylabel("Mean / Instance Runtime (s)")
-    ax.set_ylim(0, 108)
+    ax.set_ylim(0, 112)
     ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.set_title("(b) Exact End-to-End Runtime Breakdown (0 Timeouts)")
+    ax.set_title("(b) Runtime Breakdown (0-TO Certified Runs)")
     ax.legend(loc="upper left", frameon=True, framealpha=0.94)
 
     # Panel (c): Official 20/20 ba_n20_xsh01..20 unlocked Pareto pts vs old thesis baselines
@@ -172,10 +172,13 @@ def main() -> int:
         y=0.96,
     )
     out_path = RES_DIR / "fig_hybrid_exact_n20_n24_scaling.png"
+    thesis_path = HERE.parents[1] / "doc" / "thesis" / "chapters" / "05_results" / "fig_5_10_hybrid_exact_n20_n25_scaling.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=300)
+    if thesis_path.parent.is_dir():
+        fig.savefig(thesis_path, dpi=300)
     plt.close(fig)
-    print(f"Generated: {out_path}")
+    print(f"Generated: {out_path} & {thesis_path}")
     return 0
 
 

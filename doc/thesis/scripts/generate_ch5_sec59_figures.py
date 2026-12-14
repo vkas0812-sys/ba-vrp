@@ -311,8 +311,8 @@ def build_fig_5_6() -> Path:
     ax2.grid(True, ls=":", alpha=0.5)
 
     fig.suptitle(
-        "50,000-Draw × 8-Regime Monte Carlo Epistemic Audit: Pre-MIP Defuzzification vs. In-Solver TFN (76.8M Trajectories)",
-        fontsize=11.9,
+        "50,000-Draw × 8-Regime Monte Carlo Epistemic Audit: Pre-MIP Defuzzification vs. In-Solver TFN (76.8M Route Evaluations)",
+        fontsize=11.7,
         fontweight="bold",
         y=1.02,
     )
@@ -368,14 +368,14 @@ def build_fig_5_7() -> Path:
     cbar = fig.colorbar(im, ax=ax, shrink=0.85, pad=0.02)
     cbar.set_label("Risk-Ceiling Exceedance $P(\\Omega > \\varepsilon)$ (%)", fontweight="bold")
     ax.set_title(
-        "Complete 8-Regime × 6-Policy Monte Carlo Exceedance Heatmap (50,000 Draws/Config = 76.8M Trajectories)",
+        "Complete 8-Regime × 6-Policy Monte Carlo Exceedance Heatmap (50,000 Draws/Config; 76.8M Route Evaluations)",
         pad=14,
-        fontsize=11.8,
+        fontsize=11.5,
     )
     fig.text(
         0.5,
         0.01,
-        "Green box highlights recommended InSolver Cr ≥ 0.90: drives R1–R3 & R7 near 0%, while residual 14.38% average comes solely from extreme out-of-TFN shock regimes (R5, R6, R8).",
+        "Emerald frame highlights recommended InSolver Cr ≥ 0.90 (224/240 feasible): keeps in-support R1–R3 & R7 at 0.06%–0.87%, with higher exceedance concentrated in out-of-support shocks (R4–R6, R8).",
         ha="center",
         fontsize=8.3,
         color=C_SLATE,
