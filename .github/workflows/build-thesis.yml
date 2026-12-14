@@ -13,6 +13,7 @@ on:
       - "experiments/ba_vrp_benchmark/results/**"
       - "lean/BaVrpProofs.lean"
       - "README.md"
+      - "scripts/audit_docx.py"
       - "scripts/verify_consistency.py"
       - ".agents/skills/iem-thesis-rubric-audit/**"
       - ".github/workflows/build-thesis.yml"
@@ -26,6 +27,7 @@ on:
       - "experiments/ba_vrp_benchmark/results/**"
       - "lean/BaVrpProofs.lean"
       - "README.md"
+      - "scripts/audit_docx.py"
       - "scripts/verify_consistency.py"
       - ".agents/skills/iem-thesis-rubric-audit/**"
       - ".github/workflows/build-thesis.yml"
@@ -120,6 +122,18 @@ jobs:
             --json-out /tmp/consistency_report.json
           cat /tmp/consistency_report.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Run Rendered DOCX Editorial & Provenance Audit
+        run: |
+          python3 scripts/audit_docx.py --self-test
+          python3 scripts/audit_docx.py \
+            --docx doc/thesis/output/BA_VRP_Master_Thesis.docx \
+            --repo-root . \
+            --label "CI Build (${GITHUB_SHA::7})" \
+            --fail-on-true-leaks \
+            --md-out /tmp/docx_editorial_audit.md \
+            --json-out /tmp/docx_editorial_audit.json
+          cat /tmp/docx_editorial_audit.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload Rendered Thesis Outputs & Audit Reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -135,3 +149,5 @@ jobs:
             /tmp/iem_rubric_report.md
             /tmp/consistency_report.md
             /tmp/consistency_report.json
+            /tmp/docx_editorial_audit.md
+            /tmp/docx_editorial_audit.json
