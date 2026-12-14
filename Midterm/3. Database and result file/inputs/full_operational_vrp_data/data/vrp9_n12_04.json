@@ -1,0 +1,599 @@
+{
+  "schema_version": "2.0.0-pure-vrp",
+  "generator_version": "2.0.0-pure-vrp",
+  "problem_type": "FIXED_STATION_PURE_BA_VRP",
+  "instance_id": "vrp9_n12_04",
+  "cohort": "n12",
+  "split": "train",
+  "layout": "uniform",
+  "fuzzy_regime": "consensus_low_spread",
+  "seed": 5104,
+  "depots": [
+    0,
+    1
+  ],
+  "farms": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "wash_stations": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "active_stations": [
+    14,
+    15
+  ],
+  "y_bar": {
+    "14": 1,
+    "15": 1,
+    "16": 0,
+    "17": 0,
+    "18": 0,
+    "19": 0
+  },
+  "coords": {
+    "0": [
+      26,
+      30
+    ],
+    "1": [
+      74,
+      70
+    ],
+    "2": [
+      71,
+      55
+    ],
+    "3": [
+      23,
+      58
+    ],
+    "4": [
+      63,
+      73
+    ],
+    "5": [
+      42,
+      52
+    ],
+    "6": [
+      42,
+      39
+    ],
+    "7": [
+      24,
+      9
+    ],
+    "8": [
+      80,
+      78
+    ],
+    "9": [
+      53,
+      40
+    ],
+    "10": [
+      26,
+      81
+    ],
+    "11": [
+      45,
+      33
+    ],
+    "12": [
+      88,
+      22
+    ],
+    "13": [
+      9,
+      44
+    ],
+    "14": [
+      32,
+      24
+    ],
+    "15": [
+      79,
+      68
+    ],
+    "16": [
+      36,
+      69
+    ],
+    "17": [
+      67,
+      36
+    ],
+    "18": [
+      39,
+      43
+    ],
+    "19": [
+      58,
+      60
+    ]
+  },
+  "zones": {
+    "0": 0,
+    "1": 3,
+    "2": 3,
+    "3": 2,
+    "4": 3,
+    "5": 2,
+    "6": 0,
+    "7": 0,
+    "8": 3,
+    "9": 1,
+    "10": 2,
+    "11": 0,
+    "12": 1,
+    "13": 0,
+    "14": 0,
+    "15": 3,
+    "16": 2,
+    "17": 1,
+    "18": 0,
+    "19": 3
+  },
+  "n_zones": 4,
+  "high_density_zones": [
+    1,
+    2
+  ],
+  "farm_risk_classes": {
+    "8": "high",
+    "10": "high",
+    "5": "high",
+    "12": "high",
+    "2": "med",
+    "6": "med",
+    "4": "med",
+    "13": "low",
+    "7": "low",
+    "3": "low",
+    "9": "low",
+    "11": "low"
+  },
+  "demands_piglet": {
+    "2": 8,
+    "3": 8,
+    "4": 0,
+    "5": 10,
+    "6": 15,
+    "7": 15,
+    "8": 8,
+    "9": 15,
+    "10": 6,
+    "11": 15,
+    "12": 18,
+    "13": 0
+  },
+  "demands_adult": {
+    "2": 10,
+    "3": 12,
+    "4": 6,
+    "5": 8,
+    "6": 10,
+    "7": 6,
+    "8": 8,
+    "9": 12,
+    "10": 0,
+    "11": 12,
+    "12": 6,
+    "13": 12
+  },
+  "demands_backhaul": {
+    "2": 7,
+    "3": 0,
+    "4": 0,
+    "5": 3,
+    "6": 7,
+    "7": 4,
+    "8": 5,
+    "9": 7,
+    "10": 0,
+    "11": 7,
+    "12": 0,
+    "13": 5
+  },
+  "allowed_vehicle_types": {
+    "2": [
+      0,
+      1,
+      2
+    ],
+    "3": [
+      0,
+      1,
+      2
+    ],
+    "4": [
+      0,
+      1,
+      2
+    ],
+    "5": [
+      0
+    ],
+    "6": [
+      0,
+      1,
+      2
+    ],
+    "7": [
+      0,
+      1,
+      2
+    ],
+    "8": [
+      0
+    ],
+    "9": [
+      0,
+      1,
+      2
+    ],
+    "10": [
+      0
+    ],
+    "11": [
+      0,
+      1,
+      2
+    ],
+    "12": [
+      0,
+      1,
+      2
+    ],
+    "13": [
+      0,
+      1,
+      2
+    ]
+  },
+  "time_windows": {
+    "0": [
+      0,
+      800
+    ],
+    "1": [
+      0,
+      800
+    ],
+    "14": [
+      0,
+      800
+    ],
+    "15": [
+      0,
+      800
+    ],
+    "16": [
+      0,
+      800
+    ],
+    "17": [
+      0,
+      800
+    ],
+    "18": [
+      0,
+      800
+    ],
+    "19": [
+      0,
+      800
+    ],
+    "2": [
+      0,
+      600
+    ],
+    "3": [
+      120,
+      680
+    ],
+    "4": [
+      0,
+      480
+    ],
+    "5": [
+      120,
+      680
+    ],
+    "6": [
+      0,
+      740
+    ],
+    "7": [
+      120,
+      680
+    ],
+    "8": [
+      60,
+      620
+    ],
+    "9": [
+      0,
+      740
+    ],
+    "10": [
+      60,
+      620
+    ],
+    "11": [
+      0,
+      600
+    ],
+    "12": [
+      0,
+      600
+    ],
+    "13": [
+      120,
+      680
+    ]
+  },
+  "vehicles": [
+    {
+      "id": 0,
+      "type": 0,
+      "label": "small_2t_owned",
+      "home_depot": 0,
+      "cap_piglet": 20,
+      "cap_adult": 15,
+      "cap_backhaul": 10,
+      "cap_total": 30,
+      "fixed_cost_per_trip": 0.0
+    },
+    {
+      "id": 1,
+      "type": 0,
+      "label": "small_2t_owned",
+      "home_depot": 1,
+      "cap_piglet": 20,
+      "cap_adult": 15,
+      "cap_backhaul": 10,
+      "cap_total": 30,
+      "fixed_cost_per_trip": 0.0
+    },
+    {
+      "id": 2,
+      "type": 0,
+      "label": "small_2t_owned",
+      "home_depot": 0,
+      "cap_piglet": 20,
+      "cap_adult": 15,
+      "cap_backhaul": 10,
+      "cap_total": 30,
+      "fixed_cost_per_trip": 0.0
+    },
+    {
+      "id": 3,
+      "type": 1,
+      "label": "medium_4t_owned",
+      "home_depot": 0,
+      "cap_piglet": 40,
+      "cap_adult": 30,
+      "cap_backhaul": 15,
+      "cap_total": 60,
+      "fixed_cost_per_trip": 0.0
+    },
+    {
+      "id": 4,
+      "type": 1,
+      "label": "medium_4t_owned",
+      "home_depot": 1,
+      "cap_piglet": 40,
+      "cap_adult": 30,
+      "cap_backhaul": 15,
+      "cap_total": 60,
+      "fixed_cost_per_trip": 0.0
+    },
+    {
+      "id": 5,
+      "type": 2,
+      "label": "heavy_6t_outsourced",
+      "home_depot": 0,
+      "cap_piglet": 60,
+      "cap_adult": 45,
+      "cap_backhaul": 20,
+      "cap_total": 90,
+      "fixed_cost_per_trip": 2000.0
+    }
+  ],
+  "horizon": 800,
+  "reload_time": 30,
+  "wash_fee": 30,
+  "wash_time": 20,
+  "service_time": 10,
+  "lambda_decay": 0.005,
+  "ws_cap": 5,
+  "max_washes_per_trip": 2,
+  "max_crossings": 2,
+  "max_trips_per_vehicle": 5,
+  "enable_gis_risk_uplift": true,
+  "gis_uplift_coeff": 0.35,
+  "block_dirty_to_clean_farm": false,
+  "return_to_home_depot": true,
+  "eps_grid": [
+    50.0,
+    35.0,
+    20.0
+  ],
+  "alpha_default": 0.8,
+  "defuzz_method_default": "right_alpha_cut",
+  "defuzz_timing_default": "late",
+  "fuzzy_stage1": {
+    "alpha_default": 0.8,
+    "spread_factor": 0.4,
+    "sc_tfn": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "s": {
+      "high": {
+        "experts_svns": [
+          [
+            0.72,
+            0.14,
+            0.28
+          ],
+          [
+            0.7,
+            0.16,
+            0.3
+          ]
+        ]
+      },
+      "med": {
+        "experts_svns": [
+          [
+            0.32,
+            0.14,
+            0.68
+          ],
+          [
+            0.3,
+            0.16,
+            0.7
+          ]
+        ]
+      },
+      "low": {
+        "experts_svns": [
+          [
+            0.24,
+            0.12,
+            0.76
+          ],
+          [
+            0.22,
+            0.14,
+            0.78
+          ]
+        ]
+      }
+    },
+    "g": {
+      "high": {
+        "experts_svns": [
+          [
+            0.85,
+            0.14,
+            0.15
+          ],
+          [
+            0.83,
+            0.15,
+            0.17
+          ]
+        ]
+      },
+      "med": {
+        "experts_svns": [
+          [
+            0.49,
+            0.14,
+            0.51
+          ],
+          [
+            0.47,
+            0.16,
+            0.53
+          ]
+        ]
+      },
+      "low": {
+        "experts_svns": [
+          [
+            0.29,
+            0.12,
+            0.71
+          ],
+          [
+            0.27,
+            0.14,
+            0.73
+          ]
+        ]
+      }
+    },
+    "sus": {
+      "high": {
+        "experts_svns": [
+          [
+            0.9,
+            0.12,
+            0.1
+          ],
+          [
+            0.88,
+            0.14,
+            0.12
+          ]
+        ]
+      },
+      "med": {
+        "experts_svns": [
+          [
+            0.62,
+            0.14,
+            0.38
+          ],
+          [
+            0.6,
+            0.15,
+            0.4
+          ]
+        ]
+      },
+      "low": {
+        "experts_svns": [
+          [
+            0.42,
+            0.12,
+            0.58
+          ],
+          [
+            0.4,
+            0.14,
+            0.6
+          ]
+        ]
+      }
+    },
+    "wash_eta": {
+      "default": {
+        "experts_svns": [
+          [
+            0.76,
+            0.14,
+            0.24
+          ],
+          [
+            0.74,
+            0.15,
+            0.26
+          ]
+        ]
+      }
+    }
+  }
+}

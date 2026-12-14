@@ -1,0 +1,7 @@
+instance,difficulty_role,known_opt,a2_cpp_total_ms,a2_sky_routes,grb_l2_5s_lb,grb_l2_5s_inc,grb_l2_60s_nvars,grb_l2_60s_nrows,grb_l2_60s_inc,grb_l2_60s_lb,grb_l2_60s_cert,grb_l2_60s_valid,grb_l2_60s_gap_vs_opt_pct,grb_l2_60s_mip_gap_pct,grb_l2_60s_solve_ms,grb_l2_60s_nodes,a2_vs_grb_l2_60s_x
+XSH-n20-k4-53,Fastest A2 / smallest skyline (300 routes),967,5.92,300,841,,840,862,979,865,False,True,1.241,11.6445,60001.61,29283,10135.41
+XSH-n20-k4-55,2nd smallest skyline / fastest GrbSP (306 routes),617,9.29,306,486,,840,862,652,528,False,True,5.6726,19.0184,60001.01,32501,6458.67
+XSH-n20-k4-01,Canonical first instance (546 routes),646,33.99,546,539,,840,862,654,558,False,True,1.2384,14.6789,60000.18,55923,1765.23
+XSH-n20-k4-38,Exact median A2 runtime (552 routes),991,30.21,552,863,,840,862,,870,False,False,,,60000.24,27490,1986.11
+XSH-n20-k4-08,Largest skyline pool (961 routes),718,81.28,961,607,,832,854,735,627,False,True,2.3677,14.6939,60000.23,33831,738.19
+XSH-n20-k4-02,Slowest / hardest A2 instance (917 routes),650,307.87,917,482,,840,862,720,500,False,True,10.7692,30.5556,60000.21,32894,194.89

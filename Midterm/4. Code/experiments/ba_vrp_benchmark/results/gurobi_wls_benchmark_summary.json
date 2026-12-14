@@ -1,0 +1,307 @@
+{
+  "versions": {
+    "gurobi": "14.0.0",
+    "threads": 1,
+    "part_ab_license": "Gurobi 14.0.0 Academic WLS (Threads=1)",
+    "part_c_license": "Gurobi 14.0.0 (Threads=1; 832-840 vars / 854-862 rows)",
+    "binary_a2_main": "experiments/ba_vrp_benchmark/bavrp_profile_gen_bin"
+  },
+  "part_a_layer3_n16": {
+    "instances": 10,
+    "exact_pareto_matches_gurobi": 10,
+    "exact_pareto_matches_highs": 10,
+    "total_pareto_points": 130,
+    "total_sp_mip_solves": 140,
+    "sky_routes": {
+      "n": 10,
+      "mean": 18802.2,
+      "median": 18685.5,
+      "min": 17515.0,
+      "max": 20397.0
+    },
+    "a2_pr49_pricing_ms": {
+      "n": 10,
+      "mean": 14.553,
+      "median": 14.29,
+      "min": 12.89,
+      "max": 16.8
+    },
+    "a2_pr49_join_ms": {
+      "n": 10,
+      "mean": 1607.039,
+      "median": 1651.65,
+      "min": 1319.8,
+      "max": 1870.29
+    },
+    "a2_pr49_cpp_ms": {
+      "n": 10,
+      "mean": 1621.59,
+      "median": 1665.815,
+      "min": 1333.54,
+      "max": 1885.0
+    },
+    "gurobi_pure_ms": {
+      "n": 10,
+      "mean": 2108.578,
+      "median": 2049.095,
+      "min": 1487.15,
+      "max": 2769.66
+    },
+    "gurobi_total_ms": {
+      "n": 10,
+      "mean": 2954.02,
+      "median": 2935.075,
+      "min": 2169.36,
+      "max": 3531.9
+    },
+    "highs_pure_ms": {
+      "n": 10,
+      "mean": 22907.92,
+      "median": 20451.74,
+      "min": 14889.43,
+      "max": 37594.26
+    },
+    "highs_total_ms": {
+      "n": 10,
+      "mean": 23573.52,
+      "median": 21147.255,
+      "min": 15455.9,
+      "max": 38216.27
+    },
+    "wins_a2_join_vs_gurobi_pure": 8,
+    "wins_a2_cpp_vs_gurobi_total": 10,
+    "wins_a2_cpp_vs_highs_total": 10,
+    "median_a2_join_vs_gurobi_pure_x": 1.39,
+    "median_a2_cpp_vs_gurobi_total_x": 1.86,
+    "median_a2_cpp_vs_gurobi_pure_x": 1.38,
+    "median_a2_cpp_vs_highs_total_x": 14.23,
+    "median_gurobi_vs_highs_pure_x": 10.6
+  },
+  "part_b_qoblib_55": {
+    "instances": 55,
+    "a2_pr49": {
+      "exact_opt_count": 55,
+      "sky_routes": {
+        "n": 55,
+        "mean": 556.527,
+        "median": 536.0,
+        "min": 300.0,
+        "max": 961.0
+      },
+      "pricing_ms": {
+        "n": 55,
+        "mean": 36.954,
+        "median": 29.79,
+        "min": 5.71,
+        "max": 306.94
+      },
+      "join_ms": {
+        "n": 55,
+        "mean": 0.387,
+        "median": 0.36,
+        "min": 0.2,
+        "max": 0.93
+      },
+      "cpp_total_ms": {
+        "n": 55,
+        "mean": 37.342,
+        "median": 30.21,
+        "min": 5.92,
+        "max": 307.87
+      },
+      "wall_ms": {
+        "n": 55,
+        "mean": 45.333,
+        "median": 37.52,
+        "min": 11.58,
+        "max": 331.22
+      }
+    },
+    "gurobi_q_l3_sp_milp": {
+      "exact_opt_count": 55,
+      "pure_ms": {
+        "n": 55,
+        "mean": 24.243,
+        "median": 21.58,
+        "min": 4.92,
+        "max": 82.66
+      },
+      "total_ms": {
+        "n": 55,
+        "mean": 26.51,
+        "median": 23.71,
+        "min": 6.18,
+        "max": 87.14
+      },
+      "root_node_0_count": 55,
+      "a2_join_faster_than_grb_sp_pure_count": 55,
+      "median_a2_join_vs_grb_sp_pure_x": 60.26,
+      "median_a2_join_vs_grb_sp_tot_x": 66.06
+    },
+    "gurobi_q_l2_scf_2index_5s": {
+      "bound_contradictions": 0,
+      "certified_opt_count": 0,
+      "feasible_incumbent_count": 0,
+      "no_incumbent_count": 55,
+      "solve_ms": {
+        "n": 55,
+        "mean": 5000.367,
+        "median": 5000.27,
+        "min": 4999.78,
+        "max": 5003.5
+      },
+      "gap_pct_among_feasible": null
+    }
+  },
+  "part_c_qoblib_rep6_l2_60s": {
+    "instances": 6,
+    "time_limit_s": 60.0,
+    "bound_contradictions": 0,
+    "certified_opt_count": 0,
+    "feasible_incumbent_count": 5,
+    "no_incumbent_count": 1,
+    "solve_ms": {
+      "n": 6,
+      "mean": 60000.58,
+      "median": 60000.235,
+      "min": 60000.18,
+      "max": 60001.61
+    },
+    "nodes": {
+      "n": 6,
+      "mean": 35320.333,
+      "median": 32697.5,
+      "min": 27490.0,
+      "max": 55923.0
+    },
+    "gap_vs_opt_pct_among_feasible": {
+      "n": 5,
+      "mean": 4.258,
+      "median": 2.368,
+      "min": 1.238,
+      "max": 10.769
+    },
+    "rows": [
+      {
+        "instance": "XSH-n20-k4-53",
+        "difficulty_role": "Fastest A2 / smallest skyline (300 routes)",
+        "known_opt": 967,
+        "a2_cpp_total_ms": 5.92,
+        "a2_sky_routes": 300,
+        "grb_l2_5s_lb": 841,
+        "grb_l2_5s_inc": "",
+        "grb_l2_60s_nvars": 840,
+        "grb_l2_60s_nrows": 862,
+        "grb_l2_60s_inc": 979,
+        "grb_l2_60s_lb": 865,
+        "grb_l2_60s_cert": false,
+        "grb_l2_60s_valid": true,
+        "grb_l2_60s_gap_vs_opt_pct": 1.241,
+        "grb_l2_60s_mip_gap_pct": 11.6445,
+        "grb_l2_60s_solve_ms": 60001.61,
+        "grb_l2_60s_nodes": 29283,
+        "a2_vs_grb_l2_60s_x": 10135.41
+      },
+      {
+        "instance": "XSH-n20-k4-55",
+        "difficulty_role": "2nd smallest skyline / fastest GrbSP (306 routes)",
+        "known_opt": 617,
+        "a2_cpp_total_ms": 9.29,
+        "a2_sky_routes": 306,
+        "grb_l2_5s_lb": 486,
+        "grb_l2_5s_inc": "",
+        "grb_l2_60s_nvars": 840,
+        "grb_l2_60s_nrows": 862,
+        "grb_l2_60s_inc": 652,
+        "grb_l2_60s_lb": 528,
+        "grb_l2_60s_cert": false,
+        "grb_l2_60s_valid": true,
+        "grb_l2_60s_gap_vs_opt_pct": 5.6726,
+        "grb_l2_60s_mip_gap_pct": 19.0184,
+        "grb_l2_60s_solve_ms": 60001.01,
+        "grb_l2_60s_nodes": 32501,
+        "a2_vs_grb_l2_60s_x": 6458.67
+      },
+      {
+        "instance": "XSH-n20-k4-01",
+        "difficulty_role": "Canonical first instance (546 routes)",
+        "known_opt": 646,
+        "a2_cpp_total_ms": 33.99,
+        "a2_sky_routes": 546,
+        "grb_l2_5s_lb": 539,
+        "grb_l2_5s_inc": "",
+        "grb_l2_60s_nvars": 840,
+        "grb_l2_60s_nrows": 862,
+        "grb_l2_60s_inc": 654,
+        "grb_l2_60s_lb": 558,
+        "grb_l2_60s_cert": false,
+        "grb_l2_60s_valid": true,
+        "grb_l2_60s_gap_vs_opt_pct": 1.2384,
+        "grb_l2_60s_mip_gap_pct": 14.6789,
+        "grb_l2_60s_solve_ms": 60000.18,
+        "grb_l2_60s_nodes": 55923,
+        "a2_vs_grb_l2_60s_x": 1765.23
+      },
+      {
+        "instance": "XSH-n20-k4-38",
+        "difficulty_role": "Exact median A2 runtime (552 routes)",
+        "known_opt": 991,
+        "a2_cpp_total_ms": 30.21,
+        "a2_sky_routes": 552,
+        "grb_l2_5s_lb": 863,
+        "grb_l2_5s_inc": "",
+        "grb_l2_60s_nvars": 840,
+        "grb_l2_60s_nrows": 862,
+        "grb_l2_60s_inc": "",
+        "grb_l2_60s_lb": 870,
+        "grb_l2_60s_cert": false,
+        "grb_l2_60s_valid": false,
+        "grb_l2_60s_gap_vs_opt_pct": "",
+        "grb_l2_60s_mip_gap_pct": "",
+        "grb_l2_60s_solve_ms": 60000.24,
+        "grb_l2_60s_nodes": 27490,
+        "a2_vs_grb_l2_60s_x": 1986.11
+      },
+      {
+        "instance": "XSH-n20-k4-08",
+        "difficulty_role": "Largest skyline pool (961 routes)",
+        "known_opt": 718,
+        "a2_cpp_total_ms": 81.28,
+        "a2_sky_routes": 961,
+        "grb_l2_5s_lb": 607,
+        "grb_l2_5s_inc": "",
+        "grb_l2_60s_nvars": 832,
+        "grb_l2_60s_nrows": 854,
+        "grb_l2_60s_inc": 735,
+        "grb_l2_60s_lb": 627,
+        "grb_l2_60s_cert": false,
+        "grb_l2_60s_valid": true,
+        "grb_l2_60s_gap_vs_opt_pct": 2.3677,
+        "grb_l2_60s_mip_gap_pct": 14.6939,
+        "grb_l2_60s_solve_ms": 60000.23,
+        "grb_l2_60s_nodes": 33831,
+        "a2_vs_grb_l2_60s_x": 738.19
+      },
+      {
+        "instance": "XSH-n20-k4-02",
+        "difficulty_role": "Slowest / hardest A2 instance (917 routes)",
+        "known_opt": 650,
+        "a2_cpp_total_ms": 307.87,
+        "a2_sky_routes": 917,
+        "grb_l2_5s_lb": 482,
+        "grb_l2_5s_inc": "",
+        "grb_l2_60s_nvars": 840,
+        "grb_l2_60s_nrows": 862,
+        "grb_l2_60s_inc": 720,
+        "grb_l2_60s_lb": 500,
+        "grb_l2_60s_cert": false,
+        "grb_l2_60s_valid": true,
+        "grb_l2_60s_gap_vs_opt_pct": 10.7692,
+        "grb_l2_60s_mip_gap_pct": 30.5556,
+        "grb_l2_60s_solve_ms": 60000.21,
+        "grb_l2_60s_nodes": 32894,
+        "a2_vs_grb_l2_60s_x": 194.89
+      }
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "instances": 8,
+  "validator_pass_runs": 24,
+  "by_method": {
+    "Evo-HGS-LNS-9C": {
+      "mean_hv": 0.15038,
+      "mean_best_cost": 11184.12,
+      "mean_cost_delta_pct": 0.0,
+      "mean_min_omega": 21.744,
+      "mean_runtime_s": 11.51,
+      "wins_best_cost_vs_hgs": 0,
+      "losses_best_cost_vs_hgs": 0
+    },
+    "Evo-HGS+Gurobi-SP (EqBudget)": {
+      "mean_hv": 0.18537,
+      "mean_best_cost": 10790.88,
+      "mean_cost_delta_pct": -3.653,
+      "mean_min_omega": 21.728,
+      "mean_runtime_s": 10.663,
+      "wins_best_cost_vs_hgs": 8,
+      "losses_best_cost_vs_hgs": 0
+    },
+    "Evo-HGS+Gurobi-SP (PostPolish)": {
+      "mean_hv": 0.19206,
+      "mean_best_cost": 10492.75,
+      "mean_cost_delta_pct": -6.214,
+      "mean_min_omega": 21.733,
+      "mean_runtime_s": 14.131,
+      "wins_best_cost_vs_hgs": 8,
+      "losses_best_cost_vs_hgs": 0
+    }
+  },
+  "by_cohort": {
+    "n400": {
+      "Evo-HGS-LNS-9C": {
+        "n": 6,
+        "mean_hv": 0.15186,
+        "mean_best_cost": 10206.5,
+        "mean_cost_delta_pct": 0.0,
+        "mean_min_omega": 21.764,
+        "mean_pool_cols": 0,
+        "mean_grb_pure_ms": 0.0
+      },
+      "Evo-HGS+Gurobi-SP (EqBudget)": {
+        "n": 6,
+        "mean_hv": 0.18943,
+        "mean_best_cost": 9772.17,
+        "mean_cost_delta_pct": -4.195,
+        "mean_min_omega": 21.745,
+        "mean_pool_cols": 3723.3,
+        "mean_grb_pure_ms": 1694.8
+      },
+      "Evo-HGS+Gurobi-SP (PostPolish)": {
+        "n": 6,
+        "mean_hv": 0.19646,
+        "mean_best_cost": 9543.5,
+        "mean_cost_delta_pct": -6.422,
+        "mean_min_omega": 21.749,
+        "mean_pool_cols": 4601,
+        "mean_grb_pure_ms": 2264.0
+      }
+    },
+    "n500": {
+      "Evo-HGS-LNS-9C": {
+        "n": 1,
+        "mean_hv": 0.1575,
+        "mean_best_cost": 12859.0,
+        "mean_cost_delta_pct": 0.0,
+        "mean_min_omega": 21.427,
+        "mean_pool_cols": 0,
+        "mean_grb_pure_ms": 0.0
+      },
+      "Evo-HGS+Gurobi-SP (EqBudget)": {
+        "n": 1,
+        "mean_hv": 0.18306,
+        "mean_best_cost": 12433.0,
+        "mean_cost_delta_pct": -3.313,
+        "mean_min_omega": 21.408,
+        "mean_pool_cols": 4146,
+        "mean_grb_pure_ms": 1221.8
+      },
+      "Evo-HGS+Gurobi-SP (PostPolish)": {
+        "n": 1,
+        "mean_hv": 0.1913,
+        "mean_best_cost": 12009.0,
+        "mean_cost_delta_pct": -6.61,
+        "mean_min_omega": 21.424,
+        "mean_pool_cols": 5367,
+        "mean_grb_pure_ms": 2347.5
+      }
+    },
+    "n600": {
+      "Evo-HGS-LNS-9C": {
+        "n": 1,
+        "mean_hv": 0.13433,
+        "mean_best_cost": 15375.0,
+        "mean_cost_delta_pct": 0.0,
+        "mean_min_omega": 21.944,
+        "mean_pool_cols": 0,
+        "mean_grb_pure_ms": 0.0
+      },
+      "Evo-HGS+Gurobi-SP (EqBudget)": {
+        "n": 1,
+        "mean_hv": 0.16329,
+        "mean_best_cost": 15261.0,
+        "mean_cost_delta_pct": -0.741,
+        "mean_min_omega": 21.944,
+        "mean_pool_cols": 4763,
+        "mean_grb_pure_ms": 2402.6
+      },
+      "Evo-HGS+Gurobi-SP (PostPolish)": {
+        "n": 1,
+        "mean_hv": 0.16638,
+        "mean_best_cost": 14672.0,
+        "mean_cost_delta_pct": -4.572,
+        "mean_min_omega": 21.944,
+        "mean_pool_cols": 5812,
+        "mean_grb_pure_ms": 3834.0
+      }
+    }
+  }
+}

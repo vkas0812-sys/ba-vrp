@@ -1,0 +1,132 @@
+{
+  "suite_name": "ba-vrp-fixed-station-solomon-n35-n55-v1",
+  "generator_version": "1.0.0",
+  "reference": "Mirrors Key Paper [26] Wang et al. (2023) Section 6 Solomon-derived large instances (n=35, n=55) under fixed active C&D stations",
+  "cohorts": {
+    "n35": 6,
+    "n55": 6
+  },
+  "total_instances": 12,
+  "instances": [
+    {
+      "instance_id": "sol_c1_n35",
+      "cohort": "n35",
+      "solomon_family": "C1",
+      "n_farms": 35,
+      "n_ws": 8,
+      "n_active_ws": 4,
+      "file": "sol_c1_n35.json",
+      "sha256": "1fdac0e3ba6cd9a6d0dcab434ab88ce86dfca2db3bb67996a49c73ca9fe45d85"
+    },
+    {
+      "instance_id": "sol_c2_n35",
+      "cohort": "n35",
+      "solomon_family": "C2",
+      "n_farms": 35,
+      "n_ws": 8,
+      "n_active_ws": 4,
+      "file": "sol_c2_n35.json",
+      "sha256": "be2d63ac590e20f3050f06b0d50ffcef47e2fdb8e449eb877a95193681988175"
+    },
+    {
+      "instance_id": "sol_r1_n35",
+      "cohort": "n35",
+      "solomon_family": "R1",
+      "n_farms": 35,
+      "n_ws": 8,
+      "n_active_ws": 4,
+      "file": "sol_r1_n35.json",
+      "sha256": "888ede6fe5f43315aa39201533d014226beedb7a42707eebda806c6140c21174"
+    },
+    {
+      "instance_id": "sol_r2_n35",
+      "cohort": "n35",
+      "solomon_family": "R2",
+      "n_farms": 35,
+      "n_ws": 8,
+      "n_active_ws": 4,
+      "file": "sol_r2_n35.json",
+      "sha256": "18d73d19c1c00fcc6f9fff31bc68412d8c504e4f7a29c00460b20de8bad82ac0"
+    },
+    {
+      "instance_id": "sol_rc1_n35",
+      "cohort": "n35",
+      "solomon_family": "RC1",
+      "n_farms": 35,
+      "n_ws": 8,
+      "n_active_ws": 4,
+      "file": "sol_rc1_n35.json",
+      "sha256": "7d13a896aeac98a387ce310a3db5075c4e095b076f86a495c5bab756bca0eb43"
+    },
+    {
+      "instance_id": "sol_rc2_n35",
+      "cohort": "n35",
+      "solomon_family": "RC2",
+      "n_farms": 35,
+      "n_ws": 8,
+      "n_active_ws": 4,
+      "file": "sol_rc2_n35.json",
+      "sha256": "98859025c2de46343a5a8bc5530ee722398ba4fed956430e7159a32ead42f575"
+    },
+    {
+      "instance_id": "sol_c1_n55",
+      "cohort": "n55",
+      "solomon_family": "C1",
+      "n_farms": 55,
+      "n_ws": 10,
+      "n_active_ws": 6,
+      "file": "sol_c1_n55.json",
+      "sha256": "5adbffdd68f4d98d90f46cf32e6e9af0706a795051ba629eb80f762564fb88ce"
+    },
+    {
+      "instance_id": "sol_c2_n55",
+      "cohort": "n55",
+      "solomon_family": "C2",
+      "n_farms": 55,
+      "n_ws": 10,
+      "n_active_ws": 6,
+      "file": "sol_c2_n55.json",
+      "sha256": "b311d337bd56fcdfeabd1b51af1e4ae2b176f180b5851eaaf6cf9aa82a81f5c7"
+    },
+    {
+      "instance_id": "sol_r1_n55",
+      "cohort": "n55",
+      "solomon_family": "R1",
+      "n_farms": 55,
+      "n_ws": 10,
+      "n_active_ws": 6,
+      "file": "sol_r1_n55.json",
+      "sha256": "b87497ce8f6e75d0d654f565a4a8a4c1fab44173b084b16e4b9c32a75fe93bbf"
+    },
+    {
+      "instance_id": "sol_r2_n55",
+      "cohort": "n55",
+      "solomon_family": "R2",
+      "n_farms": 55,
+      "n_ws": 10,
+      "n_active_ws": 6,
+      "file": "sol_r2_n55.json",
+      "sha256": "3f3ba6f0dbe3bb30b560522ce7772230b7ef80d522a4000e1db26e9632fe5c6b"
+    },
+    {
+      "instance_id": "sol_rc1_n55",
+      "cohort": "n55",
+      "solomon_family": "RC1",
+      "n_farms": 55,
+      "n_ws": 10,
+      "n_active_ws": 6,
+      "file": "sol_rc1_n55.json",
+      "sha256": "24377d22be908298a8c4b4723fa012755b571199c5afc6dfdb75be18aa0c1d26"
+    },
+    {
+      "instance_id": "sol_rc2_n55",
+      "cohort": "n55",
+      "solomon_family": "RC2",
+      "n_farms": 55,
+      "n_ws": 10,
+      "n_active_ws": 6,
+      "file": "sol_rc2_n55.json",
+      "sha256": "33262026616d52c7acae8a25df5228bf47aaf8e1b1737c13547b153de5c2b950"
+    }
+  ]
+}

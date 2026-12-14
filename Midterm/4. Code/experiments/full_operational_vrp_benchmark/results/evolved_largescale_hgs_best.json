@@ -1,0 +1,83 @@
+{
+  "champion_name": "Evo-HGS-LNS-9C",
+  "selected_from_candidate": "Evo-G3-Cross",
+  "evolution_wall_time_s": 1136.0758686659974,
+  "train_split_count": 10,
+  "val_split_count": 10,
+  "val_seeds": [
+    100,
+    200
+  ],
+  "genome": {
+    "name": "Evo-HGS-LNS-9C",
+    "use_delta_cache": true,
+    "use_fleet_compress": true,
+    "use_vnd": true,
+    "use_adaptive_hv_eps": false,
+    "use_bottleneck_ruin": true,
+    "use_crossover": true,
+    "destroy_scale_mode": "linear_capped",
+    "destroy_coeff": 1.3334782728084813,
+    "k_nn": 21,
+    "vnd_mode": "touched_plus_bottleneck",
+    "vnd_max_inter_moves": 22,
+    "crossover_period": 6,
+    "bottleneck_ruin_prob": 0.1615560874885324,
+    "outsourced_crush_freq": 3,
+    "outsourced_insert_penalty": 650.0,
+    "wash_reserve_penalty": 15.0,
+    "new_trip_penalty": 20.772967276947412,
+    "zone_cross_penalty": 14.341542305379212,
+    "prewash_high_bias": 13.787808819716508,
+    "sa_temp_scale": 0.046963352475410225,
+    "cooling_rate": 0.9316345334429285,
+    "adapt_decay": 0.8,
+    "w_shaw": 1.976760786967191,
+    "w_worst_cost": 1.3516914032082994,
+    "w_worst_risk": 1.6527282803521302,
+    "w_trip_ruin": 1.2079806912395523,
+    "w_random": 0.9006873444966271,
+    "w_regret2": 2.278182865371779,
+    "w_greedy_cost": 1.6979698270873225,
+    "w_biosecure_wash": 1.909179587837706,
+    "w_zone_consolidate": 1.3268313487429892
+  },
+  "val_leaderboard": [
+    {
+      "name": "Evo-G3-Cross",
+      "hv": 0.1671113436153489,
+      "best_cost": 5982.45,
+      "min_om": 20.346000849667025,
+      "n_pts": 22.6,
+      "out_trips": 0,
+      "time_s": 6.611159248100011
+    },
+    {
+      "name": "Evo-G2-MutB",
+      "hv": 0.16705746415170747,
+      "best_cost": 5988.65,
+      "min_om": 20.87514830724163,
+      "n_pts": 23.6,
+      "out_trips": 0,
+      "time_s": 6.62394878329942
+    },
+    {
+      "name": "Evo-G3-MutC",
+      "hv": 0.16620959872072893,
+      "best_cost": 5957.85,
+      "min_om": 20.661898076031452,
+      "n_pts": 23.45,
+      "out_trips": 0,
+      "time_s": 6.619072579249041
+    },
+    {
+      "name": "HGS-Base",
+      "hv": 0.16304142240361794,
+      "best_cost": 5813.35,
+      "min_om": 20.615740412634587,
+      "n_pts": 42.85,
+      "out_trips": 0,
+      "time_s": 6.606076593752368
+    }
+  ]
+}

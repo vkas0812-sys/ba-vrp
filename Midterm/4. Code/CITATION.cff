@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "BA-VRP: A Fuzzy–Neutrosophic Biosecurity-Aware Vehicle Routing Model for Animal-Feed Distribution"
+message: "If you use this thesis, exact A2-Profile solver, Lean 4 proofs, or audited bibliography, please cite this work."
+type: software
+authors:
+  - family-names: Vuong
+    given-names: Kha Anh Son
+    affiliation: "International University – Vietnam National University Ho Chi Minh City (IEM-IU)"
+repository-code: "https://github.com/vkas0812-sys/ba-vrp"
+keywords:
+  - vehicle routing problem
+  - biosecurity
+  - animal feed distribution
+  - African swine fever
+  - single-valued neutrosophic set
+  - epsilon-constraint
+  - Pareto optimization
+  - Lean 4
+version: 1.0.0
+date-released: "2026-12-03"
