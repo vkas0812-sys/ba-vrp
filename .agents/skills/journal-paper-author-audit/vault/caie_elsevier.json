@@ -1,0 +1,84 @@
+{
+  "journal_id": "caie",
+  "journal_name": "Computers & Industrial Engineering",
+  "publisher": "Elsevier",
+  "issn": "0360-8352",
+  "metrics": {
+    "impact_factor": 7.3,
+    "citescore": 13.2,
+    "quartile": "Q1 (Industrial Engineering & Computer Science)",
+    "last_verified_date": "2026-12-13"
+  },
+  "peer_review": {
+    "policy": "double_anonymized",
+    "requires_separate_title_page": true,
+    "submission_forbids_author_identity": true
+  },
+  "format_rules": {
+    "latex_class": "cas-dc",
+    "citation_style": "author_year_harvard",
+    "expected_bst": ["cas-model2-names"],
+    "expected_cite_macros": ["citet", "citep"],
+    "forbid_numbered_citations": false,
+    "forbid_authoryear_macros": false,
+    "abstract_words": [150, 250],
+    "abstract_forbid_citations": true,
+    "highlights_required": true,
+    "highlights_count": [3, 5],
+    "highlights_max_chars": 85,
+    "graphical_abstract_required": true,
+    "keywords_count": [4, 6],
+    "keywords_forbid_title_overlap": false,
+    "body_words_target": [5000, 10000],
+    "min_refs": 40,
+    "min_recent_5yr_ratio": 0.50,
+    "mandatory_declarations": [
+      "CRediT",
+      "competing interest",
+      "Data availability",
+      "generative AI"
+    ]
+  },
+  "identity_tam_rieng": {
+    "core_thesis": "Computerized methodological innovation solving concrete Industrial Engineering, Supply Chain, Production, or Logistics systems problems.",
+    "required_signals": [
+      {
+        "id": "computerized_method_delta",
+        "label": "Explicit computerized/algorithmic methodology advance",
+        "patterns": ["algorithm", "dynamic programming", "set-partitioning", "heuristic", "matheuristic", "complexity", "branch", "reduced-cost"],
+        "min_hits": 4
+      },
+      {
+        "id": "ie_operational_grounding",
+        "label": "Industrial Engineering operational & systems framing",
+        "patterns": ["supply chain", "logistics", "dispatch", "scheduling", "fleet", "capacity", "operational", "throughput"],
+        "min_hits": 4
+      },
+      {
+        "id": "formal_propositions_or_bounds",
+        "label": "Theoretical properties / propositions / formal guarantees",
+        "patterns": ["theorem", "proposition", "lemma", "bound", "dominance", "exact", "optimality"],
+        "min_hits": 3
+      },
+      {
+        "id": "statistical_and_sensitivity",
+        "label": "Statistical benchmarking & parameter sensitivity",
+        "patterns": ["wilcoxon", "friedman", "holm", "sensitivity", "ablation", "equal-budget", "validator"],
+        "min_hits": 3
+      },
+      {
+        "id": "managerial_insights",
+        "label": "Actionable managerial & industrial insights",
+        "patterns": ["managerial", "policy", "operating regime", "decision maker", "cost premium", "trade-off"],
+        "min_hits": 3
+      }
+    ],
+    "desk_reject_triggers": [
+      "Conventional mathematical formulation or routine heuristic application with no computational/algorithmic delta",
+      "Missing separate graphical abstract image or missing/over-85-char Highlights",
+      "Author names, affiliations, or non-anonymized repo handles in main submission manuscript under double-anonymized policy",
+      "Weak or generic managerial insights detached from industrial systems parameters",
+      "Main prose far below 5,000-word full-article depth without comprehensive sensitivity/ablation"
+    ]
+  }
+}
